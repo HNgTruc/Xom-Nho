@@ -310,7 +310,9 @@ Mọi danh sách và trang dữ liệu đều có đủ: đang tải (skeleton c
 - Trang chào mừng của khách (`/`): cột 860px căn giữa theo chiều dọc; tấm `glass-strong` lớn (viên nhãn `accent`, tiêu đề `text-3xl` đến `text-5xl`, đoạn giới thiệu, nút chính **Tham gia xóm** và nút viền **Đăng nhập**, xếp dọc rộng hết trên điện thoại), dưới là ba tấm `glass` (biểu tượng Lucide trong vòng tròn `accent`, tiêu đề `text-lg`, một câu), ba cột từ 768px. Hiện ra lần lượt: tấm lớn bậc 0, ba tấm nhỏ bậc 1 đến 3.
 - Feed một cột ở giữa, rộng tối đa 860px, ở mọi bề rộng. Không có cột phải (bỏ ngày 2026-11-11 theo yêu cầu): danh mục nằm trong "Chủ đề" trên header.
 - Tab sắp xếp và phân trang: thanh `glass-button` dạng viên thuốc, mục đang chọn là viên `glass-primary`.
-- Hồ sơ `/u/<username>`: tấm `glass` có ảnh bìa (chưa có thì dải màu `accent`), ảnh đại diện 96 đến 112px viền `card` đè lên mép ảnh bìa, tên, viên vai trò `accent`, giới thiệu, ngày tham gia, số bài; bên dưới là feed bài của người đó.
+- Hồ sơ `/u/<username>`: tấm `glass` có ảnh bìa tỉ lệ 3:1 (từ 640px 4:1; chưa có thì dải màu `accent`, skeleton cùng tỉ lệ), ảnh đại diện 96 đến 112px viền `card` đè lên mép ảnh bìa, tên, viên vai trò `accent`, giới thiệu, nơi ở (biểu tượng ghim), ngày tham gia, số bài, số bạn bè; bên dưới là ô viết bài (hồ sơ của mình) và feed bài của người đó.
+  - Hàng nút quan hệ: từ 640px nằm bên phải ảnh đại diện, đáy nút ngang đáy ảnh (trên tấm kính, không đè lên ảnh bìa); dưới 640px nằm dưới tên, nút cao 44px. Nút chính (`glass-primary`) chỉ cho hành động mời: Kết bạn, Chấp nhận kết bạn (dưới 640px chữ ngắn "Chấp nhận"); còn lại nút viền: Sửa hồ sơ, Hủy lời mời, Từ chối, Bạn bè (mở menu Hủy kết bạn), Bỏ chặn; nút tròn "…" mở menu có Chặn. Hủy kết bạn và Chặn hỏi lại bằng hộp thoại, nút xác nhận `destructive`.
+  - Bấm xong thì nút tự đổi; câu báo thành công chỉ cho trình đọc màn hình (không đẩy bố cục), lỗi hiện chữ `destructive` dưới hàng nút. Nút vừa bấm biến mất thì focus về nút đầu hàng.
 - Không cuộn ngang trang ở bất kỳ kích thước nào (chỉ hàng điều hướng tự cuộn bên trong); không chặn phóng to.
 
 ## 9. Tránh (anti-patterns)

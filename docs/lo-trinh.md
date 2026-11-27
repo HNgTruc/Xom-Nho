@@ -79,9 +79,9 @@ Gõ `/tiep-theo` trong Claude Code để được gợi ý việc kế tiếp.
 - [x] Ảnh đại diện: `PUT /me/avatar`, `media.purpose`, `user.avatarId`, lưu ở `media/avatars`, đổi hay xóa thì xóa file cũ; phần Ảnh đại diện ở `/cai-dat` (web). Mobile chưa
 - [x] Migration: `user.coverId` (ảnh bìa là `Media` purpose `COVER`, như ảnh đại diện, thay cho cột chữ `coverImage`), `user.location`, bảng `Friendship` (mỗi cặp một dòng), `UserBlock`; seed bạn bè, lời mời, chặn; thiết kế ghi ở `co-so-du-lieu.md`, `api.md` mục "Bạn bè, chặn", `phan-quyen.md` (2026-11-15)
 - [x] Backend: `modules/friends` (mời, chấp nhận, từ chối, hủy, chặn, bỏ chặn, danh sách bạn, lời mời, người đã chặn), hồ sơ trả số bạn bè và quan hệ với người xem, `PUT`/`DELETE /me/cover`, `location` trong `PATCH /me`, `GET /me/posts`; `api` có schema, kiểu, client; test policy, service, e2e (2026-11-15)
-- [ ] Web: trang hồ sơ có ảnh bìa, ảnh đại diện, nơi ở, số bạn bè, bài viết, ô viết bài
+- [x] Web: trang hồ sơ có ảnh bìa, ảnh đại diện, nơi ở, số bạn bè, bài viết, ô viết bài; nút Kết bạn, Hủy lời mời, Chấp nhận / Từ chối, Bạn bè (Hủy kết bạn), Chặn, Bỏ chặn; `/cai-dat` thêm ảnh bìa, nơi ở (2026-11-27). Nút Nhắn tin để giai đoạn 4c
 - [ ] Web: bài của tôi (dùng `GET /me/posts` đã có, mọi trạng thái), chuyển từ giai đoạn 4; làm cùng trang hồ sơ
-- [ ] Web: trang cài đặt, trang bạn bè
+- [ ] Web: trang bạn bè (danh sách bạn, lời mời nhận được, đã gửi); phần Đã chặn và đổi mật khẩu ở `/cai-dat` (ảnh bìa, nơi ở đã xong 2026-11-27)
 - [ ] Test phân quyền cho từng vai trò, người bị cấm
 
 **Xong khi:** hai tài khoản kết bạn được với nhau, đổi được ảnh đại diện và ảnh bìa.

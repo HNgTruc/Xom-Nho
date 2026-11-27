@@ -34,9 +34,9 @@ Tiêu chí:
 
 Tiêu chí:
 
-- [ ] Chưa có ảnh bìa thì hiện nền mặc định, chưa có ảnh đại diện thì hiện chữ cái đầu
-- [ ] Số bạn bè chỉ đếm lời mời đã chấp nhận
-- [ ] Hồ sơ của người bị cấm vẫn xem được nhưng không kết bạn, không nhắn tin được
+- [x] Chưa có ảnh bìa thì hiện nền mặc định, chưa có ảnh đại diện thì hiện chữ cái đầu (web 2026-11-27)
+- [x] Số bạn bè chỉ đếm lời mời đã chấp nhận (backend 2026-11-15, web hiện số và đổi ngay khi bấm 2026-11-27)
+- [ ] Hồ sơ của người bị cấm vẫn xem được nhưng không kết bạn, không nhắn tin được (kết bạn: web ẩn nút khi `canRequest: false`, xong 2026-11-27; nhắn tin: giai đoạn 4c, nút Nhắn tin chưa hiện)
 
 ### 1.4 Cài đặt tài khoản 🌐📱
 
@@ -45,9 +45,9 @@ Tiêu chí:
 
 Tiêu chí:
 
-- [ ] File sai loại (đổi đuôi .exe thành .jpg) bị từ chối, có lời báo tiếng Việt (ảnh đại diện: xong 2026-11-12; ảnh bìa: chưa)
-- [ ] File quá 5 MB bị chặn ngay ở trình duyệt, backend cũng chặn (ảnh đại diện: xong 2026-11-12; ảnh bìa: chưa)
-- [ ] Đổi ảnh thì file cũ bị xóa khỏi ổ đĩa (ảnh đại diện: xong 2026-11-12; ảnh bìa: chưa)
+- [x] File sai loại (đổi đuôi .exe thành .jpg) bị từ chối, có lời báo tiếng Việt (ảnh đại diện: 2026-11-12; ảnh bìa: 2026-11-27)
+- [x] File quá 5 MB bị chặn ngay ở trình duyệt, backend cũng chặn (ảnh đại diện: 2026-11-12; ảnh bìa: 2026-11-27, cùng component `ProfileImageSetting`)
+- [x] Đổi ảnh thì file cũ bị xóa khỏi ổ đĩa (ảnh đại diện: 2026-11-12; ảnh bìa: 2026-11-27)
 
 ### 1.5 Kết bạn 🌐📱
 
