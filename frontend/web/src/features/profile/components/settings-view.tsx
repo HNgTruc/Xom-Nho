@@ -1,10 +1,11 @@
-import { FRIEND_MESSAGES } from "@xom-nho/api";
+import { FRIEND_MESSAGES, SETTINGS_MESSAGES } from "@xom-nho/api";
 import { Skeleton } from "@xom-nho/ui/components/skeleton";
 import { requireUser } from "@/features/auth";
 import { userAvatarSrc, userCoverSrc } from "@/lib/media-url";
 import { requestTime } from "@/lib/request-time";
 import { getBlocked } from "../api/get-blocked";
 import { AvatarSettings } from "./avatar-settings";
+import { ChangePasswordForm } from "./change-password-form";
 import { BlockedList } from "./blocked-list";
 import { CoverSettings } from "./cover-settings";
 import { ProfileSettingsForm } from "./profile-settings-form";
@@ -55,6 +56,20 @@ export async function SettingsView() {
         <ProfileSettingsForm
           initial={{ name: me.name, bio: me.bio ?? "", location: me.location ?? "" }}
         />
+      </section>
+
+      <section
+        aria-labelledby="settings-password"
+        className="glass-strong flex flex-col gap-6 rounded-xl p-5 sm:p-8"
+      >
+        <h2 id="settings-password" className="text-xl font-semibold">
+          Mật khẩu
+        </h2>
+        {me.hasPassword ? (
+          <ChangePasswordForm email={me.email} />
+        ) : (
+          <p className="text-base text-muted-foreground">{SETTINGS_MESSAGES.PASSWORD_NONE}</p>
+        )}
       </section>
 
       <section
