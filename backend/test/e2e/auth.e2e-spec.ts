@@ -146,6 +146,74 @@ describe("Đăng nhập (Better Auth + /me)", () => {
     expect(user).toMatchObject({ name: "Đào", role: "user" });
   });
 
+  describe("đổi mật khẩu (/api/auth/change-password)", () => {
+    const changePassword = (cookie: string, body: object) =>
+      http()
+        .post("/api/auth/change-password")
+        .set("Origin", WEB_ORIGIN)
+        .set("Cookie", cookie)
+        .send(body);
+    const signIn = (password: string) =>
+      http()
+        .post("/api/auth/sign-in/email")
+        .set("Origin", WEB_ORIGIN)
+        .send({ email: account.email, password });
+
+    it("tài khoản đăng ký bằng email có hasPassword", async () => {
+      const cookie = await signUp();
+      const me = await http().get("/api/v1/me").set("Cookie", cookie).expect(200);
+      expect(me.body.data.hasPassword).toBe(true);
+      expect(me.body.data).not.toHaveProperty("accounts");
+    });
+
+    it("sai mật khẩu hiện tại: INVALID_PASSWORD, mật khẩu cũ vẫn dùng được", async () => {
+      const cookie = await signUp();
+
+      const res = await changePassword(cookie, {
+        currentPassword: "khongphai123",
+        newPassword: "matkhaumoi456",
+      }).expect(400);
+      expect(res.body.code).toBe("INVALID_PASSWORD");
+      await signIn(account.password).expect(200);
+    });
+
+    it("đổi xong thì mật khẩu cũ hết dùng được, mật khẩu mới đăng nhập được", async () => {
+      const cookie = await signUp();
+
+      await changePassword(cookie, {
+        currentPassword: account.password,
+        newPassword: "matkhaumoi456",
+      }).expect(200);
+      await signIn(account.password).expect(401);
+      await signIn("matkhaumoi456").expect(200);
+    });
+
+    it("đăng xuất thiết bị khác: phiên kia mất, máy đang đổi nhận phiên mới", async () => {
+      const cookie = await signUp();
+      const otherDevice = cookieOf(
+        (await signIn(account.password).expect(200)).headers["set-cookie"],
+      );
+
+      const res = await changePassword(cookie, {
+        currentPassword: account.password,
+        newPassword: "matkhaumoi456",
+        revokeOtherSessions: true,
+      }).expect(200);
+      const newCookie = cookieOf(res.headers["set-cookie"]);
+
+      await http().get("/api/v1/me").set("Cookie", otherDevice).expect(401);
+      await http().get("/api/v1/me").set("Cookie", newCookie).expect(200);
+    });
+
+    it("khách không đổi được mật khẩu", async () => {
+      await http()
+        .post("/api/auth/change-password")
+        .set("Origin", WEB_ORIGIN)
+        .send({ currentPassword: "a", newPassword: "matkhaumoi456" })
+        .expect(401);
+    });
+  });
+
   it("bị cấm: phiên cũ nhận 403 kèm lý do, đăng nhập lại bị từ chối", async () => {
     const cookie = await signUp();
     await prisma.user.update({
