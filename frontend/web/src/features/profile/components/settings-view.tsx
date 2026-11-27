@@ -1,17 +1,22 @@
+import { FRIEND_MESSAGES } from "@xom-nho/api";
 import { Skeleton } from "@xom-nho/ui/components/skeleton";
 import { requireUser } from "@/features/auth";
 import { userAvatarSrc, userCoverSrc } from "@/lib/media-url";
+import { requestTime } from "@/lib/request-time";
+import { getBlocked } from "../api/get-blocked";
 import { AvatarSettings } from "./avatar-settings";
+import { BlockedList } from "./blocked-list";
 import { CoverSettings } from "./cover-settings";
 import { ProfileSettingsForm } from "./profile-settings-form";
 
 /**
  * Trang `/cai-dat` (docs/tinh-nang.md mục 1.4). Kiểm tra phiên ở server: chưa đăng nhập thì sang trang đăng nhập
  * rồi quay lại đây. Quyền thật vẫn do backend quyết (`PATCH /me`, `PUT /me/avatar`, `PUT /me/cover` cần phiên).
- * Đọc cookie nên nằm trong `<Suspense>`.
+ * Đọc cookie nên nằm trong `<Suspense>`. Phần Đã chặn lỗi thì chỉ phần đó báo lỗi.
  */
 export async function SettingsView() {
   const me = await requireUser("/cai-dat");
+  const [blocked, now] = await Promise.all([getBlocked(), requestTime()]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -50,6 +55,25 @@ export async function SettingsView() {
         <ProfileSettingsForm
           initial={{ name: me.name, bio: me.bio ?? "", location: me.location ?? "" }}
         />
+      </section>
+
+      <section
+        aria-labelledby="settings-blocked"
+        className="glass-strong flex flex-col gap-4 rounded-xl p-5 sm:p-8"
+      >
+        <div className="flex flex-col gap-1">
+          <h2 id="settings-blocked" className="text-xl font-semibold">
+            Đã chặn
+          </h2>
+          <p className="text-sm text-muted-foreground">{FRIEND_MESSAGES.BLOCKED_HINT}</p>
+        </div>
+        {blocked ? (
+          <BlockedList initial={blocked.data} total={blocked.meta.total} now={now.toISOString()} />
+        ) : (
+          <p role="alert" className="text-base text-destructive">
+            {FRIEND_MESSAGES.LOAD_ERROR}
+          </p>
+        )}
       </section>
     </div>
   );
