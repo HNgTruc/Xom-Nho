@@ -21,6 +21,8 @@ export const FEED_MESSAGES = {
   CATEGORY_EMPTY: "Danh mục này chưa có bài nào. Bạn mở hàng bài đầu tiên nhé?",
   TAG_EMPTY: "Chưa có bài nào gắn thẻ này.",
   PROFILE_EMPTY: "Hàng xóm này chưa đăng bài nào.",
+  /** Hồ sơ của chính mình, ô viết bài nằm ngay phía trên */
+  MY_PROFILE_EMPTY: "Bạn chưa đăng bài nào. Viết vài dòng ở ô phía trên nhé.",
   LOAD_ERROR: "Chưa tải được bài viết. Bạn thử lại sau ít phút nhé.",
 } as const;
 
@@ -130,7 +132,49 @@ export const FRIEND_MESSAGES = {
   CANNOT_REQUEST: "Không gửi được lời mời kết bạn cho người này.",
   RATE_LIMITED: "Bạn gửi nhiều lời mời quá, nghỉ tay vài phút rồi gửi tiếp nhé.",
   BLOCK_SELF: "Bạn không chặn chính mình được.",
+  /** Lỗi mạng hay lỗi lạ khi bấm nút kết bạn, chặn */
+  FAILED: "Chưa làm được. Bạn thử lại nhé.",
+
+  // Nút trên hồ sơ (web, app)
+  ADD: "Kết bạn",
+  CANCEL_REQUEST: "Hủy lời mời",
+  ACCEPT: "Chấp nhận kết bạn",
+  /** Chữ trên nút ở màn hình hẹp (nhãn đầy đủ vẫn là `ACCEPT`), để cả hàng nút vừa một dòng */
+  ACCEPT_SHORT: "Chấp nhận",
+  DECLINE: "Từ chối",
+  FRIENDS: "Bạn bè",
+  UNFRIEND: "Hủy kết bạn",
+  BLOCK: "Chặn",
+  UNBLOCK: "Bỏ chặn",
+  /** Nhãn nút "…" trên hồ sơ người khác */
+  MORE_ACTIONS: "Thao tác khác",
+
+  // Báo sau khi bấm (hiện vài giây, trình đọc màn hình đọc lên)
+  REQUEST_SENT: "Đã gửi lời mời kết bạn.",
+  REQUEST_CANCELLED: "Đã hủy lời mời.",
+  ACCEPTED: "Hai bạn đã là bạn bè.",
+  DECLINED: "Đã từ chối lời mời.",
+  UNFRIENDED: "Đã hủy kết bạn.",
+  BLOCKED: "Đã chặn.",
+  UNBLOCKED: "Đã bỏ chặn.",
+
+  // Hộp hỏi lại
+  UNFRIEND_DESCRIPTION: "Hai bạn sẽ không còn là bạn bè. Muốn kết bạn lại thì gửi lời mời mới.",
+  UNFRIEND_KEEP: "Giữ bạn bè",
+  BLOCK_DESCRIPTION:
+    "Hai bạn sẽ không còn là bạn bè và không gửi lời mời kết bạn cho nhau được nữa. Người này không được báo là bạn đã chặn. Bạn bỏ chặn được bất cứ lúc nào.",
+  BLOCK_CANCEL: "Không chặn",
 } as const;
+
+/** Tiêu đề hộp hỏi lại khi hủy kết bạn: "Hủy kết bạn với Lan Anh?". */
+export function unfriendTitle(name: string): string {
+  return `Hủy kết bạn với ${name}?`;
+}
+
+/** Tiêu đề hộp hỏi lại khi chặn: "Chặn Lan Anh?". */
+export function blockTitle(name: string): string {
+  return `Chặn ${name}?`;
+}
 
 /** Bình luận (docs/tinh-nang.md mục 3), dùng chung backend, web, mobile. */
 export const COMMENT_MESSAGES = {
@@ -233,6 +277,13 @@ export const SETTINGS_MESSAGES = {
   AVATAR_REMOVE_TITLE: "Xóa ảnh đại diện?",
   AVATAR_REMOVE_DESCRIPTION:
     "Ảnh sẽ bị xóa hẳn, chỗ ảnh hiện chữ cái đầu tên bạn. Muốn có ảnh lại thì bạn tải ảnh khác lên.",
+  COVER_SAVED: "Đã đổi ảnh bìa.",
+  COVER_REMOVED: "Đã xóa ảnh bìa.",
+  COVER_HINT:
+    "Ảnh JPG, PNG hoặc WebP, tối đa 5 MB. Ảnh ngang, rộng gấp khoảng 4 lần cao, hiện đẹp nhất.",
+  COVER_REMOVE_TITLE: "Xóa ảnh bìa?",
+  COVER_REMOVE_DESCRIPTION:
+    "Ảnh sẽ bị xóa hẳn, hồ sơ hiện lại dải màu mặc định. Muốn có ảnh lại thì bạn tải ảnh khác lên.",
 } as const;
 
 /**
