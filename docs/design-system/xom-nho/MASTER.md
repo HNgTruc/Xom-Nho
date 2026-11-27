@@ -313,6 +313,9 @@ Mọi danh sách và trang dữ liệu đều có đủ: đang tải (skeleton c
 - Hồ sơ `/u/<username>`: tấm `glass` có ảnh bìa tỉ lệ 3:1 (từ 640px 4:1; chưa có thì dải màu `accent`, skeleton cùng tỉ lệ), ảnh đại diện 96 đến 112px viền `card` đè lên mép ảnh bìa, tên, viên vai trò `accent`, giới thiệu, nơi ở (biểu tượng ghim), ngày tham gia, số bài, số bạn bè; bên dưới là ô viết bài (hồ sơ của mình) và feed bài của người đó.
   - Hàng nút quan hệ: từ 640px nằm bên phải ảnh đại diện, đáy nút ngang đáy ảnh (trên tấm kính, không đè lên ảnh bìa); dưới 640px nằm dưới tên, nút cao 44px. Nút chính (`glass-primary`) chỉ cho hành động mời: Kết bạn, Chấp nhận kết bạn (dưới 640px chữ ngắn "Chấp nhận"); còn lại nút viền: Sửa hồ sơ, Hủy lời mời, Từ chối, Bạn bè (mở menu Hủy kết bạn), Bỏ chặn; nút tròn "…" mở menu có Chặn. Hủy kết bạn và Chặn hỏi lại bằng hộp thoại, nút xác nhận `destructive`.
   - Bấm xong thì nút tự đổi; câu báo thành công chỉ cho trình đọc màn hình (không đẩy bố cục), lỗi hiện chữ `destructive` dưới hàng nút. Nút vừa bấm biến mất thì focus về nút đầu hàng.
+- Bạn bè `/ban-be`: đầu trang `glass` (tiêu đề, một câu), thanh tab `glass-button` Bạn bè / Lời mời / Đã gửi có số người (điện thoại: ba tab chia đều bề ngang), rồi một tấm `glass` chứa danh sách, các dòng cách nhau bằng đường kẻ `border`, phân trang như feed.
+  - Dòng người (`UserRow`, dùng chung cho phần Đã chặn ở `/cai-dat`): ảnh đại diện 48px, tên đậm (liên kết hồ sơ), `@tên` và ngày bằng chữ phụ (điện thoại: mỗi thứ một dòng), nút bên phải. Nút có chữ dưới 640px xuống dòng dưới tên; nút chỉ có biểu tượng ("…" mở menu Hủy kết bạn) luôn cùng hàng.
+  - Bấm xong thì dòng giữ nguyên chỗ, nút thay bằng câu kết quả chữ phụ ("Hai bạn đã là bạn bè.") và focus chuyển vào câu đó; danh sách không xô dưới tay người dùng, số trên tab cập nhật khi tải lại trang.
 - Không cuộn ngang trang ở bất kỳ kích thước nào (chỉ hàng điều hướng tự cuộn bên trong); không chặn phóng to.
 
 ## 9. Tránh (anti-patterns)

@@ -21,6 +21,7 @@ src/
 │   │   ├── danh-muc/[slug]/
 │   │   ├── tag/[slug]/
 │   │   ├── tim-kiem/
+│   │   ├── ban-be/             bạn bè, lời mời (tab trên URL)
 │   │   └── u/[username]/
 │   ├── (auth)/                 dang-nhap/, dang-ky/
 │   └── (author)/               cần đăng nhập: viet-bai/, bai-cua-toi/, sua-bai/[id]/
@@ -30,10 +31,11 @@ src/
 │   ├── editor/                 trình soạn Markdown + xem trước
 │   ├── auth/                   form đăng nhập/đăng ký, nút OAuth
 │   ├── search/
-│   └── profile/
+│   ├── friends/                trang bạn bè
+│   └── profile/                hồ sơ, cài đặt (ảnh, thông tin, đã chặn)
 ├── components/
 │   ├── layout/                 SiteHeader, SiteFooter, Container
-│   └── common/                 EmptyState, ErrorState, Pagination...
+│   └── common/                 EmptyState, ErrorState, Pagination, UserRow, FriendRowActions...
 ├── lib/
 │   ├── server-api.ts           api-client cho Server Components (chuyển tiếp cookie; mọi dữ liệu cần đăng nhập)
 │   ├── browser-api.ts          api-client cho Client Components (credentials: include)

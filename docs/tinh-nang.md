@@ -52,15 +52,15 @@ Tiêu chí:
 ### 1.5 Kết bạn 🌐📱
 
 - Gửi lời mời kết bạn, người nhận chấp nhận hoặc từ chối; người gửi hủy được lời mời; hai bên hủy kết bạn được.
-- Trang bạn bè: danh sách bạn, lời mời nhận được, lời mời đã gửi.
+- Trang bạn bè `/ban-be` (menu tài khoản, mục Bạn bè): ba tab Bạn bè, Lời mời, Đã gửi kèm số người, 20 người một trang. Bấm Chấp nhận, Từ chối, Hủy lời mời, Hủy kết bạn thì dòng vẫn ở chỗ cũ và hiện kết quả.
 - Chặn một hàng xóm từ hồ sơ của họ (chốt 2026-11-15): mất quan hệ bạn bè, hai bên không gửi lời mời cho nhau được; bỏ chặn ở `/cai-dat`. Trong 4b chặn chưa ẩn bài, bình luận; tác dụng lên tin nhắn ở mục 5.
 
 Tiêu chí:
 
-- [ ] Không gửi được lời mời cho chính mình hay gửi trùng
-- [ ] A mời B trong lúc B cũng mời A thì thành bạn luôn
-- [ ] Người bị cấm không gửi, không nhận lời mời được
-- [ ] Chặn thì mất bạn bè, lời mời; lỗi khi bị chặn không cho biết ai chặn ai
+- [x] Không gửi được lời mời cho chính mình hay gửi trùng (test `friends.service.spec.ts`, 2026-11-15)
+- [x] A mời B trong lúc B cũng mời A thì thành bạn luôn (test service, 2026-11-15)
+- [x] Người bị cấm không gửi, không nhận lời mời được (test policy, service; web ẩn nút, 2026-11-27)
+- [x] Chặn thì mất bạn bè, lời mời; lỗi khi bị chặn không cho biết ai chặn ai (test policy, service; thử trên web 2026-11-27)
 
 ### 1.6 Hiển thị và trợ năng 🌐
 

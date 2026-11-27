@@ -81,7 +81,8 @@ Gõ `/tiep-theo` trong Claude Code để được gợi ý việc kế tiếp.
 - [x] Backend: `modules/friends` (mời, chấp nhận, từ chối, hủy, chặn, bỏ chặn, danh sách bạn, lời mời, người đã chặn), hồ sơ trả số bạn bè và quan hệ với người xem, `PUT`/`DELETE /me/cover`, `location` trong `PATCH /me`, `GET /me/posts`; `api` có schema, kiểu, client; test policy, service, e2e (2026-11-15)
 - [x] Web: trang hồ sơ có ảnh bìa, ảnh đại diện, nơi ở, số bạn bè, bài viết, ô viết bài; nút Kết bạn, Hủy lời mời, Chấp nhận / Từ chối, Bạn bè (Hủy kết bạn), Chặn, Bỏ chặn; `/cai-dat` thêm ảnh bìa, nơi ở (2026-11-27). Nút Nhắn tin để giai đoạn 4c
 - [ ] Web: bài của tôi (dùng `GET /me/posts` đã có, mọi trạng thái), chuyển từ giai đoạn 4; làm cùng trang hồ sơ
-- [ ] Web: trang bạn bè (danh sách bạn, lời mời nhận được, đã gửi); phần Đã chặn và đổi mật khẩu ở `/cai-dat` (ảnh bìa, nơi ở đã xong 2026-11-27)
+- [x] Web: trang `/ban-be` (tab Bạn bè, Lời mời, Đã gửi có số, phân trang), mục Bạn bè trong menu tài khoản, phần Đã chặn có Bỏ chặn ở `/cai-dat` (2026-11-27)
+- [ ] Web: đổi mật khẩu ở `/cai-dat`
 - [ ] Test phân quyền cho từng vai trò, người bị cấm
 
 **Xong khi:** hai tài khoản kết bạn được với nhau, đổi được ảnh đại diện và ảnh bìa.
