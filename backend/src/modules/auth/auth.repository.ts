@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../infrastructure/database/prisma.service.js";
 
+/** `account.providerId` của tài khoản email + mật khẩu trong Better Auth. */
+const CREDENTIAL_PROVIDER_ID = "credential";
+
 export const meSelect = {
   id: true,
   name: true,
@@ -13,6 +16,12 @@ export const meSelect = {
   createdAt: true,
   coverId: true,
   location: true,
+  // Chỉ để biết có mật khẩu hay không: không bao giờ lấy cột `password` ra
+  accounts: {
+    where: { providerId: CREDENTIAL_PROVIDER_ID, password: { not: null } },
+    select: { id: true },
+    take: 1,
+  },
 } as const;
 
 export type MeRow = {
@@ -27,6 +36,8 @@ export type MeRow = {
   createdAt: Date;
   coverId: string | null;
   location: string | null;
+  /** Tài khoản đăng nhập bằng mật khẩu (tối đa 1 dòng) */
+  accounts: { id: string }[];
 };
 
 export type MeUpdateData = {

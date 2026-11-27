@@ -14,5 +14,6 @@ export function toMe(row: MeRow): Me {
     createdAt: row.createdAt.toISOString(),
     coverId: row.coverId,
     location: row.location,
+    hasPassword: row.accounts.length > 0,
   };
 }
