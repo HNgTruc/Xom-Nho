@@ -164,7 +164,34 @@ export const FRIEND_MESSAGES = {
   BLOCK_DESCRIPTION:
     "Hai bạn sẽ không còn là bạn bè và không gửi lời mời kết bạn cho nhau được nữa. Người này không được báo là bạn đã chặn. Bạn bỏ chặn được bất cứ lúc nào.",
   BLOCK_CANCEL: "Không chặn",
+
+  // Trang bạn bè (web `/ban-be`, app) và phần Đã chặn ở cài đặt
+  PAGE_TITLE: "Bạn bè",
+  PAGE_DESCRIPTION: "Bạn bè và lời mời kết bạn của bạn trong xóm.",
+  TAB_FRIENDS: "Bạn bè",
+  TAB_INCOMING: "Lời mời",
+  TAB_OUTGOING: "Đã gửi",
+  FRIENDS_EMPTY: "Bạn chưa có bạn bè nào. Ghé hồ sơ hàng xóm rồi bấm Kết bạn nhé.",
+  INCOMING_EMPTY: "Chưa có ai gửi lời mời kết bạn cho bạn.",
+  OUTGOING_EMPTY: "Bạn không có lời mời nào đang chờ trả lời.",
+  BLOCKED_EMPTY: "Bạn chưa chặn ai.",
+  /** Mở `?page=` quá số trang */
+  PAGE_EMPTY: "Trang này không có ai. Bạn quay về trang đầu xem sao.",
+  BLOCKED_HINT:
+    "Người bị chặn không gửi lời mời kết bạn cho bạn được. Bỏ chặn thì quan hệ bạn bè cũ không tự quay lại.",
+  LOAD_ERROR: "Chưa tải được danh sách. Bạn thử lại sau ít phút nhé.",
+  LOAD_MORE: "Xem thêm",
 } as const;
+
+/** Dòng phụ trong danh sách bạn bè: "Bạn bè từ 3 tháng 11, 2026". `date` đã định dạng sẵn. */
+export function friendSinceLabel(date: string): string {
+  return `Bạn bè từ ${date}`;
+}
+
+/** Nhãn nút "…" của một dòng trong danh sách bạn bè: "Thao tác với Lan Anh". */
+export function friendRowActionsLabel(name: string): string {
+  return `Thao tác với ${name}`;
+}
 
 /** Tiêu đề hộp hỏi lại khi hủy kết bạn: "Hủy kết bạn với Lan Anh?". */
 export function unfriendTitle(name: string): string {
