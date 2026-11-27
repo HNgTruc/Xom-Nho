@@ -40,7 +40,7 @@ Tiêu chí:
 
 ### 1.4 Cài đặt tài khoản 🌐📱
 
-- Đã đăng nhập: bấm ảnh đại diện ở header mở menu Hồ sơ, Cài đặt, Đăng xuất.
+- Đã đăng nhập: bấm ảnh đại diện ở header mở menu Hồ sơ, Bạn bè, Cài đặt, Hiển thị và trợ năng, Đăng xuất.
 - Trang `/cai-dat`: sửa tên, giới thiệu, nơi ở; tải ảnh đại diện, ảnh bìa (ảnh JPG/PNG/WebP tối đa 5 MB, [ADR 0005](quyet-dinh/0005-luu-file-tren-o-dia-backend.md)); đổi mật khẩu; chọn ai được nhắn tin thẳng (bạn bè, hay mọi người).
 
 Tiêu chí:
@@ -48,6 +48,8 @@ Tiêu chí:
 - [x] File sai loại (đổi đuôi .exe thành .jpg) bị từ chối, có lời báo tiếng Việt (ảnh đại diện: 2026-11-12; ảnh bìa: 2026-11-27)
 - [x] File quá 5 MB bị chặn ngay ở trình duyệt, backend cũng chặn (ảnh đại diện: 2026-11-12; ảnh bìa: 2026-11-27, cùng component `ProfileImageSetting`)
 - [x] Đổi ảnh thì file cũ bị xóa khỏi ổ đĩa (ảnh đại diện: 2026-11-12; ảnh bìa: 2026-11-27)
+- [x] Đổi mật khẩu cần mật khẩu hiện tại; mặc định đăng xuất các thiết bị khác; tài khoản chỉ đăng nhập bằng Google, GitHub thì không hiện form (`hasPassword`) (2026-11-27)
+- [ ] Chọn ai được nhắn tin thẳng: làm cùng tin nhắn ở giai đoạn 4c
 
 ### 1.5 Kết bạn 🌐📱
 

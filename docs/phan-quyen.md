@@ -69,6 +69,10 @@ Bạn bè và chặn (`friends.policy.ts`, giai đoạn 4b, chi tiết ở `api.
 - Hồ sơ của người bị cấm vẫn xem được, nhưng `relationship.canRequest` là `false`.
 - Vai trò không ảnh hưởng: hàng xóm, cây bút, trưởng xóm có cùng quyền kết bạn, chặn. Trưởng xóm không xem được danh sách bạn bè hay danh sách chặn của người khác.
 
+Hồ sơ, cài đặt, đổi mật khẩu: chỉ sửa được của chính mình (route `/me*`, không có route sửa hồ sơ người khác ngoài trang quản trị). Đổi mật khẩu đi qua Better Auth (`/api/auth/change-password`), cần mật khẩu hiện tại.
+
+Ma trận cho mọi route của giai đoạn 4b (khách 401, người bị cấm 403, ba vai trò như nhau): `backend/test/e2e/profile-friends-access.e2e-spec.ts`.
+
 ```mermaid
 stateDiagram-v2
   [*] --> PUBLISHED: đăng từ ô tạo bài (mọi thành viên, ADR 0008)

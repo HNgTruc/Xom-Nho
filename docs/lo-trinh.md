@@ -82,8 +82,8 @@ Gõ `/tiep-theo` trong Claude Code để được gợi ý việc kế tiếp.
 - [x] Web: trang hồ sơ có ảnh bìa, ảnh đại diện, nơi ở, số bạn bè, bài viết, ô viết bài; nút Kết bạn, Hủy lời mời, Chấp nhận / Từ chối, Bạn bè (Hủy kết bạn), Chặn, Bỏ chặn; `/cai-dat` thêm ảnh bìa, nơi ở (2026-11-27). Nút Nhắn tin để giai đoạn 4c
 - [ ] Web: bài của tôi (dùng `GET /me/posts` đã có, mọi trạng thái), chuyển từ giai đoạn 4; làm cùng trang hồ sơ
 - [x] Web: trang `/ban-be` (tab Bạn bè, Lời mời, Đã gửi có số, phân trang), mục Bạn bè trong menu tài khoản, phần Đã chặn có Bỏ chặn ở `/cai-dat` (2026-11-27)
-- [ ] Web: đổi mật khẩu ở `/cai-dat`
-- [ ] Test phân quyền cho từng vai trò, người bị cấm
+- [x] Web: đổi mật khẩu ở `/cai-dat` (Better Auth `change-password`, mặc định đăng xuất thiết bị khác; `GET /me` thêm `hasPassword` để ẩn form với tài khoản chỉ dùng Google/GitHub) (2026-11-27)
+- [x] Test phân quyền cho từng vai trò, người bị cấm: `profile-friends-access.e2e-spec.ts` (khách 401, bị cấm 403 ở mọi route 4b, ba vai trò như nhau), đổi mật khẩu trong `auth.e2e-spec.ts` (2026-11-27)
 
 **Xong khi:** hai tài khoản kết bạn được với nhau, đổi được ảnh đại diện và ảnh bìa.
 
