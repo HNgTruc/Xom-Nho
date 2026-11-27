@@ -14,7 +14,15 @@ import {
 import { SIGN_OUT_FAILED_MESSAGE, initials } from "@xom-nho/api";
 import { useDisplayPreferences } from "@xom-nho/ui/hooks/use-display-preferences";
 import type { DisplayPreferences } from "@xom-nho/ui/lib/display-preferences";
-import { ArrowLeft, ChevronRight, LogOut, Moon, Settings, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronRight,
+  LogOut,
+  Moon,
+  Settings,
+  UserRound,
+  UsersRound,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -69,7 +77,7 @@ const DISPLAY_OPTIONS = [
 ] as const;
 
 /**
- * Menu tài khoản ở header (docs/tinh-nang.md mục 1.4, 1.6): bấm ảnh đại diện mở menu kính gồm Hồ sơ, Cài đặt,
+ * Menu tài khoản ở header (docs/tinh-nang.md mục 1.4, 1.5, 1.6): bấm ảnh đại diện mở menu kính gồm Hồ sơ, Bạn bè, Cài đặt,
  * Hiển thị và trợ năng, Đăng xuất. "Hiển thị và trợ năng" chuyển sang trang con có nút quay lại; chọn tùy chọn
  * không đóng menu để đổi nhiều mục liền nhau. Radix lo bàn phím (mũi tên, Esc); đổi trang con thì đưa focus
  * vào mục đầu tiên. Chưa có username thì ẩn mục Hồ sơ.
@@ -145,6 +153,12 @@ export function UserMenu({ user }: { user: UserMenuUser }) {
                 </Link>
               </DropdownMenuItem>
             )}
+            <DropdownMenuItem asChild>
+              <Link href="/ban-be">
+                <UsersRound aria-hidden="true" />
+                Bạn bè
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/cai-dat">
                 <Settings aria-hidden="true" />
