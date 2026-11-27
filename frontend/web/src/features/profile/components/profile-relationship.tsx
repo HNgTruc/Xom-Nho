@@ -1,23 +1,13 @@
 "use client";
 
-import { blockTitle, FRIEND_MESSAGES, type FriendshipState, unfriendTitle } from "@xom-nho/api";
-import { isApiError } from "@xom-nho/api/api-client";
+import { FRIEND_MESSAGES, type FriendshipState } from "@xom-nho/api";
 import { Button } from "@xom-nho/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@xom-nho/ui/components/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@xom-nho/ui/components/dropdown-menu";
-import { FormAlert } from "@xom-nho/ui/components/form-alert";
 import { cn } from "@xom-nho/ui/lib/utils";
 import {
   Ban,
@@ -32,7 +22,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { createContext, type ReactNode, use, useEffect, useRef, useState } from "react";
-import { browserApi } from "@/lib/browser-api";
+import { FriendConfirmDialog } from "@/components/common/friend-confirm-dialog";
+import { FRIEND_ACTIONS, type FriendAction, friendErrorText } from "@/lib/friend-actions";
 import { numberFormat } from "@/lib/format";
 import { canBlock, relationshipView } from "../lib/relationship-actions";
 
@@ -84,21 +75,6 @@ export function FriendCount() {
   return numberFormat.format(useRelationship().state.friendCount);
 }
 
-type Action = "add" | "accept" | "cancel" | "decline" | "unfriend" | "block" | "unblock";
-
-const ACTIONS: Record<
-  Action,
-  { send: (userId: string) => Promise<{ data: FriendshipState }>; done: string }
-> = {
-  add: { send: (id) => browserApi.friends.add(id), done: FRIEND_MESSAGES.REQUEST_SENT },
-  accept: { send: (id) => browserApi.friends.add(id), done: FRIEND_MESSAGES.ACCEPTED },
-  cancel: { send: (id) => browserApi.friends.remove(id), done: FRIEND_MESSAGES.REQUEST_CANCELLED },
-  decline: { send: (id) => browserApi.friends.remove(id), done: FRIEND_MESSAGES.DECLINED },
-  unfriend: { send: (id) => browserApi.friends.remove(id), done: FRIEND_MESSAGES.UNFRIENDED },
-  block: { send: (id) => browserApi.blocks.block(id), done: FRIEND_MESSAGES.BLOCKED },
-  unblock: { send: (id) => browserApi.blocks.unblock(id), done: FRIEND_MESSAGES.UNBLOCKED },
-};
-
 type Notice = { tone: "info" | "error"; text: string };
 
 /** Điện thoại: vùng bấm cao 44px (MASTER mục 10). */
@@ -108,8 +84,6 @@ const touch = "max-sm:h-11";
 function focusFirst(row: HTMLElement | null) {
   row?.querySelector<HTMLElement>("button, a")?.focus();
 }
-
-const errorText = (error: unknown) => (isApiError(error) ? error.message : FRIEND_MESSAGES.FAILED);
 
 /**
  * Nút quan hệ ở đầu trang hồ sơ (docs/tinh-nang.md mục 1.3, 1.5): Sửa hồ sơ (của mình), Kết bạn, Hủy lời mời,
@@ -124,7 +98,7 @@ export function FriendActions({ userId, name }: { userId: string; name: string }
   const view = relationshipView(state.relationship);
   const rowRef = useRef<HTMLDivElement>(null);
   const refocus = useRef(false);
-  const [pending, setPending] = useState<Action | null>(null);
+  const [pending, setPending] = useState<FriendAction | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   // Loại hộp giữ nguyên khi đóng: không thì chữ trong hộp đổi giữa lúc hộp đang mờ dần
   const [confirmKind, setConfirmKind] = useState<"unfriend" | "block">("unfriend");
@@ -144,19 +118,19 @@ export function FriendActions({ userId, name }: { userId: string; name: string }
     focusFirst(rowRef.current);
   }, [state.relationship]);
 
-  async function run(action: Action) {
+  async function run(action: FriendAction) {
     setPending(action);
     setNotice(null);
     setConfirmError(null);
     try {
-      const { data } = await ACTIONS[action].send(userId);
+      const { data } = await FRIEND_ACTIONS[action].send(userId);
       refocus.current = true;
       setState(data);
       setConfirmOpen(false);
-      setNotice({ tone: "info", text: ACTIONS[action].done });
+      setNotice({ tone: "info", text: FRIEND_ACTIONS[action].done });
     } catch (error) {
-      if (confirmOpen) setConfirmError(errorText(error));
-      else setNotice({ tone: "error", text: errorText(error) });
+      if (confirmOpen) setConfirmError(friendErrorText(error));
+      else setNotice({ tone: "error", text: friendErrorText(error) });
     } finally {
       setPending(null);
     }
@@ -175,8 +149,7 @@ export function FriendActions({ userId, name }: { userId: string; name: string }
   }
 
   const busy = pending !== null;
-  const isBlock = confirmKind === "block";
-  const button = (action: Action) => ({
+  const button = (action: FriendAction) => ({
     type: "button" as const,
     loading: pending === action,
     disabled: busy,
@@ -286,36 +259,16 @@ export function FriendActions({ userId, name }: { userId: string; name: string }
         {notice?.text}
       </output>
 
-      <Dialog open={confirmOpen} onOpenChange={(open) => !busy && setConfirmOpen(open)}>
-        <DialogContent className="sm:max-w-md" onCloseAutoFocus={onDialogCloseFocus}>
-          <DialogHeader>
-            <DialogTitle>{isBlock ? blockTitle(name) : unfriendTitle(name)}</DialogTitle>
-            <DialogDescription>
-              {isBlock ? FRIEND_MESSAGES.BLOCK_DESCRIPTION : FRIEND_MESSAGES.UNFRIEND_DESCRIPTION}
-            </DialogDescription>
-          </DialogHeader>
-          <FormAlert message={confirmError} />
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => setConfirmOpen(false)}
-            >
-              {isBlock ? FRIEND_MESSAGES.BLOCK_CANCEL : FRIEND_MESSAGES.UNFRIEND_KEEP}
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              loading={pending === confirmKind}
-              disabled={busy}
-              onClick={() => void run(confirmKind)}
-            >
-              {isBlock ? FRIEND_MESSAGES.BLOCK : FRIEND_MESSAGES.UNFRIEND}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FriendConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        kind={confirmKind}
+        name={name}
+        pending={pending === confirmKind}
+        error={confirmError}
+        onConfirm={() => void run(confirmKind)}
+        onCloseAutoFocus={onDialogCloseFocus}
+      />
     </div>
   );
 }
