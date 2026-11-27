@@ -23,6 +23,10 @@ export const FEED_MESSAGES = {
   PROFILE_EMPTY: "Hàng xóm này chưa đăng bài nào.",
   /** Hồ sơ của chính mình, ô viết bài nằm ngay phía trên */
   MY_PROFILE_EMPTY: "Bạn chưa đăng bài nào. Viết vài dòng ở ô phía trên nhé.",
+  /** Tab "Đang ẩn" trên hồ sơ của mình */
+  MY_HIDDEN_EMPTY: "Không có bài nào của bạn đang bị ẩn.",
+  MY_POSTS_ALL: "Tất cả",
+  MY_POSTS_HIDDEN: "Đang ẩn",
   LOAD_ERROR: "Chưa tải được bài viết. Bạn thử lại sau ít phút nhé.",
 } as const;
 
@@ -304,6 +308,13 @@ export const SETTINGS_MESSAGES = {
   AVATAR_REMOVE_TITLE: "Xóa ảnh đại diện?",
   AVATAR_REMOVE_DESCRIPTION:
     "Ảnh sẽ bị xóa hẳn, chỗ ảnh hiện chữ cái đầu tên bạn. Muốn có ảnh lại thì bạn tải ảnh khác lên.",
+  PASSWORD_SAVED: "Đã đổi mật khẩu.",
+  PASSWORD_SAVED_SIGNED_OUT: "Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.",
+  PASSWORD_HINT: "Ít nhất 8 ký tự.",
+  PASSWORD_REVOKE_OTHERS: "Đăng xuất khỏi các thiết bị khác",
+  PASSWORD_REVOKE_OTHERS_HINT: "Nên bật nếu bạn đổi vì nghi có người biết mật khẩu cũ.",
+  PASSWORD_NONE:
+    "Bạn đăng nhập bằng Google hoặc GitHub nên tài khoản chưa có mật khẩu. Cứ tiếp tục đăng nhập bằng cách đó nhé.",
   COVER_SAVED: "Đã đổi ảnh bìa.",
   COVER_REMOVED: "Đã xóa ảnh bìa.",
   COVER_HINT:

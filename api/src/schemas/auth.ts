@@ -9,14 +9,17 @@ const name = z
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Email chưa đúng định dạng"));
 
+/** Mật khẩu mới (đăng ký, đổi mật khẩu): cùng giới hạn với Better Auth ở backend (`minPasswordLength`). */
+const newPassword = z
+  .string()
+  .min(LIMITS.PASSWORD_MIN, `Mật khẩu cần ít nhất ${LIMITS.PASSWORD_MIN} ký tự`)
+  .max(LIMITS.PASSWORD_MAX, `Mật khẩu tối đa ${LIMITS.PASSWORD_MAX} ký tự`);
+
 /** Form đăng ký (web, app). Gửi tới Better Auth `/api/auth/sign-up/email`. */
 export const signUpSchema = z.object({
   name,
   email,
-  password: z
-    .string()
-    .min(LIMITS.PASSWORD_MIN, `Mật khẩu cần ít nhất ${LIMITS.PASSWORD_MIN} ký tự`)
-    .max(LIMITS.PASSWORD_MAX, `Mật khẩu tối đa ${LIMITS.PASSWORD_MAX} ký tự`),
+  password: newPassword,
 });
 
 export type SignUpInput = z.infer<typeof signUpSchema>;
@@ -28,6 +31,28 @@ export const signInSchema = z.object({
 });
 
 export type SignInInput = z.infer<typeof signInSchema>;
+
+/**
+ * Form đổi mật khẩu ở cài đặt (web, app). Gửi `currentPassword`, `newPassword` tới Better Auth
+ * `/api/auth/change-password`; `confirmPassword` chỉ kiểm tra ở form. Mật khẩu hiện tại không kiểm tra độ dài
+ * (như đăng nhập), chỉ cần có. Lỗi so sánh gắn vào đúng ô để hiện ngay dưới ô đó.
+ */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Bạn chưa nhập mật khẩu hiện tại"),
+    newPassword,
+    confirmPassword: z.string().min(1, "Bạn nhập lại mật khẩu mới nhé"),
+  })
+  .refine((value) => value.newPassword !== value.currentPassword, {
+    path: ["newPassword"],
+    message: "Mật khẩu mới cần khác mật khẩu hiện tại",
+  })
+  .refine((value) => value.newPassword === value.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Mật khẩu nhập lại chưa khớp",
+  });
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 /** Chỉ nhận http(s), chặn `javascript:` và các scheme lạ khi hiển thị ảnh. */
 const httpUrl = z

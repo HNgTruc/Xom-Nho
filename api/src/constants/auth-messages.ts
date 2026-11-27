@@ -4,7 +4,11 @@
  */
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "Email hoặc mật khẩu chưa đúng. Thử lại nhé.",
-  INVALID_PASSWORD: "Mật khẩu chưa đúng. Thử lại nhé.",
+  /** Đổi mật khẩu mà gõ sai mật khẩu hiện tại */
+  INVALID_PASSWORD: "Mật khẩu hiện tại chưa đúng. Thử lại nhé.",
+  /** Đổi mật khẩu với tài khoản chỉ đăng nhập bằng Google, GitHub */
+  CREDENTIAL_ACCOUNT_NOT_FOUND:
+    "Tài khoản này đăng nhập bằng Google hoặc GitHub nên chưa có mật khẩu để đổi.",
   INVALID_EMAIL: "Email chưa đúng định dạng.",
   USER_ALREADY_EXISTS: "Email này đã có người dùng. Bạn thử đăng nhập xem sao.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Email này đã có người dùng. Bạn thử đăng nhập xem sao.",

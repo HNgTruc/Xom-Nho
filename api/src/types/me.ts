@@ -17,6 +17,11 @@ export interface Me {
   coverId: string | null;
   /** Nơi ở, chữ tự do. `null`: chưa ghi */
   location: string | null;
+  /**
+   * Có mật khẩu để đăng nhập bằng email (thêm 2026-11-27). `false`: chỉ đăng nhập bằng Google/GitHub, trang cài đặt
+   * không hiện form đổi mật khẩu (Better Auth trả `CREDENTIAL_ACCOUNT_NOT_FOUND`)
+   */
+  hasPassword: boolean;
 }
 
 /** `GET /api/v1/auth/providers`: cách đăng nhập đang bật, để frontend ẩn nút không dùng được. */
