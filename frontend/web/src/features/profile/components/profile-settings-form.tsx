@@ -13,14 +13,16 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { browserApi } from "@/lib/browser-api";
 
-const formSchema = profileFieldsSchema.pick({ name: true, bio: true });
+const formSchema = profileFieldsSchema.pick({ name: true, bio: true, location: true });
+
+type FormValues = { name: string; bio: string; location: string };
 
 /**
- * Sửa tên và giới thiệu (docs/tinh-nang.md mục 1.4), kiểm tra bằng cùng schema với backend.
+ * Sửa tên, giới thiệu, nơi ở (docs/tinh-nang.md mục 1.4), kiểm tra bằng cùng schema với backend.
  * Chỉ gửi ô đã đổi; không đổi gì thì báo, không gọi API. Lưu xong làm mới trang để header, hồ sơ cập nhật.
- * Ảnh đại diện, ảnh bìa, nơi ở, đổi mật khẩu thêm ở giai đoạn 4b.
+ * Để trống giới thiệu hay nơi ở thì xóa (schema đổi chuỗi rỗng thành `null`). Đổi mật khẩu làm sau.
  */
-export function ProfileSettingsForm({ initial }: { initial: { name: string; bio: string } }) {
+export function ProfileSettingsForm({ initial }: { initial: FormValues }) {
   const router = useRouter();
   const form = useZodForm(formSchema, initial);
   const [saved, setSaved] = useState(initial);
@@ -35,6 +37,7 @@ export function ProfileSettingsForm({ initial }: { initial: { name: string; bio:
     const changes = {
       ...(form.values.name !== saved.name && { name: input.name }),
       ...(form.values.bio !== saved.bio && { bio: input.bio }),
+      ...(form.values.location !== saved.location && { location: input.location }),
     };
     if (Object.keys(changes).length === 0) {
       setMessage({ tone: "success", text: SETTINGS_MESSAGES.NO_CHANGE });
@@ -77,6 +80,17 @@ export function ProfileSettingsForm({ initial }: { initial: { name: string; bio:
         <Label htmlFor="bio">Giới thiệu</Label>
         <Textarea {...form.field("bio")} rows={4} disabled={pending} />
         <FieldError id="bio-error">{form.errors.bio}</FieldError>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="location">Nơi ở</Label>
+        <Input
+          {...form.field("location")}
+          autoComplete="address-level2"
+          placeholder="Ví dụ: Quận 3, TP.HCM"
+          disabled={pending}
+        />
+        <FieldError id="location-error">{form.errors.location}</FieldError>
       </div>
 
       <Button type="submit" className="self-start" loading={pending}>

@@ -9,6 +9,11 @@ export function mediaUrl(id: string): string {
   return fileUrl(PUBLIC_API_URL, id);
 }
 
+/** Ảnh bìa hồ sơ; chưa có thì `null` (hiện dải màu mặc định). */
+export function userCoverSrc(user: { coverId: string | null }): string | null {
+  return user.coverId ? mediaUrl(user.coverId) : null;
+}
+
 /** Ảnh đại diện để hiện: ảnh tự tải lên trước, rồi ảnh Google/GitHub; không có thì `null` (hiện chữ cái đầu). */
 export function userAvatarSrc(user: {
   avatarId: string | null;

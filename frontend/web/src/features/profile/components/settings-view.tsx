@@ -1,13 +1,14 @@
 import { Skeleton } from "@xom-nho/ui/components/skeleton";
 import { requireUser } from "@/features/auth";
-import { userAvatarSrc } from "@/lib/media-url";
+import { userAvatarSrc, userCoverSrc } from "@/lib/media-url";
 import { AvatarSettings } from "./avatar-settings";
+import { CoverSettings } from "./cover-settings";
 import { ProfileSettingsForm } from "./profile-settings-form";
 
 /**
  * Trang `/cai-dat` (docs/tinh-nang.md mục 1.4). Kiểm tra phiên ở server: chưa đăng nhập thì sang trang đăng nhập
- * rồi quay lại đây. Quyền thật vẫn do backend quyết (`PATCH /me`, `PUT /me/avatar` cần phiên). Đọc cookie nên
- * nằm trong `<Suspense>`.
+ * rồi quay lại đây. Quyền thật vẫn do backend quyết (`PATCH /me`, `PUT /me/avatar`, `PUT /me/cover` cần phiên).
+ * Đọc cookie nên nằm trong `<Suspense>`.
  */
 export async function SettingsView() {
   const me = await requireUser("/cai-dat");
@@ -25,6 +26,16 @@ export async function SettingsView() {
       </section>
 
       <section
+        aria-labelledby="settings-cover"
+        className="glass-strong flex flex-col gap-5 rounded-xl p-5 sm:p-8"
+      >
+        <h2 id="settings-cover" className="text-xl font-semibold">
+          Ảnh bìa
+        </h2>
+        <CoverSettings initialSrc={userCoverSrc(me)} />
+      </section>
+
+      <section
         aria-labelledby="settings-profile"
         className="glass-strong flex flex-col gap-6 rounded-xl p-5 sm:p-8"
       >
@@ -33,10 +44,12 @@ export async function SettingsView() {
             Thông tin hồ sơ
           </h2>
           <p className="text-sm text-muted-foreground">
-            Hàng xóm sẽ thấy tên và giới thiệu này trên hồ sơ của bạn.
+            Hàng xóm sẽ thấy tên, giới thiệu và nơi ở này trên hồ sơ của bạn.
           </p>
         </div>
-        <ProfileSettingsForm initial={{ name: me.name, bio: me.bio ?? "" }} />
+        <ProfileSettingsForm
+          initial={{ name: me.name, bio: me.bio ?? "", location: me.location ?? "" }}
+        />
       </section>
     </div>
   );
@@ -55,11 +68,18 @@ export function SettingsViewSkeleton() {
           </div>
         </div>
       </div>
+      <div className="glass-strong flex flex-col gap-5 rounded-xl p-5 sm:p-8">
+        <Skeleton className="h-7 w-28" />
+        <Skeleton className="aspect-4/1 w-full rounded-lg" />
+        <Skeleton className="h-10 w-36 rounded-full" />
+        <Skeleton className="h-5 w-80 max-w-full" />
+      </div>
       <div className="glass-strong flex flex-col gap-4 rounded-xl p-5 sm:p-8">
         <Skeleton className="h-7 w-48" />
         <Skeleton className="h-5 w-80 max-w-full" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-36 rounded-full" />
       </div>
     </div>
