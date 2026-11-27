@@ -1,34 +1,17 @@
-import { FEED_MESSAGES } from "@xom-nho/api";
-import { Button } from "@xom-nho/ui/components/button";
-import { Settings } from "lucide-react";
-import Link from "next/link";
+import { FEED_MESSAGES, RELATIONSHIP_STATUSES } from "@xom-nho/api";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ErrorBoundary } from "@/components/common/error-state";
-import { getCurrentUser, requireUser } from "@/features/auth";
-import { PostFeed, PostListSkeleton } from "@/features/posts";
+import { requireUser } from "@/features/auth";
+import { HomeComposer, HomeComposerSkeleton, PostFeed, PostListSkeleton } from "@/features/posts";
 import type { RawSearchParams } from "@/lib/search-params";
 import { getProfile } from "../api/get-profile";
 import { ProfileHeader, ProfileHeaderSkeleton } from "./profile-header";
 
-/** Nút của chủ hồ sơ. Đọc cookie nên nằm trong `<Suspense>`; không phải chủ (hoặc lỗi) thì không hiện gì. */
-async function OwnerActions({ profileId }: { profileId: string }) {
-  const me = await getCurrentUser().catch(() => null);
-  if (me?.id !== profileId) return null;
-
-  return (
-    <Button asChild variant="outline">
-      <Link href="/cai-dat">
-        <Settings aria-hidden="true" />
-        Sửa hồ sơ
-      </Link>
-    </Button>
-  );
-}
-
 /**
- * Trang `/u/<username>` (docs/tinh-nang.md mục 1.3): đầu trang hồ sơ rồi các bài đã đăng của người này.
- * Chỉ cho thành viên (ADR 0007). Đọc `params` nên phải nằm trong `<Suspense>`. Không có người này thì 404.
+ * Trang `/u/<username>` (docs/tinh-nang.md mục 1.3): đầu trang hồ sơ, ô viết bài (hồ sơ của mình), rồi các bài đã
+ * đăng của người này. Chỉ cho thành viên (ADR 0007). Đọc `params` nên phải nằm trong `<Suspense>`. Không có người
+ * này thì 404. Hồ sơ gửi cookie người xem nên `relationship` cho biết có phải hồ sơ của mình không.
  */
 export async function ProfileView({
   params,
@@ -38,20 +21,20 @@ export async function ProfileView({
   searchParams: Promise<RawSearchParams>;
 }) {
   const { username } = await params;
-  await requireUser(`/u/${username}`);
+  const path = `/u/${username}`;
+  await requireUser(path);
   const profile = await getProfile(username);
   if (!profile?.username) notFound();
+  const isMe = profile.relationship.status === RELATIONSHIP_STATUSES.SELF;
 
   return (
     <>
-      <ProfileHeader
-        profile={profile}
-        actions={
-          <Suspense fallback={null}>
-            <OwnerActions profileId={profile.id} />
-          </Suspense>
-        }
-      />
+      <ProfileHeader profile={profile} />
+      {isMe && (
+        <Suspense fallback={<HomeComposerSkeleton />}>
+          <HomeComposer next={path} />
+        </Suspense>
+      )}
       <h2 className="sr-only">Bài viết của {profile.name}</h2>
       <ErrorBoundary message={FEED_MESSAGES.LOAD_ERROR}>
         <Suspense fallback={<PostListSkeleton />}>
@@ -59,7 +42,7 @@ export async function ProfileView({
             searchParams={searchParams}
             filter={{ author: profile.username }}
             basePath={`/u/${profile.username}`}
-            emptyMessage={FEED_MESSAGES.PROFILE_EMPTY}
+            emptyMessage={isMe ? FEED_MESSAGES.MY_PROFILE_EMPTY : FEED_MESSAGES.PROFILE_EMPTY}
           />
         </Suspense>
       </ErrorBoundary>

@@ -5,11 +5,15 @@ import { getCategories } from "../api/get-category";
 import { PostComposer } from "./post-composer";
 
 /**
- * Tấm tạo bài ở đầu trang chủ (thay tấm "Bài viết trong xóm"). Đọc phiên nên nằm trong `<Suspense>`; cookie còn
- * mà phiên đã hết thì sang đăng nhập. Danh mục lỗi thì vẫn hiện tấm, hộp soạn báo chọn danh mục.
+ * Tấm tạo bài ở đầu trang chủ (thay tấm "Bài viết trong xóm") và trên hồ sơ của chính mình. Đọc phiên nên nằm
+ * trong `<Suspense>`; cookie còn mà phiên đã hết thì sang đăng nhập rồi quay về `next`. Danh mục lỗi thì vẫn hiện
+ * tấm, hộp soạn báo chọn danh mục.
  */
-export async function HomeComposer() {
-  const [user, categories] = await Promise.all([requireUser("/"), getCategories().catch(() => [])]);
+export async function HomeComposer({ next = "/" }: { next?: string }) {
+  const [user, categories] = await Promise.all([
+    requireUser(next),
+    getCategories().catch(() => []),
+  ]);
   return (
     <PostComposer user={{ name: user.name, image: userAvatarSrc(user) }} categories={categories} />
   );
