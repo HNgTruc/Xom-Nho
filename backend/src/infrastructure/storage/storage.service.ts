@@ -10,6 +10,8 @@ const FOLDER_EXTENSIONS = {
   videos: ["mp4", "webm"],
   avatars: ["jpg", "png", "webp"],
   covers: ["jpg", "png", "webp"],
+  // Ảnh, video trong tin nhắn riêng (4c): tách khỏi ảnh bài công khai để sao lưu, dọn, mã hóa riêng
+  messages: ["jpg", "png", "webp", "mp4", "webm"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type StorageFolder = keyof typeof FOLDER_EXTENSIONS;

@@ -1,9 +1,25 @@
-import { Controller, Get, Param, Post, Res, UploadedFile, UseInterceptors } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  Res,
+  UploadedFile,
+  UseInterceptors,
+} from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { FILE_MESSAGES, LIMITS, type MediaItem } from "@xom-nho/api";
+import {
+  FILE_MESSAGES,
+  LIMITS,
+  type MediaItem,
+  type UploadFileQuery,
+  uploadFileQuerySchema,
+} from "@xom-nho/api";
 import type { Response } from "express";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { AppException } from "../../common/exceptions/app-exception.js";
+import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe.js";
 import type { SessionUser } from "../../common/types/session-user.js";
 import { FilesService, type UploadedFileData } from "./files.service.js";
 
@@ -13,7 +29,7 @@ export class FilesController {
 
   /**
    * Tải một ảnh hoặc video lên, multipart trường `file`. Multer giữ trong bộ nhớ, chặn từ 25 MB (cỡ video tối
-   * đa; ảnh 5 MB do service kiểm tra sau khi biết loại). Quá cỡ: 413.
+   * đa; ảnh 5 MB do service kiểm tra sau khi biết loại). Quá cỡ: 413. `?purpose=message`: file cho tin nhắn.
    */
   @Post()
   @UseInterceptors(
@@ -22,8 +38,11 @@ export class FilesController {
   upload(
     @CurrentUser() user: SessionUser,
     @UploadedFile() file: UploadedFileData | undefined,
+    @Query(new ZodValidationPipe(uploadFileQuerySchema)) query: UploadFileQuery,
   ): Promise<MediaItem> {
-    return this.filesService.upload(user, file);
+    return query.purpose === "message"
+      ? this.filesService.uploadForMessage(user, file)
+      : this.filesService.upload(user, file);
   }
 
   /**

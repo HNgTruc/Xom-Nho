@@ -17,15 +17,23 @@ const mediaAccessSelect = {
   ownerId: true,
   purpose: true,
   post: { select: { status: true } },
+  // File trong tin nhắn: ai là thành viên cuộc trò chuyện (giai đoạn 4c)
+  message: { select: { conversation: { select: { members: { select: { userId: true } } } } } },
 } satisfies Prisma.MediaSelect;
 export type MediaAccessRow = Prisma.MediaGetPayload<{ select: typeof mediaAccessSelect }>;
 
 /**
- * File rác: ảnh, video tải lên cho bài mà chưa gắn bài nào, tạo trước `before`. Không bao giờ chạm ảnh đại diện
- * (`AVATAR` cũng có `postId = null`), docs/co-so-du-lieu.md.
+ * File rác: ảnh, video tải lên cho bài mà chưa gắn bài nào, hay cho tin nhắn mà chưa gắn tin nào, tạo trước
+ * `before`. Không bao giờ chạm ảnh đại diện, ảnh bìa (cũng có `postId = null`), docs/co-so-du-lieu.md.
  */
 function orphanWhere(before: Date): Prisma.MediaWhereInput {
-  return { postId: null, purpose: "POST", createdAt: { lt: before } };
+  return {
+    createdAt: { lt: before },
+    OR: [
+      { purpose: "POST", postId: null },
+      { purpose: "MESSAGE", messageId: null },
+    ],
+  };
 }
 
 @Injectable()
@@ -34,7 +42,7 @@ export class FilesRepository {
 
   create(data: {
     kind: MediaKind;
-    purpose?: "POST" | "AVATAR" | "COVER";
+    purpose?: "POST" | "AVATAR" | "COVER" | "MESSAGE";
     mimeType: string;
     sizeBytes: number;
     storageKey: string;

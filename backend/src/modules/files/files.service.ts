@@ -1,5 +1,12 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { FILE_MESSAGES, LIMITS, type MediaItem, type MediaKind, pathIdSchema } from "@xom-nho/api";
+import {
+  FILE_MESSAGES,
+  LIMITS,
+  MESSAGE_MESSAGES,
+  type MediaItem,
+  type MediaKind,
+  pathIdSchema,
+} from "@xom-nho/api";
 import { AppException } from "../../common/exceptions/app-exception.js";
 import type { SessionUser } from "../../common/types/session-user.js";
 import { RateLimiter } from "../../infrastructure/rate-limit/rate-limiter.js";
@@ -43,6 +50,19 @@ const PROFILE_IMAGE: Record<ProfileImagePurpose, { folder: StorageFolder; notIma
 
 /** 30 file mỗi 10 phút mỗi người: đủ cho vài bài 10 ảnh, chặn ai đó đổ đầy ổ đĩa. */
 const UPLOAD_RATE = { limit: 30, windowMs: 10 * 60 * 1000, message: FILE_MESSAGES.RATE_LIMITED };
+
+/**
+ * File trong tin nhắn đếm riêng, 60 file mỗi 10 phút (chốt 2026-11-28): chat gửi ảnh qua lại dồn dập hơn đăng bài,
+ * không để chat ăn vào phần tải ảnh cho bài viết.
+ */
+const MESSAGE_UPLOAD_RATE = {
+  limit: 60,
+  windowMs: 10 * 60 * 1000,
+  message: MESSAGE_MESSAGES.UPLOAD_RATE_LIMITED,
+};
+
+/** Mục đích file khi lưu: quyết định thư mục, bộ đếm, có nhận video không. */
+type StoredPurpose = "POST" | "MESSAGE" | ProfileImagePurpose;
 
 /** File tải lên mà quá 1 ngày chưa gắn bài thì là rác: không ai viết dở một bài lâu đến thế. */
 export const ORPHAN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -88,6 +108,22 @@ export class FilesService {
     return this.store(user, file, "COVER");
   }
 
+  /**
+   * Nhận một ảnh hoặc video cho tin nhắn (giai đoạn 4c): như `upload` nhưng lưu ở `media/messages`, đếm riêng.
+   * Chưa gắn tin nào; gửi tin (`POST /conversations/:id/messages`) gắn qua `mediaIds`.
+   */
+  uploadForMessage(user: SessionUser, file: UploadedFileData | undefined): Promise<MediaItem> {
+    return this.store(user, file, "MESSAGE");
+  }
+
+  /**
+   * Xóa file trên đĩa của các dòng media đã bị xóa ở chỗ khác (thu hồi tin nhắn xóa dòng trong transaction của
+   * nó). Lỗi chỉ ghi log.
+   */
+  async removeStoredFiles(storageKeys: readonly string[]): Promise<void> {
+    for (const key of storageKeys) await this.removeFile(key);
+  }
+
   /** Xóa dòng media và file trên đĩa. Xóa file lỗi thì chỉ ghi log: dòng đã mất, file thành rác vô hại. */
   async remove(id: string): Promise<void> {
     const storageKey = await this.filesRepository.delete(id);
@@ -95,8 +131,9 @@ export class FilesService {
   }
 
   /**
-   * Dọn file rác (docs/co-so-du-lieu.md, ADR 0005): ảnh, video tải lên cho bài mà quá `ORPHAN_MAX_AGE_MS` chưa gắn
-   * bài nào (bỏ dở hộp soạn, gỡ khỏi hộp trước khi đăng). Không đụng ảnh đại diện, ảnh bìa. `FilesScheduler` gọi mỗi giờ.
+   * Dọn file rác (docs/co-so-du-lieu.md, ADR 0005): ảnh, video tải lên cho bài (hay cho tin nhắn) mà quá
+   * `ORPHAN_MAX_AGE_MS` chưa gắn bài (tin) nào: bỏ dở hộp soạn, gỡ khỏi hộp trước khi gửi. Không đụng ảnh đại diện,
+   * ảnh bìa. `FilesScheduler` gọi mỗi giờ.
    * Xóa dòng trước, rồi chỉ xóa trên đĩa file đã xóa dòng thật: file vừa được gắn bài giữa chừng thì giữ nguyên.
    * Trả số file đã dọn.
    */
@@ -126,7 +163,7 @@ export class FilesService {
   private async store(
     user: SessionUser,
     file: UploadedFileData | undefined,
-    purpose: ProfileImagePurpose | "POST",
+    purpose: StoredPurpose,
   ): Promise<MediaItem> {
     if (!file || file.size === 0) {
       throw new AppException("VALIDATION_ERROR", FILE_MESSAGES.MISSING, {
@@ -139,7 +176,7 @@ export class FilesService {
         file: FILE_MESSAGES.UNSUPPORTED,
       });
     }
-    if (purpose !== "POST" && type.kind !== "IMAGE") {
+    if ((purpose === "AVATAR" || purpose === "COVER") && type.kind !== "IMAGE") {
       const message = PROFILE_IMAGE[purpose].notImage;
       throw new AppException("VALIDATION_ERROR", message, { file: message });
     }
@@ -147,9 +184,18 @@ export class FilesService {
       const message = TOO_LARGE_MESSAGE[type.kind];
       throw new AppException("VALIDATION_ERROR", message, { file: message });
     }
-    this.rateLimiter.consume(`upload:${user.id}`, UPLOAD_RATE);
+    if (purpose === "MESSAGE") {
+      this.rateLimiter.consume(`upload-message:${user.id}`, MESSAGE_UPLOAD_RATE);
+    } else {
+      this.rateLimiter.consume(`upload:${user.id}`, UPLOAD_RATE);
+    }
 
-    const folder = purpose === "POST" ? FOLDER[type.kind] : PROFILE_IMAGE[purpose].folder;
+    const folder: StorageFolder =
+      purpose === "POST"
+        ? FOLDER[type.kind]
+        : purpose === "MESSAGE"
+          ? "messages"
+          : PROFILE_IMAGE[purpose].folder;
     const storageKey = await this.storage.save(file.buffer, type.extension, folder);
     try {
       const row = await this.filesRepository.create({
@@ -182,7 +228,14 @@ export class FilesService {
       throw new AppException("NOT_FOUND", FILE_MESSAGES.NOT_FOUND);
     }
     const row = await this.filesRepository.findForAccess(id);
-    if (!row || !FilesPolicy.canView(user, row)) {
+    const target = row && {
+      ownerId: row.ownerId,
+      purpose: row.purpose,
+      post: row.post,
+      conversationMemberIds:
+        row.message?.conversation.members.map((member) => member.userId) ?? null,
+    };
+    if (!target || !FilesPolicy.canView(user, target)) {
       throw new AppException("NOT_FOUND", FILE_MESSAGES.NOT_FOUND);
     }
     return { path: this.storage.pathFor(row.storageKey), mimeType: row.mimeType };

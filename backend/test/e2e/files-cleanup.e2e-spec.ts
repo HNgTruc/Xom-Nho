@@ -15,7 +15,7 @@ const onDisk = (storageKey: string) => existsSync(join(process.env.UPLOAD_DIR ??
 
 /**
  * Dọn file tải lên mà không gắn bài quá 1 ngày (`FilesService.cleanupOrphans`, docs/co-so-du-lieu.md):
- * chỉ file `purpose = POST` chưa gắn bài, không bao giờ đụng ảnh đại diện.
+ * chỉ file `purpose = POST` chưa gắn bài và file `MESSAGE` chưa gắn tin, không bao giờ đụng ảnh đại diện.
  */
 describe("Dọn file không gắn bài", () => {
   let app: NestExpressApplication;
@@ -68,6 +68,37 @@ describe("Dọn file không gắn bài", () => {
 
     expect(await row(id)).toBeNull();
     expect(onDisk(storageKey)).toBe(false);
+  });
+
+  it("file tin nhắn chưa gửi quá 1 ngày bị dọn; file đã gửi trong tin thì giữ (giai đoạn 4c)", async () => {
+    const minh = await signUp(app, prisma, "minh@test.local");
+    const uploadForMessage = async () =>
+      (
+        await http()
+          .post("/api/v1/files?purpose=message")
+          .set("Cookie", lan.cookie)
+          .attach("file", PNG, { filename: "anh.png", contentType: "image/png" })
+          .expect(201)
+      ).body.data.id as string;
+    const abandoned = await uploadForMessage();
+    const sent = await uploadForMessage();
+    const conversation = (
+      await http()
+        .put(`/api/v1/conversations/with/${minh.id}`)
+        .set("Cookie", lan.cookie)
+        .expect(200)
+    ).body.data;
+    await http()
+      .post(`/api/v1/conversations/${conversation.id}/messages`)
+      .set("Cookie", lan.cookie)
+      .send({ mediaIds: [sent] })
+      .expect(201);
+    await age(abandoned, 25);
+    await age(sent, 25);
+
+    expect(await files.cleanupOrphans()).toBe(1);
+    expect(await row(abandoned)).toBeNull();
+    expect(await row(sent)).not.toBeNull();
   });
 
   it("file mới tải chưa tới 1 ngày thì giữ (người dùng có thể đang viết dở)", async () => {

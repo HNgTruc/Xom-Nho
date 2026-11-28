@@ -20,10 +20,18 @@ describe("FilesPolicy.canView", () => {
   const cover = { ownerId: "lan", purpose: "COVER" as const, post: null };
   const message = { ownerId: "lan", purpose: "MESSAGE" as const, post: null };
 
-  it("file tin nhắn: người tải lên xem được, trưởng xóm và người khác thì không", () => {
+  it("file tin nhắn chưa gửi: người tải lên xem được, trưởng xóm và người khác thì không", () => {
     expect(FilesPolicy.canView(user("lan"), message)).toBe(true);
     expect(FilesPolicy.canView(user("minh"), message)).toBe(false);
     expect(FilesPolicy.canView(user("truongxom", "admin"), message)).toBe(false);
+  });
+
+  it("file tin nhắn đã gửi: chỉ hai người trong cuộc trò chuyện, kể cả khi người tải lên là người kia", () => {
+    const sent = { ...message, conversationMemberIds: ["lan", "minh"] };
+    expect(FilesPolicy.canView(user("lan"), sent)).toBe(true);
+    expect(FilesPolicy.canView(user("minh"), sent)).toBe(true);
+    expect(FilesPolicy.canView(user("khoa"), sent)).toBe(false);
+    expect(FilesPolicy.canView(user("truongxom", "admin"), sent)).toBe(false);
   });
 
   it.each(["user", "author", "admin"])("file trong bài đã đăng: %s nào cũng xem được", (role) => {
