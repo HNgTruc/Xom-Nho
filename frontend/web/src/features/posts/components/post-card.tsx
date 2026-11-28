@@ -3,6 +3,7 @@ import {
   formatDateTime,
   initials,
   type MyPostListItem,
+  POST_STATUSES,
   type PostListItem,
 } from "@xom-nho/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@xom-nho/ui/components/avatar";
@@ -48,6 +49,7 @@ export function PostCard({
 }) {
   const own = viewerId !== undefined && viewerId === post.author.id;
   const postedAt = post.publishedAt ?? moderation?.createdAt;
+  const closed = moderation !== undefined && moderation.status !== POST_STATUSES.PUBLISHED;
 
   return (
     <article className="glass relative flex flex-col gap-3 rounded-xl p-4 transition-[translate,background-color,border-color] duration-200 ease-standard hover:-translate-y-0.5 hover:border-glass-border-hover hover:bg-glass-strong hover:shadow-glass-hover has-[[data-card-link]:focus-visible]:ring-2 has-[[data-card-link]:focus-visible]:ring-ring has-[[data-card-link]:focus-visible]:ring-offset-2 has-[[data-card-link]:focus-visible]:ring-offset-background sm:p-5">
@@ -126,21 +128,26 @@ export function PostCard({
         )}
       </div>
 
-      <PostEngagement
-        postId={post.id}
-        slug={post.slug}
-        shareTitle={post.title || `Bài của ${post.author.name}`}
-        like={{
-          liked: post.likedByMe,
-          likeCount: post.likeCount,
-          disliked: post.dislikedByMe,
-          dislikeCount: post.dislikeCount,
-        }}
-        commentCount={post.commentCount}
-        commentsHref={`/bai-viet/${post.slug}#binh-luan`}
-      />
+      {/* Bài chưa đăng hay đang ẩn: không thích, không bình luận được, chia sẻ thì người khác không mở được */}
+      {closed ? null : (
+        <>
+          <PostEngagement
+            postId={post.id}
+            slug={post.slug}
+            shareTitle={post.title || `Bài của ${post.author.name}`}
+            like={{
+              liked: post.likedByMe,
+              likeCount: post.likeCount,
+              disliked: post.dislikedByMe,
+              dislikeCount: post.dislikeCount,
+            }}
+            commentCount={post.commentCount}
+            commentsHref={`/bai-viet/${post.slug}#binh-luan`}
+          />
 
-      <LatestComments comments={post.latestComments} now={now} />
+          <LatestComments comments={post.latestComments} now={now} />
+        </>
+      )}
     </article>
   );
 }

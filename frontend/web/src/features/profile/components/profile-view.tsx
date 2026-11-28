@@ -16,8 +16,8 @@ import { ProfileHeader, ProfileHeaderSkeleton } from "./profile-header";
 
 /**
  * Trang `/u/<username>` (docs/tinh-nang.md mục 1.3): đầu trang hồ sơ, ô viết bài (hồ sơ của mình), rồi các bài đã
- * đăng của người này; hồ sơ của mình thì là bài của tôi (mọi trạng thái, `GET /me/posts`). Chỉ cho thành viên (ADR 0007). Đọc `params` nên phải nằm trong `<Suspense>`. Không có người
- * này thì 404. Hồ sơ gửi cookie người xem nên `relationship` cho biết có phải hồ sơ của mình không.
+ * đăng của người này; hồ sơ của mình thì là bài của tôi (mọi trạng thái, `GET /me/posts`). Chỉ cho thành viên
+ * (ADR 0007). Đọc `params` nên phải nằm trong `<Suspense>`. Không có người này thì 404. Hồ sơ gửi cookie người xem nên `relationship` cho biết có phải hồ sơ của mình không.
  */
 export async function ProfileView({
   params,
