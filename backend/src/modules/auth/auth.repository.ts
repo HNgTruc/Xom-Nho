@@ -16,6 +16,8 @@ export const meSelect = {
   createdAt: true,
   coverId: true,
   location: true,
+  messagePolicy: true,
+  readReceipts: true,
   // Chỉ để biết có mật khẩu hay không: không bao giờ lấy cột `password` ra
   accounts: {
     where: { providerId: CREDENTIAL_PROVIDER_ID, password: { not: null } },
@@ -36,6 +38,8 @@ export type MeRow = {
   createdAt: Date;
   coverId: string | null;
   location: string | null;
+  messagePolicy: "EVERYONE" | "FRIENDS";
+  readReceipts: boolean;
   /** Tài khoản đăng nhập bằng mật khẩu (tối đa 1 dòng) */
   accounts: { id: string }[];
 };
@@ -47,6 +51,8 @@ export type MeUpdateData = {
   avatarId?: string | null;
   coverId?: string | null;
   location?: string | null;
+  messagePolicy?: "EVERYONE" | "FRIENDS";
+  readReceipts?: boolean;
 };
 
 @Injectable()

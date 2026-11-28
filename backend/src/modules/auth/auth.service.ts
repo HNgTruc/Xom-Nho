@@ -25,7 +25,7 @@ export class AuthService {
   }
 
   /**
-   * Chỉ sửa tên, giới thiệu, nơi ở, ảnh của chính mình; vai trò, email, username không đổi ở đây.
+   * Chỉ sửa tên, giới thiệu, nơi ở, ảnh, lựa chọn tin nhắn của chính mình; vai trò, email, username không đổi ở đây.
    * Gửi `image` (link mới hoặc `null`) thì bỏ luôn ảnh đã tải lên, xóa file khỏi ổ đĩa.
    */
   async updateMe(user: SessionUser, input: UpdateMeInput): Promise<Me> {
@@ -37,6 +37,8 @@ export class AuthService {
       bio: input.bio,
       location: input.location,
       image: input.image,
+      messagePolicy: input.messagePolicy,
+      readReceipts: input.readReceipts,
       ...(changesImage && { avatarId: null }),
     });
     if (oldAvatarId) await this.removeOldImage(oldAvatarId);

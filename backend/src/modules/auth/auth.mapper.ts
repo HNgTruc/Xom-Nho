@@ -15,5 +15,7 @@ export function toMe(row: MeRow): Me {
     coverId: row.coverId,
     location: row.location,
     hasPassword: row.accounts.length > 0,
+    messagePolicy: row.messagePolicy,
+    readReceipts: row.readReceipts,
   };
 }

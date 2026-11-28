@@ -14,6 +14,8 @@ function row(overrides: Partial<MeRow> = {}): MeRow {
     createdAt: new Date("2026-11-01T00:00:00.000Z"),
     coverId: null,
     location: null,
+    messagePolicy: "EVERYONE",
+    readReceipts: true,
     accounts: [],
     ...overrides,
   };
