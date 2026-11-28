@@ -75,6 +75,7 @@ Tin nhắn riêng (`messages.policy.ts`, giai đoạn 4c, thiết kế chốt 20
 
 - Chỉ hai người trong cuộc trò chuyện đọc được tin và file đính kèm. Người khác, kể cả trưởng xóm, nhận 404. Trưởng xóm không có route xem tin nhắn của người khác.
 - Gửi tin: không có lượt chặn ở chiều nào, người kia không bị cấm, người kia chưa từ chối cuộc trò chuyện. Mọi trường hợp bị từ chối trả cùng một lỗi 403.
+- Thu hồi tin: chỉ người gửi, lúc nào cũng được; người kia và trưởng xóm không thu hồi được (403 với người kia, 404 với người ngoài).
 - Người nhận đặt `messagePolicy = FRIENDS` thì tin của người chưa kết bạn vào Tin nhắn chờ; chấp nhận, từ chối chỉ người nhận làm được.
 - Kết nối Socket.IO cần phiên hợp lệ, người bị cấm bị từ chối hoặc ngắt; sự kiện "đang gõ" chỉ chuyển khi người gửi là thành viên và gửi được tin.
 

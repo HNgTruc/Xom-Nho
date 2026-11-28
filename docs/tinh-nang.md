@@ -189,7 +189,8 @@ Tiêu chí:
 
 - Trang `/tin-nhan`: danh sách cuộc trò chuyện (người, tin cuối, số tin chưa đọc), khung chat.
 - Gửi chữ, ảnh (JPG/PNG/WebP tối đa 5 MB), video (MP4/WebM tối đa 25 MB), tối đa 4 file mỗi tin.
-- Tin hiện ra ngay, có "đã xem", "đang gõ" ([ADR 0006](quyet-dinh/0006-chat-thoi-gian-thuc-bang-socket-io.md)).
+- Tin hiện ra ngay, có "đã xem", "đang gõ" ([ADR 0006](quyet-dinh/0006-chat-thoi-gian-thuc-bang-socket-io.md)). Tắt được "Đã xem" ở `/cai-dat`: tắt thì người khác không thấy mình đã xem và mình cũng không thấy của ai (chốt 2026-11-28).
+- Thu hồi tin của mình lúc nào cũng được; hai bên thấy "Tin nhắn đã thu hồi", chữ và file bị xóa hẳn (chốt 2026-11-28).
 - Mặc định ai cũng nhắn thẳng vào hộp chính (chốt 2026-11-28). Ai muốn kín hơn thì chọn "Chỉ bạn bè" ở `/cai-dat`: khi đó người chưa kết bạn nhắn thì tin vào hộp **Tin nhắn chờ**; người nhận chấp nhận (hay trả lời) thì cuộc trò chuyện sang hộp chính, từ chối thì bên gửi không nhắn tiếp được.
 - Hồ sơ người khác có nút Nhắn tin (mở hoặc tạo cuộc trò chuyện). Thiết kế dữ liệu, API: `co-so-du-lieu.md`, `api.md` mục "Tin nhắn riêng", "Sự kiện thời gian thực".
 - Chặn người dùng: không nhận tin, không nhận lời mời kết bạn từ người đó.

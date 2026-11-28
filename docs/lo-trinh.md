@@ -90,7 +90,7 @@ Gõ `/tiep-theo` trong Claude Code để được gợi ý việc kế tiếp.
 ## Giai đoạn 4c: Tin nhắn riêng
 
 - [x] Thiết kế: bảng, quy tắc hộp chính / Tin nhắn chờ, REST, sự kiện Socket.IO, quyền (`co-so-du-lieu.md`, `api.md`, `phan-quyen.md`, 2026-11-28). File đính kèm dùng lại `Media` (`purpose = MESSAGE`), không tạo `MessageAttachment`; mặc định ai cũng nhắn thẳng (`messagePolicy = EVERYONE`)
-- [ ] Migration: `Conversation`, `ConversationMember`, `Message`, `media.messageId`, `user.messagePolicy`; seed tin nhắn
+- [x] Migration `add_conversations_messages` và `add_message_recall_read_receipts` (`message.deletedAt` cho thu hồi tin, `user.readReceipts` cho tắt "Đã xem"): `Conversation`, `ConversationMember`, `Message`, `media.messageId` (purpose `MESSAGE`, lưu ở `media/messages`), `user.messagePolicy`; seed 3 cuộc trò chuyện (có tin chưa đọc, có Tin nhắn chờ); `orderUserPair` chuyển sang `common/utils` (2026-11-28)
 - [ ] Backend: `modules/messages` (REST), gateway Socket.IO ([ADR 0006](quyet-dinh/0006-chat-thoi-gian-thuc-bang-socket-io.md)), hộp Tin nhắn chờ cho người lạ
 - [ ] Web: trang `/tin-nhan`, gửi ảnh và video (5 MB / 25 MB), đã xem, đang gõ, số tin chưa đọc
 - [ ] Test: người ngoài cuộc trò chuyện không đọc được tin, không mở được file
