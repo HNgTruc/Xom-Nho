@@ -48,6 +48,21 @@ export class FriendsService {
     return toRelationship(await this.facts(viewer.id, target));
   }
 
+  /**
+   * Hai người có là bạn không, có lượt chặn ở chiều nào không: tin nhắn (4c) dùng để chọn hộp, chặn gửi tin.
+   * Không cần biết ai chặn ai (câu báo lỗi không lộ lý do).
+   */
+  async pairFacts(aId: string, bId: string): Promise<{ friends: boolean; blocked: boolean }> {
+    const [friendship, blocks] = await Promise.all([
+      this.friendsRepository.findPair(orderUserPair(aId, bId)),
+      this.friendsRepository.findBlocks(aId, bId),
+    ]);
+    return {
+      friends: friendship?.status === "ACCEPTED",
+      blocked: blocks.blockedByMe || blocks.blockedByThem,
+    };
+  }
+
   /** Số bạn đã chấp nhận (lời mời đang chờ không tính). */
   friendCount(userId: string): Promise<number> {
     return this.friendsRepository.countFriends(userId);

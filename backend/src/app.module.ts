@@ -15,6 +15,7 @@ import { DashboardModule } from "./modules/dashboard/dashboard.module.js";
 import { FilesModule } from "./modules/files/files.module.js";
 import { FriendsModule } from "./modules/friends/friends.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
+import { MessagesModule } from "./modules/messages/messages.module.js";
 import { PostsModule } from "./modules/posts/posts.module.js";
 import { SearchModule } from "./modules/search/search.module.js";
 import { TagsModule } from "./modules/tags/tags.module.js";
@@ -38,6 +39,7 @@ import { UsersModule } from "./modules/users/users.module.js";
     TagsModule,
     UsersModule,
     FriendsModule,
+    MessagesModule,
     SearchModule,
     DashboardModule,
   ],
