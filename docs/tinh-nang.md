@@ -197,10 +197,10 @@ Tiêu chí:
 
 Tiêu chí:
 
-- [ ] Chỉ hai người trong cuộc trò chuyện đọc được tin và mở được file đính kèm (người khác, kể cả trưởng xóm, nhận 404)
-- [ ] File sai loại hoặc quá giới hạn bị từ chối ở cả trình duyệt lẫn backend
+- [x] Chỉ hai người trong cuộc trò chuyện đọc được tin và mở được file đính kèm (người khác, kể cả trưởng xóm, nhận 404) (backend 2026-11-28, `messages.e2e-spec.ts`)
+- [ ] File sai loại hoặc quá giới hạn bị từ chối ở cả trình duyệt lẫn backend (backend: xong 2026-11-28, dùng chung kiểm tra chữ ký nhị phân; trình duyệt: chưa)
 - [ ] Mất mạng rồi có lại thì tải bù tin bị lỡ
-- [ ] Gửi liên tục bị giới hạn tần suất
+- [x] Gửi liên tục bị giới hạn tần suất (20 tin / 30 giây, 2026-11-28)
 - [ ] Nội dung tin hiển thị dạng chữ thường (không render HTML)
 
 ## 6. Thông báo 🌐📱

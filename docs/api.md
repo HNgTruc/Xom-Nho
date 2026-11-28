@@ -210,7 +210,7 @@ Quy tắc (`friends.policy.ts`, `friends.service.ts`):
 
 ### Tin nhắn riêng (`modules/messages`, giai đoạn 4c)
 
-Thiết kế chốt 2026-11-28 (chưa làm), ADR 0006, docs/tinh-nang.md mục 5, bảng `conversation`, `conversation_member`, `message` trong `co-so-du-lieu.md`. Gửi, đọc tin qua REST; Socket.IO chỉ đẩy sự kiện (mục "Sự kiện thời gian thực" bên dưới). Chỉ chat hai người.
+Thiết kế chốt 2026-11-28, REST làm xong 2026-11-28 (`backend/src/modules/messages`, e2e `messages.e2e-spec.ts`; sự kiện thời gian thực ở bước sau), ADR 0006, docs/tinh-nang.md mục 5, bảng `conversation`, `conversation_member`, `message` trong `co-so-du-lieu.md`. Gửi, đọc tin qua REST; Socket.IO chỉ đẩy sự kiện (mục "Sự kiện thời gian thực" bên dưới). Chỉ chat hai người.
 
 | Method | Đường dẫn                                           |     | Mô tả                                                                                                                                                                                                                                                     |
 | ------ | --------------------------------------------------- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -353,7 +353,7 @@ Màn Tổng quan lấy thêm "Bài mới chưa xem" bằng `GET /admin/posts?sin
 
 - Đăng nhập/đăng ký: giới hạn sẵn của Better Auth.
 - Tạo bài: tối đa 10 bài / 10 phút mỗi người (`posts.service.ts`).
-- Tải file: tối đa 30 file / 10 phút mỗi người (`files.service.ts`).
+- Tải file: tối đa 30 file / 10 phút mỗi người (`files.service.ts`). File cho tin nhắn (`?purpose=message`) đếm riêng: 60 file / 10 phút (chốt 2026-11-28).
 - Bình luận: tối đa 1 bình luận / 10 giây / người (`comments.service.ts`). Bình luận bị từ chối vì dữ liệu sai không tính.
 - Thích, bỏ thích: tối đa 60 lần / phút / người, chung một bộ đếm (`posts.service.ts`). Ghi lặp không làm sai số; giới hạn để chặn script bấm liên tục.
 - Lời mời kết bạn: tối đa 20 lời mời mới / 10 phút / người (`friends.service.ts`). Chấp nhận, gỡ, chặn không tính.

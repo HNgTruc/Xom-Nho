@@ -91,7 +91,8 @@ Gõ `/tiep-theo` trong Claude Code để được gợi ý việc kế tiếp.
 
 - [x] Thiết kế: bảng, quy tắc hộp chính / Tin nhắn chờ, REST, sự kiện Socket.IO, quyền (`co-so-du-lieu.md`, `api.md`, `phan-quyen.md`, 2026-11-28). File đính kèm dùng lại `Media` (`purpose = MESSAGE`), không tạo `MessageAttachment`; mặc định ai cũng nhắn thẳng (`messagePolicy = EVERYONE`)
 - [x] Migration `add_conversations_messages` và `add_message_recall_read_receipts` (`message.deletedAt` cho thu hồi tin, `user.readReceipts` cho tắt "Đã xem"): `Conversation`, `ConversationMember`, `Message`, `media.messageId` (purpose `MESSAGE`, lưu ở `media/messages`), `user.messagePolicy`; seed 3 cuộc trò chuyện (có tin chưa đọc, có Tin nhắn chờ); `orderUserPair` chuyển sang `common/utils` (2026-11-28)
-- [ ] Backend: `modules/messages` (REST), gateway Socket.IO ([ADR 0006](quyet-dinh/0006-chat-thoi-gian-thuc-bang-socket-io.md)), hộp Tin nhắn chờ cho người lạ
+- [x] Backend: `modules/messages` (REST, 10 route), hộp Tin nhắn chờ, thu hồi tin, tắt Đã xem, file tin nhắn ở `media/messages` (quyền chỉ hai người, bộ đếm riêng 60 file / 10 phút, dọn file bỏ dở); `api`: schema, kiểu, client `conversations`; test policy, service, e2e (2026-11-28)
+- [ ] Backend: gateway Socket.IO ([ADR 0006](quyet-dinh/0006-chat-thoi-gian-thuc-bang-socket-io.md)): `message:new`, `message:read`, `message:deleted`, `typing`
 - [ ] Web: trang `/tin-nhan`, gửi ảnh và video (5 MB / 25 MB), đã xem, đang gõ, số tin chưa đọc
 - [ ] Test: người ngoài cuộc trò chuyện không đọc được tin, không mở được file
 - [x] Web: nút Tin nhắn, Thông báo ở header (giao diện, chưa có dữ liệu)
