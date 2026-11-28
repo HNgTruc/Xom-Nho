@@ -7,7 +7,7 @@ import { hashPassword } from "better-auth/crypto";
 import { loadEnv } from "../src/config/load-env.js";
 import { type PostStatus } from "../src/generated/prisma/client.js";
 import { createPrismaClient } from "../src/infrastructure/database/create-prisma-client.js";
-import { orderFriendPair } from "../src/modules/friends/friendship-pair.js";
+import { orderUserPair } from "../src/common/utils/user-pair.js";
 import { buildPostSearchText } from "../src/modules/posts/posts.search-text.js";
 
 const env = loadEnv();
@@ -76,6 +76,56 @@ const friendships: [SeedUserId, SeedUserId, boolean][] = [
 
 // [người chặn, người bị chặn]: quochuy chặn thutrang (thử nút Bỏ chặn, lời mời bị từ chối)
 const blocks: [SeedUserId, SeedUserId][] = [["seed-user-2", "seed-user-3"]];
+
+// Chỉ bạn bè được nhắn thẳng (4c): thutrang thử hộp Tin nhắn chờ; người khác giữ mặc định EVERYONE
+const friendsOnlyMessaging: SeedUserId[] = ["seed-user-3"];
+// Tắt "Đã xem" (4c): truongxom thử trường hợp không hiện "Đã xem" ở cả hai bên
+const readReceiptsOff: SeedUserId[] = ["seed-admin"];
+// Tin có nội dung này được tạo rồi đánh dấu thu hồi (content null, deletedAt), để thử chỗ "Tin nhắn đã thu hồi"
+const RECALLED_CONTENT = "Tin này đã được thu hồi";
+
+// Tin nhắn mẫu (4c): [người mở cuộc trò chuyện, người kia, trạng thái của người kia, các tin [người gửi, nội dung, phút trước]]
+// Người mở luôn ACTIVE. lananh chưa đọc 2 tin cuối của minhkhoa; tin của minhkhoa nằm trong Tin nhắn chờ của thutrang.
+const conversations: [
+  SeedUserId,
+  SeedUserId,
+  "ACTIVE" | "REQUEST",
+  [SeedUserId, string, number][],
+][] = [
+  [
+    "seed-author-2",
+    "seed-author-1",
+    "ACTIVE",
+    [
+      ["seed-author-2", "Lan Anh ơi, bài viết hôm qua hay quá!", 300],
+      ["seed-author-1", "Cảm ơn Khoa nha, mình viết cả buổi tối đó.", 290],
+      ["seed-author-2", "Cuối tuần này đi cà phê không?", 30],
+      ["seed-author-2", "Quán đầu ngõ mới mở, nghe nói ngon lắm.", 28],
+    ],
+  ],
+  [
+    "seed-admin",
+    "seed-author-1",
+    "ACTIVE",
+    [
+      ["seed-admin", "Chào Lan Anh, cảm ơn bạn đã viết đều cho xóm.", 2 * 24 * 60],
+      ["seed-admin", RECALLED_CONTENT, 2 * 24 * 60 - 5],
+      ["seed-author-1", "Dạ, em cảm ơn trưởng xóm ạ.", 2 * 24 * 60 - 10],
+    ],
+  ],
+  [
+    "seed-author-2",
+    "seed-user-3",
+    "REQUEST",
+    [
+      [
+        "seed-author-2",
+        "Chào Thu Trang, mình đọc bài của bạn về học tiếng Anh, muốn hỏi thêm chút.",
+        120,
+      ],
+    ],
+  ],
+];
 
 const categories = [
   // icon: khóa biểu tượng (api/src/constants/category-icons.ts, MASTER mục 6)
@@ -232,6 +282,10 @@ async function main() {
       role: user.role,
       bio: `Xin chào, mình là ${user.name}.`,
       location: user.location,
+      messagePolicy: friendsOnlyMessaging.includes(user.id)
+        ? ("FRIENDS" as const)
+        : ("EVERYONE" as const),
+      readReceipts: !readReceiptsOff.includes(user.id),
     };
     await prisma.user.upsert({
       where: { id: user.id },
@@ -365,7 +419,7 @@ async function main() {
   });
   await prisma.friendship.createMany({
     data: friendships.map(([requesterId, addresseeId, accepted], i) => ({
-      ...orderFriendPair(requesterId, addresseeId),
+      ...orderUserPair(requesterId, addresseeId),
       requesterId,
       status: accepted ? ("ACCEPTED" as const) : ("PENDING" as const),
       createdAt: new Date(now - (20 - i) * DAY),
@@ -379,8 +433,49 @@ async function main() {
     data: blocks.map(([blockerId, blockedId]) => ({ blockerId, blockedId })),
   });
 
+  // Tin nhắn: xóa cuộc trò chuyện giữa hai người mẫu (tin, thành viên đi theo cascade) rồi tạo lại.
+  // Cuộc trò chuyện với người dùng thật giữ nguyên. Đọc tới đâu: lananh chưa đọc 2 tin cuối của minhkhoa.
+  await prisma.conversation.deleteMany({
+    where: { userLowId: { in: authorIds }, userHighId: { in: authorIds } },
+  });
+  let messageCount = 0;
+  for (const [openerId, otherId, otherStatus, messages] of conversations) {
+    const at = (minutesAgo: number) => new Date(now - minutesAgo * 60 * 1000);
+    const lastAt = at(Math.min(...messages.map(([, , minutesAgo]) => minutesAgo)));
+    // Mỗi người đọc tới tin cuối của chính mình (gửi tin là đã xem cuộc trò chuyện tới lúc đó)
+    const readUntil = (userId: SeedUserId) => {
+      const own = messages.filter(([senderId]) => senderId === userId);
+      return own.length > 0 ? at(Math.min(...own.map(([, , minutesAgo]) => minutesAgo))) : null;
+    };
+    await prisma.conversation.create({
+      data: {
+        ...orderUserPair(openerId, otherId),
+        createdAt: at(Math.max(...messages.map(([, , minutesAgo]) => minutesAgo)) + 1),
+        lastMessageAt: lastAt,
+        members: {
+          create: [
+            { userId: openerId, status: "ACTIVE", lastReadAt: lastAt },
+            { userId: otherId, status: otherStatus, lastReadAt: readUntil(otherId) },
+          ],
+        },
+        messages: {
+          create: messages.map(([senderId, content, minutesAgo]) => ({
+            senderId,
+            content,
+            createdAt: at(minutesAgo),
+          })),
+        },
+      },
+    });
+    messageCount += messages.length;
+  }
+  await prisma.message.updateMany({
+    where: { content: RECALLED_CONTENT, senderId: { in: authorIds } },
+    data: { content: null, deletedAt: new Date(now - (2 * 24 * 60 - 6) * 60 * 1000) },
+  });
+
   console.info(
-    `Seed xong: ${users.length} người dùng, ${categories.length} danh mục, ${tags.length} tag, ${posts.length} bài, ${n} bình luận, ${likes.length} lượt thích, ${friendships.length} quan hệ bạn bè và lời mời, ${blocks.length} lượt chặn.`,
+    `Seed xong: ${users.length} người dùng, ${categories.length} danh mục, ${tags.length} tag, ${posts.length} bài, ${n} bình luận, ${likes.length} lượt thích, ${friendships.length} quan hệ bạn bè và lời mời, ${blocks.length} lượt chặn, ${conversations.length} cuộc trò chuyện, ${messageCount} tin nhắn.`,
   );
   console.info(
     `Đăng nhập: truongxom@xomnho.local (trưởng xóm), lananh@xomnho.local (cây bút), baongoc@xomnho.local (hàng xóm); mật khẩu ${SEED_PASSWORD}`,

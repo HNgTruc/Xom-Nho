@@ -17,7 +17,7 @@ import { paginate, type Paginated } from "../../common/types/paginated.js";
 import type { SessionUser } from "../../common/types/session-user.js";
 import { isBanned } from "../../infrastructure/auth/session-user.js";
 import { RateLimiter } from "../../infrastructure/rate-limit/rate-limiter.js";
-import { orderFriendPair } from "./friendship-pair.js";
+import { orderUserPair } from "../../common/utils/user-pair.js";
 import { otherPerson, toUserSummary } from "./friends.mapper.js";
 import { FriendsPolicy, type RelationshipFacts } from "./friends.policy.js";
 import { type FriendTargetRow, FriendsRepository } from "./friends.repository.js";
@@ -34,7 +34,7 @@ export type FriendTarget = FriendTargetRow;
 
 /**
  * Kết bạn, chặn (docs/tinh-nang.md mục 1.5, docs/api.md mục "Bạn bè, chặn"). Mỗi cặp một dòng `friendship`,
- * khóa dựng bằng `orderFriendPair`. Module khác (hồ sơ) dùng `relationshipFor`, `friendCount`.
+ * khóa dựng bằng `orderUserPair`. Module khác (hồ sơ) dùng `relationshipFor`, `friendCount`.
  */
 @Injectable()
 export class FriendsService {
@@ -68,7 +68,7 @@ export class FriendsService {
       throw new AppException("FORBIDDEN", FRIEND_MESSAGES.CANNOT_REQUEST);
     }
 
-    const pair = orderFriendPair(user.id, target.id);
+    const pair = orderUserPair(user.id, target.id);
     if (status === RELATIONSHIP_STATUSES.INCOMING) {
       await this.friendsRepository.accept(pair, new Date());
     } else {
@@ -89,7 +89,7 @@ export class FriendsService {
   /** Hủy lời mời đã gửi, từ chối lời mời nhận được, hoặc hủy kết bạn. Chưa có quan hệ cũng không lỗi. */
   async remove(user: SessionUser, userId: string): Promise<FriendshipState> {
     const target = await this.findTarget(user, userId, FRIEND_MESSAGES.SELF);
-    await this.friendsRepository.deletePair(orderFriendPair(user.id, target.id));
+    await this.friendsRepository.deletePair(orderUserPair(user.id, target.id));
     return this.state(await this.facts(user.id, target));
   }
 
@@ -99,7 +99,7 @@ export class FriendsService {
     if (!FriendsPolicy.canBlock(user.id, target.id)) {
       throw new AppException("VALIDATION_ERROR", FRIEND_MESSAGES.BLOCK_SELF);
     }
-    await this.friendsRepository.block(user.id, target.id, orderFriendPair(user.id, target.id));
+    await this.friendsRepository.block(user.id, target.id, orderUserPair(user.id, target.id));
     return this.state(await this.facts(user.id, target));
   }
 
@@ -172,7 +172,7 @@ export class FriendsService {
       return { ...base, friendship: null, blockedByMe: false, blockedByThem: false };
     }
     const [friendship, blocks] = await Promise.all([
-      this.friendsRepository.findPair(orderFriendPair(viewerId, target.id)),
+      this.friendsRepository.findPair(orderUserPair(viewerId, target.id)),
       this.friendsRepository.findBlocks(viewerId, target.id),
     ]);
     return { ...base, friendship, ...blocks };

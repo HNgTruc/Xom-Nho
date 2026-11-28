@@ -18,6 +18,13 @@ describe("FilesPolicy.canView", () => {
   };
   const avatar = { ownerId: "lan", purpose: "AVATAR" as const, post: null };
   const cover = { ownerId: "lan", purpose: "COVER" as const, post: null };
+  const message = { ownerId: "lan", purpose: "MESSAGE" as const, post: null };
+
+  it("file tin nhắn: người tải lên xem được, trưởng xóm và người khác thì không", () => {
+    expect(FilesPolicy.canView(user("lan"), message)).toBe(true);
+    expect(FilesPolicy.canView(user("minh"), message)).toBe(false);
+    expect(FilesPolicy.canView(user("truongxom", "admin"), message)).toBe(false);
+  });
 
   it.each(["user", "author", "admin"])("file trong bài đã đăng: %s nào cũng xem được", (role) => {
     expect(FilesPolicy.canView(user("minh", role), published)).toBe(true);

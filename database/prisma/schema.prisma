@@ -36,11 +36,25 @@ enum MediaKind {
   VIDEO
 }
 
-// File dùng vào việc gì: ảnh, video trong bài, ảnh đại diện hay ảnh bìa hồ sơ (sau này thêm file trong tin nhắn)
+// File dùng vào việc gì: ảnh, video trong bài, ảnh đại diện, ảnh bìa hồ sơ hay file trong tin nhắn (4c)
 enum MediaPurpose {
   POST
   AVATAR
   COVER
+  MESSAGE
+}
+
+// Ai được nhắn thẳng vào hộp chính (4c). FRIENDS: người chưa kết bạn nhắn thì vào Tin nhắn chờ
+enum MessagePolicy {
+  EVERYONE
+  FRIENDS
+}
+
+// Cuộc trò chuyện nằm ở đâu với một thành viên: hộp chính, Tin nhắn chờ, hay đã từ chối (ẩn, bên kia không gửi được)
+enum ConversationMemberStatus {
+  ACTIVE
+  REQUEST
+  DECLINED
 }
 
 // PENDING: đã gửi lời mời, chờ người kia. ACCEPTED: đã là bạn. Từ chối, hủy lời mời, hủy kết bạn: xóa dòng
@@ -52,42 +66,50 @@ enum FriendshipStatus {
 // Cột lõi theo Better Auth (+ plugin admin: role, banned, banReason, banExpires).
 // Id do Better Auth sinh (32 ký tự), không dùng cuid().
 model User {
-  id            String    @id @db.VarChar(36)
-  name          String    @db.VarChar(100)
-  email         String    @unique @db.VarChar(255)
-  emailVerified Boolean   @default(false)
-  image         String?   @db.VarChar(500)
-  role          String    @default("user") @db.VarChar(20)
-  banned        Boolean   @default(false)
-  banReason     String?   @db.VarChar(500)
+  id            String        @id @db.VarChar(36)
+  name          String        @db.VarChar(100)
+  email         String        @unique @db.VarChar(255)
+  emailVerified Boolean       @default(false)
+  image         String?       @db.VarChar(500)
+  role          String        @default("user") @db.VarChar(20)
+  banned        Boolean       @default(false)
+  banReason     String?       @db.VarChar(500)
   banExpires    DateTime?
   // Cột riêng của Xóm Nhỏ
-  username      String?   @unique @db.VarChar(50)
-  bio           String?   @db.Text
+  username      String?       @unique @db.VarChar(50)
+  bio           String?       @db.Text
   // Ảnh đại diện tải lên (media purpose AVATAR). Có thì hiện ảnh này, không thì hiện `image` (link Google/GitHub)
-  avatarId      String?   @unique
+  avatarId      String?       @unique
   // Ảnh bìa hồ sơ tải lên (media purpose COVER). null: giao diện hiện nền mặc định
-  coverId       String?   @unique
+  coverId       String?       @unique
   // Nơi ở, chữ tự do ("Quận 3, TP.HCM"). null hoặc rỗng: không hiện
-  location      String?   @db.VarChar(100)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  location      String?       @db.VarChar(100)
+  // Ai được nhắn thẳng vào hộp chính (4c, mặc định mọi người)
+  messagePolicy MessagePolicy @default(EVERYONE)
+  // Gửi và thấy "Đã xem" trong tin nhắn (4c). Tắt thì cả hai chiều: không báo mình đã đọc, không thấy người khác đọc
+  readReceipts  Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
-  avatar             Media?        @relation("UserAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
-  cover              Media?        @relation("UserCover", fields: [coverId], references: [id], onDelete: SetNull)
-  posts              Post[]        @relation("PostAuthor")
-  reviewedPosts      Post[]        @relation("PostReviewer")
-  comments           Comment[]
-  media              Media[]       @relation("MediaOwner")
-  postLikes          PostLike[]
-  postDislikes       PostDislike[]
-  sessions           Session[]
-  accounts           Account[]
-  friendshipsAsLow   Friendship[]  @relation("FriendshipLow")
-  friendshipsAsHigh  Friendship[]  @relation("FriendshipHigh")
-  friendRequestsSent Friendship[]  @relation("FriendshipRequester")
-  blocking           UserBlock[]   @relation("UserBlocker")
-  blockedBy          UserBlock[]   @relation("UserBlocked")
+  avatar              Media?               @relation("UserAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
+  cover               Media?               @relation("UserCover", fields: [coverId], references: [id], onDelete: SetNull)
+  posts               Post[]               @relation("PostAuthor")
+  reviewedPosts       Post[]               @relation("PostReviewer")
+  comments            Comment[]
+  media               Media[]              @relation("MediaOwner")
+  postLikes           PostLike[]
+  postDislikes        PostDislike[]
+  sessions            Session[]
+  accounts            Account[]
+  friendshipsAsLow    Friendship[]         @relation("FriendshipLow")
+  friendshipsAsHigh   Friendship[]         @relation("FriendshipHigh")
+  friendRequestsSent  Friendship[]         @relation("FriendshipRequester")
+  blocking            UserBlock[]          @relation("UserBlocker")
+  blockedBy           UserBlock[]          @relation("UserBlocked")
+  conversationsAsLow  Conversation[]       @relation("ConversationLow")
+  conversationsAsHigh Conversation[]       @relation("ConversationHigh")
+  conversations       ConversationMember[]
+  messagesSent        Message[]
 
   @@map("user")
 }
@@ -226,18 +248,23 @@ model Media {
   storageKey String       @unique @db.VarChar(100)
   ownerId    String       @db.VarChar(36)
   postId     String?
-  // Thứ tự hiển thị trong bài, từ 0
+  // Tin nhắn chứa file này (purpose MESSAGE); null khi chưa gửi
+  messageId  String?
+  // Thứ tự hiển thị trong bài hay trong tin, từ 0
   position   Int          @default(0)
   createdAt  DateTime     @default(now())
 
-  owner    User  @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  owner    User     @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   // Người đang dùng file này làm ảnh đại diện, ảnh bìa
-  avatarOf User? @relation("UserAvatar")
-  coverOf  User? @relation("UserCover")
+  avatarOf User?    @relation("UserAvatar")
+  coverOf  User?    @relation("UserCover")
   // Xóa bài thì xóa dòng media (file trên đĩa do service dọn)
-  post     Post? @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post     Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  // Xóa tin thì xóa dòng media (file trên đĩa do service dọn)
+  message  Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
 
   @@index([postId, position])
+  @@index([messageId, position])
   // File chưa gắn bài của một người: kiểm tra khi đăng, dọn file bỏ dở
   @@index([ownerId, postId, createdAt])
   @@map("media")
@@ -325,6 +352,65 @@ model UserBlock {
   // Ai đã chặn mình (kiểm tra hai chiều khi gửi lời mời); khóa ngoại blockedId
   @@index([blockedId])
   @@map("user_block")
+}
+
+// Tin nhắn riêng (4c, docs/co-so-du-lieu.md). Mỗi cặp người một cuộc trò chuyện, thứ tự cặp như Friendship
+model Conversation {
+  id            String    @id @default(cuid())
+  userLowId     String    @db.VarChar(36)
+  userHighId    String    @db.VarChar(36)
+  createdAt     DateTime  @default(now())
+  // Giờ tin mới nhất, để xếp danh sách; null khi chưa có tin (người kia chưa thấy cuộc trò chuyện)
+  lastMessageAt DateTime?
+
+  userLow  User                 @relation("ConversationLow", fields: [userLowId], references: [id], onDelete: Cascade)
+  userHigh User                 @relation("ConversationHigh", fields: [userHighId], references: [id], onDelete: Cascade)
+  members  ConversationMember[]
+  messages Message[]
+
+  @@unique([userLowId, userHighId])
+  // Khóa ngoại phía cao (phía thấp đã nằm đầu chỉ mục unique)
+  @@index([userHighId])
+  @@map("conversation")
+}
+
+// Mỗi bên của cuộc trò chuyện một dòng: hộp nào, đọc tới đâu
+model ConversationMember {
+  conversationId String
+  userId         String                   @db.VarChar(36)
+  status         ConversationMemberStatus @default(ACTIVE)
+  // Đã đọc tới lúc nào: tin của người kia mới hơn mốc này là chưa đọc; null là chưa đọc gì
+  lastReadAt     DateTime?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  // Hộp chính, Tin nhắn chờ của một người
+  @@index([userId, status])
+  @@map("conversation_member")
+}
+
+model Message {
+  id             String    @id @default(cuid())
+  conversationId String
+  senderId       String    @db.VarChar(36)
+  // Chữ thường, tối đa LIMITS.MESSAGE_MAX; null khi chỉ gửi file
+  content        String?   @db.Text
+  createdAt      DateTime  @default(now())
+  // Người gửi thu hồi lúc nào (4c): content về null, file bị xóa; giao diện hiện "Tin nhắn đã thu hồi"
+  deletedAt      DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  media        Media[]
+
+  // Tải tin theo con trỏ (createdAt, id), đếm tin chưa đọc, tin cuối
+  @@index([conversationId, createdAt, id])
+  @@index([senderId])
+  @@map("message")
 }
 
 model Comment {
