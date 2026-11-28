@@ -34,5 +34,19 @@ export function filesApi(request: RequestFn) {
       formData.append("file", file, filename);
       return request<ApiResponse<MediaItem>>("/files", { method: "POST", formData, signal });
     },
+    /**
+     * `POST /files?purpose=message`: như `upload` nhưng cho tin nhắn (gắn qua `mediaIds` khi gửi tin, lưu riêng,
+     * chỉ hai người trong cuộc trò chuyện xem được). Giới hạn riêng 60 file / 10 phút.
+     */
+    uploadForMessage: (file: Blob, filename = "file", signal?: AbortSignal) => {
+      const formData = new FormData();
+      formData.append("file", file, filename);
+      return request<ApiResponse<MediaItem>>("/files", {
+        method: "POST",
+        query: { purpose: "message" },
+        formData,
+        signal,
+      });
+    },
   };
 }

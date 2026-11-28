@@ -1,3 +1,4 @@
+import type { MessagePolicy } from "../constants/messaging.js";
 import type { Role } from "../constants/roles.js";
 
 /** `GET /api/v1/me`: người đang đăng nhập. Chỉ chính người đó thấy `email`. */
@@ -22,6 +23,10 @@ export interface Me {
    * không hiện form đổi mật khẩu (Better Auth trả `CREDENTIAL_ACCOUNT_NOT_FOUND`)
    */
   hasPassword: boolean;
+  /** Ai được nhắn thẳng vào hộp chính (thêm 2026-11-28, giai đoạn 4c) */
+  messagePolicy: MessagePolicy;
+  /** Gửi và thấy "Đã xem" trong tin nhắn (thêm 2026-11-28, giai đoạn 4c) */
+  readReceipts: boolean;
 }
 
 /** `GET /api/v1/auth/providers`: cách đăng nhập đang bật, để frontend ẩn nút không dùng được. */

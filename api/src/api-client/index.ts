@@ -2,6 +2,7 @@ import { adminApi } from "./admin/index.js";
 import { blocksApi } from "./blocks.js";
 import { categoriesApi } from "./categories.js";
 import { commentsApi } from "./comments.js";
+import { conversationsApi } from "./conversations.js";
 import { type ClientOptions, createRequest } from "./client.js";
 import { filesApi } from "./files.js";
 import { friendsApi } from "./friends.js";
@@ -31,6 +32,7 @@ export function createClient(options: ClientOptions) {
     users: usersApi(request),
     friends: friendsApi(request),
     blocks: blocksApi(request),
+    conversations: conversationsApi(request),
     search: searchApi(request),
     me: meApi(request),
     auth: authApi(request),

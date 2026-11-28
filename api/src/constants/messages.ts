@@ -207,6 +207,27 @@ export function blockTitle(name: string): string {
   return `Chặn ${name}?`;
 }
 
+/**
+ * Tin nhắn riêng (docs/tinh-nang.md mục 5, docs/api.md mục "Tin nhắn riêng"), dùng chung backend, web, mobile.
+ * `CANNOT_SEND` là một câu cho mọi trường hợp bị từ chối (chặn, người kia bị cấm, đã từ chối): không lộ lý do.
+ */
+export const MESSAGE_MESSAGES = {
+  NOT_FOUND: "Không tìm thấy cuộc trò chuyện này.",
+  MESSAGE_NOT_FOUND: "Không tìm thấy tin nhắn này.",
+  USER_NOT_FOUND: "Không tìm thấy hàng xóm này. Có thể tài khoản không còn nữa.",
+  SELF: "Bạn không nhắn tin cho chính mình được.",
+  CANNOT_SEND: "Không gửi được tin cho người này.",
+  EMPTY: "Viết vài chữ hoặc chọn ảnh, video rồi hãy gửi nhé.",
+  TOO_LONG: "Tin nhắn dài quá, bạn chia thành vài tin nhé.",
+  TOO_MANY_FILES: "Mỗi tin gửi được tối đa 4 ảnh, video.",
+  RATE_LIMITED: "Bạn gửi nhanh quá, nghỉ tay một chút rồi gửi tiếp nhé.",
+  UPLOAD_RATE_LIMITED: "Bạn gửi nhiều ảnh, video quá, nghỉ tay vài phút rồi gửi tiếp nhé.",
+  NOT_OWN: "Bạn chỉ thu hồi được tin của mình.",
+  RECALLED: "Tin nhắn đã thu hồi",
+  MEDIA_ONLY: "Đã gửi ảnh, video",
+  NOT_REQUEST: "Cuộc trò chuyện này không nằm trong Tin nhắn chờ.",
+} as const;
+
 /** Bình luận (docs/tinh-nang.md mục 3), dùng chung backend, web, mobile. */
 export const COMMENT_MESSAGES = {
   EMPTY: "Viết vài chữ rồi hãy gửi nhé.",

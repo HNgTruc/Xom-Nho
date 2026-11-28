@@ -298,3 +298,67 @@ describe("api.friends, api.blocks", () => {
     expect(list.calledUrl()).toBe("http://x/api/v1/blocks");
   });
 });
+
+describe("api.conversations", () => {
+  it("list gửi hộp và trang; unread gọi đúng đường dẫn", async () => {
+    const list = setup();
+    await list.api.conversations.list({ folder: "requests", page: 2 });
+    expect(list.calledUrl()).toBe("http://x/api/v1/conversations?folder=requests&page=2");
+
+    const unread = setup({ data: { inbox: 1, requests: 0 } });
+    await unread.api.conversations.unread();
+    expect(unread.calledUrl()).toBe("http://x/api/v1/conversations/unread");
+  });
+
+  it("openWith gửi PUT tới /conversations/with/:userId, mã hóa id", async () => {
+    const { api, calledUrl, calledInit } = setup({ data: {} });
+    await api.conversations.openWith("a/b");
+    expect(calledUrl()).toBe("http://x/api/v1/conversations/with/a%2Fb");
+    expect(calledInit().method).toBe("PUT");
+  });
+
+  it("messages gửi con trỏ lên query", async () => {
+    const { api, calledUrl } = setup({ data: [], meta: { hasMore: false } });
+    await api.conversations.messages("c1", { after: "m9" });
+    expect(calledUrl()).toBe("http://x/api/v1/conversations/c1/messages?after=m9");
+  });
+
+  it("send gửi POST JSON; recall gửi DELETE tới tin", async () => {
+    const send = setup({ data: {} });
+    await send.api.conversations.send("c1", { content: "Chào", mediaIds: ["f1"] });
+    expect(send.calledUrl()).toBe("http://x/api/v1/conversations/c1/messages");
+    expect(send.calledInit().method).toBe("POST");
+    expect(JSON.parse(send.calledInit().body as string)).toEqual({
+      content: "Chào",
+      mediaIds: ["f1"],
+    });
+
+    const recall = setup({ data: {} });
+    await recall.api.conversations.recall("c1", "m1");
+    expect(recall.calledUrl()).toBe("http://x/api/v1/conversations/c1/messages/m1");
+    expect(recall.calledInit().method).toBe("DELETE");
+  });
+
+  it("markRead, accept, decline gọi đúng method", async () => {
+    const read = setup({ data: null });
+    await read.api.conversations.markRead("c1");
+    expect(read.calledUrl()).toBe("http://x/api/v1/conversations/c1/read");
+    expect(read.calledInit().method).toBe("PUT");
+
+    const accept = setup({ data: {} });
+    await accept.api.conversations.accept("c1");
+    expect(accept.calledUrl()).toBe("http://x/api/v1/conversations/c1/accept");
+    expect(accept.calledInit().method).toBe("POST");
+
+    const decline = setup({ data: {} });
+    await decline.api.conversations.decline("c1");
+    expect(decline.calledUrl()).toBe("http://x/api/v1/conversations/c1/decline");
+  });
+
+  it("uploadForMessage gửi multipart tới /files?purpose=message", async () => {
+    const { api, calledUrl, calledInit } = setup({ data: {} });
+    await api.files.uploadForMessage(new Blob(["x"]), "anh.jpg");
+    expect(calledUrl()).toBe("http://x/api/v1/files?purpose=message");
+    expect(calledInit().body).toBeInstanceOf(FormData);
+  });
+});

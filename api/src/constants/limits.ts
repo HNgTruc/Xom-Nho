@@ -53,4 +53,17 @@ export const LIMITS = {
   TAG_SUGGEST_MAX: 10,
 
   SEARCH_QUERY_MAX: 100,
+
+  /** Một tin nhắn (chữ thường, cột `message.content` TEXT), chốt 2026-11-28 */
+  MESSAGE_MAX: 5000,
+  /** Số ảnh, video tối đa mỗi tin nhắn */
+  MESSAGE_MEDIA_MAX: 4,
+  /** Một trang cuộc trò chuyện */
+  CONVERSATIONS_PAGE_SIZE: 20,
+  /** Số tin mỗi lần tải lên trên (`before`) */
+  MESSAGES_PAGE_SIZE: 30,
+  /** Số tin tối đa mỗi lần tải bù (`after`) */
+  MESSAGES_PAGE_MAX: 100,
+  /** Độ dài đoạn xem trước tin cuối trong danh sách cuộc trò chuyện */
+  MESSAGE_PREVIEW_MAX: 80,
 } as const;

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LIMITS } from "../constants/limits.js";
+import { MESSAGE_POLICY_VALUES } from "../constants/messaging.js";
 
 const name = z
   .string()
@@ -79,9 +80,13 @@ export const profileFieldsSchema = z.object({
     .max(LIMITS.USER_LOCATION_MAX, `Nơi ở tối đa ${LIMITS.USER_LOCATION_MAX} ký tự`)
     .transform((value) => value || null)
     .nullable(),
+  /** Ai được nhắn thẳng vào hộp chính (giai đoạn 4c) */
+  messagePolicy: z.enum(MESSAGE_POLICY_VALUES, { error: "Lựa chọn tin nhắn không hợp lệ" }),
+  /** Gửi và thấy "Đã xem" (giai đoạn 4c) */
+  readReceipts: z.boolean({ error: "Lựa chọn Đã xem không hợp lệ" }),
 });
 
-/** `PATCH /api/v1/me`: sửa tên, giới thiệu, nơi ở, ảnh đại diện (ảnh qua URL ở giai đoạn đầu). */
+/** `PATCH /api/v1/me`: sửa tên, giới thiệu, nơi ở, ảnh đại diện (ảnh qua URL ở giai đoạn đầu), lựa chọn tin nhắn. */
 export const updateMeSchema = profileFieldsSchema
   .partial()
   .refine((value) => Object.keys(value).length > 0, "Bạn chưa thay đổi gì");
