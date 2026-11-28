@@ -28,6 +28,12 @@ erDiagram
   User ||--o{ Friendship : "gửi lời mời (requesterId)"
   User ||--o{ UserBlock : "chặn (blockerId)"
   User ||--o{ UserBlock : "bị chặn (blockedId)"
+  User ||--o{ Conversation : "userLowId / userHighId"
+  Conversation ||--|{ ConversationMember : "hai người"
+  User ||--o{ ConversationMember : "thành viên"
+  Conversation ||--o{ Message : "có"
+  User ||--o{ Message : "gửi (senderId)"
+  Message ||--o{ Media : "đính kèm (messageId)"
 
   User {
     string id PK
@@ -149,6 +155,12 @@ Ghi chú cài đặt:
   - **Thứ tự cặp do backend quyết định**, bằng một hàm duy nhất `orderFriendPair` (`backend/src/modules/friends/friendship-pair.ts`), so sánh `<` của JavaScript. Không dùng `CHECK (userLowId < userHighId)` hay `ORDER BY` của MySQL để sắp: collation `unicode_ci` không phân biệt hoa thường, còn id của Better Auth có cả hai, nên MySQL và JavaScript có thể sắp khác nhau. Seed cũng gọi hàm này.
   - Tìm quan hệ của một người phải xét cả hai cột (`userLowId = ? OR userHighId = ?`); mỗi phía có chỉ mục `(…Id, status, acceptedAt)` riêng.
 - `UserBlock` (bảng `user_block`, giai đoạn 4b): `blockerId` chặn `blockedId`, khóa chính ghép nên chặn lặp lại không sinh dòng mới. Chặn thì backend xóa dòng `friendship` của cặp đó trong cùng transaction; khi còn một lượt chặn ở **bất kỳ chiều nào**, không ai gửi được lời mời cho ai. Bỏ chặn chỉ xóa dòng `user_block`, quan hệ bạn bè không tự quay lại. Giai đoạn 4c dùng thêm bảng này để chặn tin nhắn. Xóa người dùng thì `friendship` và `user_block` của họ đi theo (`onDelete: Cascade`).
+- **Tin nhắn riêng** (giai đoạn 4c, thiết kế chốt 2026-11-28, ADR 0006). Chỉ chat hai người (nhóm chat để sau).
+  - `Conversation` (bảng `conversation`): **mỗi cặp người một dòng**, `@@unique([userLowId, userHighId])`, thứ tự cặp do cùng một hàm sắp với `Friendship` (`orderFriendPair`, chuyển sang `backend/src/common/user-pair.ts` để hai module dùng chung). `lastMessageAt` (`null` khi chưa có tin) để xếp danh sách, cập nhật trong cùng transaction với tin mới. Mở cuộc trò chuyện với người đã có thì trả dòng cũ (hai người mở cùng lúc: người ghi sau vấp khóa `unique`, đọc lại dòng).
+  - `ConversationMember` (bảng `conversation_member`, khóa chính `(conversationId, userId)`): mỗi bên một dòng. `status`: `ACTIVE` (hộp chính), `REQUEST` (hộp **Tin nhắn chờ** của người nhận), `DECLINED` (người nhận đã từ chối: ẩn khỏi cả hai hộp của họ, bên kia không gửi tiếp được). Người mở cuộc trò chuyện luôn `ACTIVE`. Người kia là `REQUEST` khi hai người chưa là bạn **và** người kia đặt `messagePolicy = FRIENDS`, còn lại `ACTIVE`. Người nhận trả lời, chấp nhận, hoặc hai người kết bạn rồi có tin mới thì chuyển sang `ACTIVE`. `lastReadAt`: đọc tới đâu; số tin chưa đọc = tin của người kia có `createdAt > lastReadAt`; người kia thấy "Đã xem" khi `lastReadAt` của mình không nhỏ hơn giờ tin cuối.
+  - `Message` (bảng `message`): `conversationId`, `senderId`, `content` (`TEXT`, chữ thường, tối đa `LIMITS.MESSAGE_MAX` = 2000 ký tự, `null` khi chỉ gửi file), `createdAt`. Chưa có sửa, thu hồi tin (để sau). Tải theo con trỏ trên `(createdAt, id)`.
+  - File đính kèm dùng lại `Media` (chốt 2026-11-28, thay cho bảng `MessageAttachment` ghi trong lộ trình): `purpose = MESSAGE`, cột mới `messageId` (khóa ngoại `onDelete: Cascade`), `position` như file trong bài; tải lên bằng `POST /files?purpose=message`, gắn khi gửi tin (tối đa 4, chỉ file `MESSAGE` của mình chưa gắn tin). Lưu ở thư mục `images`, `videos` như file bài. `FilesScheduler` dọn cả file `MESSAGE` chưa gắn tin quá 1 ngày. Xóa cuộc trò chuyện chưa có (để sau); xóa người dùng thì tin và file của họ đi theo cascade, file trên đĩa do service dọn.
+  - `User.messagePolicy` (enum `MessagePolicy`): `EVERYONE` (mặc định, chốt 2026-11-28: ai cũng nhắn thẳng vào hộp chính) hoặc `FRIENDS` (người chưa kết bạn nhắn thì vào Tin nhắn chờ). Đổi ở `/cai-dat`; chỉ áp dụng cho cuộc trò chuyện mở **sau** khi đổi.
 - `Post.content` là `MEDIUMTEXT` (16 MB): `TEXT` chỉ 64 KB, bài tiếng Việt dài (mỗi chữ có dấu 2-3 byte) dễ vượt.
 - Server MySQL mặc định `utf8mb4_0900_ai_ci`, nhưng Prisma tạo từng bảng với `utf8mb4_unicode_ci` và không theo dõi collation. Giữ nguyên `unicode_ci` cho mọi bảng (không sửa tay migration) để các bảng luôn đồng nhất. Cả hai collation đều không phân biệt dấu khi so sánh, nên cột `UNIQUE` coi "bàn" và "ban" là trùng (hai tag này không cùng tồn tại được). Đây là hành vi mong muốn cho tên tag, danh mục. Tìm kiếm không phụ thuộc collation vì `searchText` đã bỏ dấu sẵn.
 - Kết nối qua driver adapter `@prisma/adapter-mariadb` (Prisma 7 bắt buộc dùng adapter). `DATABASE_URL` khai báo trong `backend/prisma.config.ts` (file này trỏ tới `database/prisma/`), không còn trong `schema.prisma`.
@@ -163,27 +175,34 @@ Ghi chú cài đặt:
 
 ## Chỉ mục
 
-| Bảng        | Chỉ mục                                | Phục vụ                                       |
-| ----------- | -------------------------------------- | --------------------------------------------- |
-| Post        | `(status, publishedAt DESC)`           | Trang chủ: bài mới nhất đã đăng               |
-| Post        | `(categoryId, status, publishedAt)`    | Lọc theo danh mục                             |
-| Post        | `(authorId, status, publishedAt)`      | Bài của tôi, hồ sơ (`?author=`)               |
-| Post        | `FULLTEXT(searchText)`                 | Tìm kiếm                                      |
-| Media       | `(postId, position)`                   | Ảnh, video của bài theo thứ tự                |
-| Media       | `(ownerId, postId, createdAt)`         | File chưa gắn bài (gắn, dọn rác)              |
-| Comment     | `(postId, status, createdAt)`          | Bình luận dưới bài                            |
-| Comment     | `(parentId)`                           | Trả lời                                       |
-| PostTag     | `(tagId)`                              | Lọc theo tag                                  |
-| PostLike    | `(postId, userId)` (khóa chính)        | Đếm số thích, người xem đã thích chưa         |
-| PostLike    | `(userId, createdAt)`                  | Bài một người đã thích; khóa ngoại `userId`   |
-| PostDislike | `(postId, userId)` (khóa chính)        | Đếm số không thích, người xem đã bấm chưa     |
-| PostDislike | `(userId, createdAt)`                  | Khóa ngoại `userId`                           |
-| Friendship  | `(userLowId, userHighId)` (khóa chính) | Quan hệ giữa hai người, chặn mời trùng        |
-| Friendship  | `(userLowId, status, acceptedAt)`      | Bạn bè, lời mời nhận được, số bạn (phía thấp) |
-| Friendship  | `(userHighId, status, acceptedAt)`     | Như trên, phía cao                            |
-| Friendship  | `(requesterId, status, createdAt)`     | Lời mời đã gửi; khóa ngoại `requesterId`      |
-| UserBlock   | `(blockerId, blockedId)` (khóa chính)  | Danh sách mình đã chặn, kiểm tra một chiều    |
-| UserBlock   | `(blockedId)`                          | Chiều ngược lại (ai đã chặn mình); khóa ngoại |
+| Bảng               | Chỉ mục                                 | Phục vụ                                         |
+| ------------------ | --------------------------------------- | ----------------------------------------------- |
+| Post               | `(status, publishedAt DESC)`            | Trang chủ: bài mới nhất đã đăng                 |
+| Post               | `(categoryId, status, publishedAt)`     | Lọc theo danh mục                               |
+| Post               | `(authorId, status, publishedAt)`       | Bài của tôi, hồ sơ (`?author=`)                 |
+| Post               | `FULLTEXT(searchText)`                  | Tìm kiếm                                        |
+| Media              | `(postId, position)`                    | Ảnh, video của bài theo thứ tự                  |
+| Media              | `(ownerId, postId, createdAt)`          | File chưa gắn bài (gắn, dọn rác)                |
+| Comment            | `(postId, status, createdAt)`           | Bình luận dưới bài                              |
+| Comment            | `(parentId)`                            | Trả lời                                         |
+| PostTag            | `(tagId)`                               | Lọc theo tag                                    |
+| PostLike           | `(postId, userId)` (khóa chính)         | Đếm số thích, người xem đã thích chưa           |
+| PostLike           | `(userId, createdAt)`                   | Bài một người đã thích; khóa ngoại `userId`     |
+| PostDislike        | `(postId, userId)` (khóa chính)         | Đếm số không thích, người xem đã bấm chưa       |
+| PostDislike        | `(userId, createdAt)`                   | Khóa ngoại `userId`                             |
+| Friendship         | `(userLowId, userHighId)` (khóa chính)  | Quan hệ giữa hai người, chặn mời trùng          |
+| Friendship         | `(userLowId, status, acceptedAt)`       | Bạn bè, lời mời nhận được, số bạn (phía thấp)   |
+| Friendship         | `(userHighId, status, acceptedAt)`      | Như trên, phía cao                              |
+| Friendship         | `(requesterId, status, createdAt)`      | Lời mời đã gửi; khóa ngoại `requesterId`        |
+| UserBlock          | `(blockerId, blockedId)` (khóa chính)   | Danh sách mình đã chặn, kiểm tra một chiều      |
+| UserBlock          | `(blockedId)`                           | Chiều ngược lại (ai đã chặn mình); khóa ngoại   |
+| Conversation       | `(userLowId, userHighId)` (unique)      | Mở cuộc trò chuyện với một người, chặn trùng    |
+| Conversation       | `(userHighId)`                          | Khóa ngoại phía cao                             |
+| ConversationMember | `(conversationId, userId)` (khóa chính) | Kiểm tra thành viên, mốc đã đọc                 |
+| ConversationMember | `(userId, status)`                      | Danh sách hộp chính, Tin nhắn chờ của một người |
+| Message            | `(conversationId, createdAt, id)`       | Tải tin theo con trỏ, đếm chưa đọc, tin cuối    |
+| Message            | `(senderId)`                            | Khóa ngoại                                      |
+| Media              | `(messageId, position)`                 | File của một tin theo thứ tự                    |
 
 Không có index cho `Post.viewCount` (tab "Nhiều người đọc"): cột bị ghi mỗi lượt xem. Đánh đổi có chủ ý, xem lại ở giai đoạn 7 nếu bài nhiều.
 
@@ -227,3 +246,4 @@ Cách làm:
 - khoảng 15 tag, 30 bài ở đủ các trạng thái, 100 bình luận có trả lời
 - lượt thích trên bài đã đăng, mỗi bài 1 đến 6 người thích (chạy lại chỉ tạo lại lượt thích của người mẫu)
 - nơi ở cho 5 người (`thutrang` để trống), 4 cặp bạn bè, 3 lời mời đang chờ (`lananh` có 3 bạn và 1 lời mời nhận được), `quochuy` chặn `thutrang`. Chạy lại chỉ tạo lại quan hệ giữa người mẫu với nhau
+- tin nhắn (giai đoạn 4c): `lananh` trò chuyện với `minhkhoa` (bạn bè, có tin chưa đọc) và `truongxom`; `thutrang` đặt `messagePolicy = FRIENDS` và có một cuộc trò chuyện trong Tin nhắn chờ từ `minhkhoa`. Chạy lại chỉ tạo lại tin giữa người mẫu

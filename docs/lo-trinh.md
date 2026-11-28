@@ -80,7 +80,7 @@ Gõ `/tiep-theo` trong Claude Code để được gợi ý việc kế tiếp.
 - [x] Migration: `user.coverId` (ảnh bìa là `Media` purpose `COVER`, như ảnh đại diện, thay cho cột chữ `coverImage`), `user.location`, bảng `Friendship` (mỗi cặp một dòng), `UserBlock`; seed bạn bè, lời mời, chặn; thiết kế ghi ở `co-so-du-lieu.md`, `api.md` mục "Bạn bè, chặn", `phan-quyen.md` (2026-11-15)
 - [x] Backend: `modules/friends` (mời, chấp nhận, từ chối, hủy, chặn, bỏ chặn, danh sách bạn, lời mời, người đã chặn), hồ sơ trả số bạn bè và quan hệ với người xem, `PUT`/`DELETE /me/cover`, `location` trong `PATCH /me`, `GET /me/posts`; `api` có schema, kiểu, client; test policy, service, e2e (2026-11-15)
 - [x] Web: trang hồ sơ có ảnh bìa, ảnh đại diện, nơi ở, số bạn bè, bài viết, ô viết bài; nút Kết bạn, Hủy lời mời, Chấp nhận / Từ chối, Bạn bè (Hủy kết bạn), Chặn, Bỏ chặn; `/cai-dat` thêm ảnh bìa, nơi ở (2026-11-27). Nút Nhắn tin để giai đoạn 4c
-- [ ] Web: bài của tôi (dùng `GET /me/posts` đã có, mọi trạng thái), chuyển từ giai đoạn 4; làm cùng trang hồ sơ
+- [x] Web: bài của tôi trên hồ sơ của mình (`GET /me/posts`, mọi trạng thái, tab Tất cả / Đang ẩn, thẻ bài có trạng thái kèm lý do, bài chưa đăng không có hàng nút Thích, Chia sẻ) (2026-11-28)
 - [x] Web: trang `/ban-be` (tab Bạn bè, Lời mời, Đã gửi có số, phân trang), mục Bạn bè trong menu tài khoản, phần Đã chặn có Bỏ chặn ở `/cai-dat` (2026-11-27)
 - [x] Web: đổi mật khẩu ở `/cai-dat` (Better Auth `change-password`, mặc định đăng xuất thiết bị khác; `GET /me` thêm `hasPassword` để ẩn form với tài khoản chỉ dùng Google/GitHub) (2026-11-27)
 - [x] Test phân quyền cho từng vai trò, người bị cấm: `profile-friends-access.e2e-spec.ts` (khách 401, bị cấm 403 ở mọi route 4b, ba vai trò như nhau), đổi mật khẩu trong `auth.e2e-spec.ts` (2026-11-27)
@@ -89,7 +89,8 @@ Gõ `/tiep-theo` trong Claude Code để được gợi ý việc kế tiếp.
 
 ## Giai đoạn 4c: Tin nhắn riêng
 
-- [ ] Migration: `Conversation`, `ConversationMember`, `Message`, `MessageAttachment`
+- [x] Thiết kế: bảng, quy tắc hộp chính / Tin nhắn chờ, REST, sự kiện Socket.IO, quyền (`co-so-du-lieu.md`, `api.md`, `phan-quyen.md`, 2026-11-28). File đính kèm dùng lại `Media` (`purpose = MESSAGE`), không tạo `MessageAttachment`; mặc định ai cũng nhắn thẳng (`messagePolicy = EVERYONE`)
+- [ ] Migration: `Conversation`, `ConversationMember`, `Message`, `media.messageId`, `user.messagePolicy`; seed tin nhắn
 - [ ] Backend: `modules/messages` (REST), gateway Socket.IO ([ADR 0006](quyet-dinh/0006-chat-thoi-gian-thuc-bang-socket-io.md)), hộp Tin nhắn chờ cho người lạ
 - [ ] Web: trang `/tin-nhan`, gửi ảnh và video (5 MB / 25 MB), đã xem, đang gõ, số tin chưa đọc
 - [ ] Test: người ngoài cuộc trò chuyện không đọc được tin, không mở được file

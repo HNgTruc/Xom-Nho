@@ -71,6 +71,13 @@ Bạn bè và chặn (`friends.policy.ts`, giai đoạn 4b, chi tiết ở `api.
 
 Hồ sơ, cài đặt, đổi mật khẩu: chỉ sửa được của chính mình (route `/me*`, không có route sửa hồ sơ người khác ngoài trang quản trị). Đổi mật khẩu đi qua Better Auth (`/api/auth/change-password`), cần mật khẩu hiện tại.
 
+Tin nhắn riêng (`messages.policy.ts`, giai đoạn 4c, thiết kế chốt 2026-11-28, chi tiết ở `api.md` mục "Tin nhắn riêng"):
+
+- Chỉ hai người trong cuộc trò chuyện đọc được tin và file đính kèm. Người khác, kể cả trưởng xóm, nhận 404. Trưởng xóm không có route xem tin nhắn của người khác.
+- Gửi tin: không có lượt chặn ở chiều nào, người kia không bị cấm, người kia chưa từ chối cuộc trò chuyện. Mọi trường hợp bị từ chối trả cùng một lỗi 403.
+- Người nhận đặt `messagePolicy = FRIENDS` thì tin của người chưa kết bạn vào Tin nhắn chờ; chấp nhận, từ chối chỉ người nhận làm được.
+- Kết nối Socket.IO cần phiên hợp lệ, người bị cấm bị từ chối hoặc ngắt; sự kiện "đang gõ" chỉ chuyển khi người gửi là thành viên và gửi được tin.
+
 Ma trận cho mọi route của giai đoạn 4b (khách 401, người bị cấm 403, ba vai trò như nhau): `backend/test/e2e/profile-friends-access.e2e-spec.ts`.
 
 ```mermaid
