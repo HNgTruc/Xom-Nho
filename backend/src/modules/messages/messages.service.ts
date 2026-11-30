@@ -11,6 +11,7 @@ import {
   type MessageItem,
   type MessagesMeta,
   pathIdSchema,
+  REALTIME_TIMING,
   type SendMessageInput,
   type UnreadCounts,
 } from "@xom-nho/api";
@@ -34,6 +35,8 @@ import {
 
 /** 20 tin mỗi 30 giây mỗi người (docs/api.md mục "Giới hạn tần suất"): chat nhanh vẫn thoải mái, chặn script. */
 const SEND_RATE = { limit: 20, windowMs: 30 * 1000, message: MESSAGE_MESSAGES.RATE_LIMITED };
+/** `typing` tối đa 1 lần / 2 giây / người / cuộc trò chuyện; quá thì bỏ qua (câu báo không bao giờ tới client). */
+const TYPING_RATE = { limit: 1, windowMs: REALTIME_TIMING.TYPING_THROTTLE_MS, message: "" };
 
 /** Danh sách tin có con trỏ: `ResponseInterceptor` đổi thành `{ data: items, meta }` như danh sách phân trang. */
 export interface MessagesPage {
@@ -238,6 +241,25 @@ export class MessagesService {
     return null;
   }
 
+  /**
+   * "Đang gõ" từ socket (không qua REST): báo cho người kia nếu policy cho phép. Không phải thành viên, không báo
+   * được, hay gửi dày quá thì bỏ qua lặng lẽ. Trả `true` khi đã phát.
+   */
+  async typing(userId: string, conversationId: string): Promise<boolean> {
+    if (!pathIdSchema.safeParse(conversationId).success) return false;
+    const conversation = await this.messagesRepository.findForMember(conversationId, userId);
+    if (!conversation) return false;
+    const facts = await this.facts({ id: userId }, conversation);
+    if (!MessagesPolicy.canSignalTyping(facts)) return false;
+    try {
+      this.rateLimiter.consume(`typing:${userId}:${conversation.id}`, TYPING_RATE);
+    } catch {
+      return false;
+    }
+    this.events.typing([facts.other.id], { conversationId: conversation.id, userId });
+    return true;
+  }
+
   /** Chấp nhận (Tin nhắn chờ sang hộp chính). Đã ở hộp chính thì giữ nguyên; đã từ chối thì mở lại. */
   async accept(user: SessionUser, conversationId: string): Promise<ConversationDetail> {
     const conversation = await this.findForMember(user, conversationId);
@@ -286,7 +308,7 @@ export class MessagesService {
 
   /** Mọi điều policy cần: trạng thái hai bên, người kia bị cấm, bạn bè, chặn, lựa chọn "Đã xem". */
   private async facts(
-    user: SessionUser,
+    user: Pick<SessionUser, "id">,
     conversation: ConversationRow,
   ): Promise<ConversationFacts> {
     const { me, other } = people(conversation, user.id);

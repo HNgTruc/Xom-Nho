@@ -34,6 +34,23 @@ describe("MessagesPolicy.canSend", () => {
   });
 });
 
+describe("MessagesPolicy.canSignalTyping", () => {
+  it("gửi được tin và người kia để cuộc trò chuyện ở hộp chính: báo đang gõ", () => {
+    expect(MessagesPolicy.canSignalTyping(facts({}))).toBe(true);
+    expect(MessagesPolicy.canSignalTyping(facts({ me: { status: "REQUEST" } }))).toBe(true);
+  });
+
+  it("còn trong Tin nhắn chờ của người kia: không báo (chốt 2026-11-30)", () => {
+    expect(MessagesPolicy.canSignalTyping(facts({ other: { status: "REQUEST" } }))).toBe(false);
+  });
+
+  it("không gửi được tin (chặn, bị cấm, đã từ chối): không báo", () => {
+    expect(MessagesPolicy.canSignalTyping(facts({ blocked: true }))).toBe(false);
+    expect(MessagesPolicy.canSignalTyping(facts({ other: { banned: true } }))).toBe(false);
+    expect(MessagesPolicy.canSignalTyping(facts({ other: { status: "DECLINED" } }))).toBe(false);
+  });
+});
+
 describe("MessagesPolicy.canStart", () => {
   it("chặn hay người kia bị cấm thì không mở cuộc trò chuyện mới được", () => {
     expect(MessagesPolicy.canStart({ banned: false }, false)).toBe(true);

@@ -1,6 +1,8 @@
-import type { MessageItem } from "@xom-nho/api";
+import { Injectable } from "@nestjs/common";
+import { type MessageItem, REALTIME_EVENTS } from "@xom-nho/api";
+import { RealtimeService } from "../realtime/realtime.service.js";
 
-/** Token để `MessagesService` nhận nơi phát sự kiện: bước 4 thay bằng gateway Socket.IO (ADR 0006). */
+/** Token để `MessagesService` nhận nơi phát sự kiện (test đơn vị thay bằng bản giả). */
 export const MESSAGE_EVENTS = Symbol("MESSAGE_EVENTS");
 
 /**
@@ -23,11 +25,37 @@ export interface MessageEvents {
     userIds: readonly string[],
     payload: { conversationId: string; userId: string; readAt: string },
   ): void;
+  /** `typing` tới người kia */
+  typing(userIds: readonly string[], payload: { conversationId: string; userId: string }): void;
 }
 
-/** Chưa có gateway (bước 3): không phát gì. REST vẫn đủ dùng, client gọi lại để lấy tin mới. */
-export class NoopMessageEvents implements MessageEvents {
-  messageCreated(): void {}
-  messageDeleted(): void {}
-  messageRead(): void {}
+/** Phát qua Socket.IO (ADR 0006). */
+@Injectable()
+export class SocketMessageEvents implements MessageEvents {
+  constructor(private readonly realtime: RealtimeService) {}
+
+  messageCreated(
+    userIds: readonly string[],
+    payload: { conversationId: string; message: MessageItem },
+  ): void {
+    this.realtime.emit(userIds, REALTIME_EVENTS.MESSAGE_NEW, payload);
+  }
+
+  messageDeleted(
+    userIds: readonly string[],
+    payload: { conversationId: string; messageId: string },
+  ): void {
+    this.realtime.emit(userIds, REALTIME_EVENTS.MESSAGE_DELETED, payload);
+  }
+
+  messageRead(
+    userIds: readonly string[],
+    payload: { conversationId: string; userId: string; readAt: string },
+  ): void {
+    this.realtime.emit(userIds, REALTIME_EVENTS.MESSAGE_READ, payload);
+  }
+
+  typing(userIds: readonly string[], payload: { conversationId: string; userId: string }): void {
+    this.realtime.emit(userIds, REALTIME_EVENTS.TYPING, payload);
+  }
 }

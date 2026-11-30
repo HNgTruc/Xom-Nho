@@ -69,6 +69,14 @@ export const MessagesPolicy = {
     return message.senderId === userId;
   },
 
+  /**
+   * Báo "đang gõ" cho người kia khi: gửi được tin, và người kia đã để cuộc trò chuyện ở hộp chính. Còn trong Tin
+   * nhắn chờ của họ thì không báo (chốt 2026-11-30): người lạ không làm phiền được bằng dấu đang gõ.
+   */
+  canSignalTyping(facts: ConversationFacts): boolean {
+    return MessagesPolicy.canSend(facts) && facts.other.status === CONVERSATION_STATUSES.ACTIVE;
+  },
+
   /** "Đã xem" hai chiều (chốt 2026-11-28): một trong hai người tắt thì không ai thấy của ai. */
   showsReadReceipts(facts: ConversationFacts): boolean {
     return facts.me.readReceipts && facts.other.readReceipts;

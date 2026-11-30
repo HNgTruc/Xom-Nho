@@ -105,7 +105,12 @@ function setup(
     pairFacts: vi.fn().mockResolvedValue(options.pair ?? { friends: false, blocked: false }),
   };
   const files = { removeStoredFiles: vi.fn().mockResolvedValue(undefined) };
-  const events = { messageCreated: vi.fn(), messageDeleted: vi.fn(), messageRead: vi.fn() };
+  const events = {
+    messageCreated: vi.fn(),
+    messageDeleted: vi.fn(),
+    messageRead: vi.fn(),
+    typing: vi.fn(),
+  };
   const service = new MessagesService(
     repository as unknown as MessagesRepository,
     friends as unknown as FriendsService,
@@ -325,6 +330,44 @@ describe("MessagesService.markRead và Đã xem", () => {
     const readAt = new Date("2026-11-28T11:00:00.000Z");
     const { service } = setup({ conversation: conversation({ minhReadAt: readAt }) });
     expect((await service.get(lanUser, "c1")).otherLastReadAt).toBe(readAt.toISOString());
+  });
+});
+
+describe("MessagesService.typing", () => {
+  it("thành viên, gửi được tin: báo cho người kia, không báo lại cho mình", async () => {
+    const { service, events } = setup();
+    expect(await service.typing("lan", "c1")).toBe(true);
+    expect(events.typing).toHaveBeenCalledWith(["minh"], { conversationId: "c1", userId: "lan" });
+  });
+
+  it("người ngoài cuộc trò chuyện hay id sai dạng: bỏ qua, không lỗi", async () => {
+    const { service, events } = setup({ conversation: null });
+    expect(await service.typing("khoa", "c1")).toBe(false);
+    expect(await service.typing("lan", "../x")).toBe(false);
+    expect(events.typing).not.toHaveBeenCalled();
+  });
+
+  it("cuộc trò chuyện còn trong Tin nhắn chờ của người kia: không báo", async () => {
+    const { service, events } = setup({ conversation: conversation({ minhStatus: "REQUEST" }) });
+    expect(await service.typing("lan", "c1")).toBe(false);
+    expect(events.typing).not.toHaveBeenCalled();
+  });
+
+  it("bị chặn: không báo", async () => {
+    const { service, events } = setup({ pair: { friends: false, blocked: true } });
+    expect(await service.typing("lan", "c1")).toBe(false);
+    expect(events.typing).not.toHaveBeenCalled();
+  });
+
+  it("gửi dày hơn 1 lần / 2 giây: lần sau bỏ qua; qua 2 giây thì báo lại", async () => {
+    let now = 0;
+    const { service, events } = setup({ rateLimiter: new RateLimiter(() => now) });
+    expect(await service.typing("lan", "c1")).toBe(true);
+    now = 1500;
+    expect(await service.typing("lan", "c1")).toBe(false);
+    now = 2100;
+    expect(await service.typing("lan", "c1")).toBe(true);
+    expect(events.typing).toHaveBeenCalledTimes(2);
   });
 });
 

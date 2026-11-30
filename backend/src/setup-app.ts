@@ -6,15 +6,18 @@ import { ResponseInterceptor } from "./common/interceptors/response.interceptor.
 import { ConfigService } from "./config/config.service.js";
 import { AUTH } from "./infrastructure/auth/auth.module.js";
 import type { Auth } from "./infrastructure/auth/create-auth.js";
+import { RealtimeIoAdapter } from "./modules/realtime/realtime-io.adapter.js";
 
 /**
  * Cấu hình dùng chung cho main.ts và test e2e, để test chạy giống app thật.
  * App phải tạo với `bodyParser: false`: Better Auth tự đọc body, nên handler của nó gắn trước JSON parser.
- * Thứ tự: CORS → /api/auth/* (Better Auth) → JSON parser → route của Nest.
+ * Thứ tự: CORS → /api/auth/* (Better Auth) → JSON parser → route của Nest. Socket.IO (ADR 0006) dùng chung cổng.
  */
 export function setupApp(app: NestExpressApplication): void {
+  const origins = app.get(ConfigService).get("CORS_ORIGINS");
   // Chỉ đúng các frontend trong CORS_ORIGINS, có cookie. Không bao giờ dùng origin "*".
-  app.enableCors({ origin: app.get(ConfigService).get("CORS_ORIGINS"), credentials: true });
+  app.enableCors({ origin: origins, credentials: true });
+  app.useWebSocketAdapter(new RealtimeIoAdapter(app, origins));
   app.disable("x-powered-by");
 
   app

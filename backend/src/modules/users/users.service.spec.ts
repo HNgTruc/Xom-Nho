@@ -1,6 +1,7 @@
 import { ADMIN_MESSAGES } from "@xom-nho/api";
 import type { SessionUser } from "../../common/types/session-user.js";
 import type { FriendsService } from "../friends/friends.service.js";
+import type { RealtimeService } from "../realtime/realtime.service.js";
 import type { AdminUserRow, ProfileRow, UsersRepository } from "./users.repository.js";
 import { UsersService } from "./users.service.js";
 
@@ -32,11 +33,13 @@ function setup(row: ProfileRow | null = profileRow()) {
     friendCount: vi.fn().mockResolvedValue(3),
     relationshipFor: vi.fn().mockResolvedValue(relationship),
   };
+  const realtime = { disconnectUser: vi.fn() };
   const service = new UsersService(
     repository as unknown as UsersRepository,
     friends as unknown as FriendsService,
+    realtime as unknown as RealtimeService,
   );
-  return { service, repository, friends };
+  return { service, repository, friends, realtime };
 }
 
 describe("UsersService.getProfile", () => {
@@ -155,11 +158,13 @@ describe("UsersService (route admin)", () => {
         ),
       unban: vi.fn().mockResolvedValue(adminRow({ ...target, banned: false })),
     };
+    const realtime = { disconnectUser: vi.fn() };
     const service = new UsersService(
       repository as unknown as UsersRepository,
       {} as FriendsService,
+      realtime as unknown as RealtimeService,
     );
-    return { service, repository };
+    return { service, repository, realtime };
   }
 
   it("adminList: có email, số bài, số bình luận; truyền bộ lọc", async () => {
@@ -221,6 +226,18 @@ describe("UsersService (route admin)", () => {
 
     expect(repository.ban).toHaveBeenCalledWith("u1", "Spam", new Date(expiresAt));
     expect(item).toMatchObject({ banned: true, banReason: "Spam", banExpires: expiresAt });
+  });
+
+  it("cấm thì ngắt mọi kết nối Socket.IO của người đó; cấm hỏng thì không ngắt", async () => {
+    const { service, realtime } = adminSetup();
+
+    await service.ban(admin, "u1", { reason: "Spam" });
+    expect(realtime.disconnectUser).toHaveBeenCalledWith("u1");
+
+    const past = new Date(Date.now() - 1000).toISOString();
+    realtime.disconnectUser.mockClear();
+    await expect(service.ban(admin, "u1", { reason: "Spam", expiresAt: past })).rejects.toThrow();
+    expect(realtime.disconnectUser).not.toHaveBeenCalled();
   });
 
   it("cấm không hạn là vĩnh viễn", async () => {

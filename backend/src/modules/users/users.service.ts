@@ -16,6 +16,7 @@ import {
 } from "@xom-nho/api";
 import { AppException } from "../../common/exceptions/app-exception.js";
 import { FriendsService } from "../friends/friends.service.js";
+import { RealtimeService } from "../realtime/realtime.service.js";
 import { paginate, type Paginated } from "../../common/types/paginated.js";
 import type { SessionUser } from "../../common/types/session-user.js";
 import { toAdminUserListItem, toPublicProfile, toRole } from "./users.mapper.js";
@@ -30,6 +31,7 @@ export class UsersService {
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly friendsService: FriendsService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   /**
@@ -119,7 +121,10 @@ export class UsersService {
         expiresAt: ADMIN_MESSAGES.BAN_EXPIRES_PAST,
       });
     }
-    return toAdminUserListItem(await this.usersRepository.ban(id, input.reason, expires));
+    const banned = await this.usersRepository.ban(id, input.reason, expires);
+    // Phiên đã bị xóa; ngắt luôn kết nối Socket.IO đang mở (docs/phan-quyen.md mục "Tin nhắn riêng")
+    this.realtimeService.disconnectUser(id);
+    return toAdminUserListItem(banned);
   }
 
   /** Bỏ cấm. Không bị cấm thì giữ nguyên (gọi lặp lại không lỗi). */
