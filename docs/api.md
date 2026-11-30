@@ -210,7 +210,7 @@ Quy tắc (`friends.policy.ts`, `friends.service.ts`):
 
 ### Tin nhắn riêng (`modules/messages`, giai đoạn 4c)
 
-Thiết kế chốt 2026-11-28, REST làm xong 2026-11-28 (`backend/src/modules/messages`, e2e `messages.e2e-spec.ts`; sự kiện thời gian thực ở bước sau), ADR 0006, docs/tinh-nang.md mục 5, bảng `conversation`, `conversation_member`, `message` trong `co-so-du-lieu.md`. Gửi, đọc tin qua REST; Socket.IO chỉ đẩy sự kiện (mục "Sự kiện thời gian thực" bên dưới). Chỉ chat hai người.
+Thiết kế chốt 2026-11-28, REST làm xong 2026-11-28 (`backend/src/modules/messages`, e2e `messages.e2e-spec.ts`), sự kiện thời gian thực 2026-11-30 (`modules/realtime`, `messages.gateway.ts`, e2e `realtime.e2e-spec.ts`), ADR 0006, docs/tinh-nang.md mục 5, bảng `conversation`, `conversation_member`, `message` trong `co-so-du-lieu.md`. Gửi, đọc tin qua REST; Socket.IO chỉ đẩy sự kiện (mục "Sự kiện thời gian thực" bên dưới). Chỉ chat hai người.
 
 | Method | Đường dẫn                                           |     | Mô tả                                                                                                                                                                                                                                                     |
 | ------ | --------------------------------------------------- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -239,17 +239,57 @@ Quy tắc (`messages.policy.ts`, `messages.service.ts`):
 
 ### Sự kiện thời gian thực (Socket.IO, ADR 0006)
 
-Kết nối tới địa chỉ backend, đường dẫn mặc định `/socket.io`. Xác thực lúc bắt tay bằng phiên Better Auth: web gửi cookie (`withCredentials: true`), app gửi cookie phiên do plugin Expo giữ. Không có phiên hoặc bị cấm: từ chối kết nối; bị cấm trong lúc đang kết nối thì ngắt. CORS theo `CORS_ORIGINS`. Mỗi người vào phòng `user:<id>`, mở nhiều tab thì tab nào cũng nhận.
+Kết nối tới địa chỉ backend, đường dẫn mặc định `/socket.io`, cùng cổng với REST (`backend/src/modules/realtime`).
 
-| Chiều           | Sự kiện           | Dữ liệu                                    | Khi nào                                                                                                            |
-| --------------- | ----------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| server → client | `message:new`     | `{ conversationId, message: MessageItem }` | Có tin mới (gửi cho cả người gửi, để các tab khác của họ cập nhật)                                                 |
-| server → client | `message:deleted` | `{ conversationId, messageId }`            | Tin bị người gửi thu hồi                                                                                           |
-| server → client | `message:read`    | `{ conversationId, userId, readAt }`       | Người kia đánh dấu đã đọc (không gửi khi một trong hai người tắt "Đã xem")                                         |
-| server → client | `typing`          | `{ conversationId, userId }`               | Người kia đang gõ (client tự tắt sau 4 giây không nhận thêm)                                                       |
-| client → server | `typing`          | `{ conversationId }`                       | Mình đang gõ. Server bỏ qua nếu không phải thành viên hay không gửi được tin; tối đa 1 lần / 2 giây / người / cuộc |
+Xác thực bằng **token riêng ngắn hạn** (chốt 2026-11-30, thay cho cookie khi bắt tay; web và app dùng chung một cách):
 
-Kiểu dữ liệu sự kiện nằm ở `api/src/types/realtime.ts`. Mất kết nối rồi nối lại: client gọi `GET /conversations/:id/messages?after=<id tin cuối đã có>` cho cuộc đang mở và `GET /conversations/unread`, nên không mất tin. Phần thông báo của giai đoạn 4c thêm `notification:new` vào cùng kết nối.
+| Method | Đường dẫn         |     | Mô tả                                                                                                                                       |
+| ------ | ----------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/realtime/token` | 🔒  | `{ token, expiresAt }`: token sống 60 giây (`REALTIME_TIMING.TOKEN_TTL_SECONDS`). Client gọi ngay trước mỗi lần nối, kể cả nối lại; trả 200 |
+
+Client nối bằng `io(url, { auth: { token } })` (web truyền `auth` dạng hàm để mỗi lần nối lại tự lấy token mới). Token là `<payload>.<chữ ký>`, ký HMAC-SHA256 bằng khóa suy từ `BETTER_AUTH_SECRET` kèm nhãn riêng (`realtime-token.ts`), payload chỉ có id người dùng và hạn. Bắt tay không có token, token sai, hết hạn, tài khoản không còn hay đang bị cấm: từ chối với cùng một lỗi `UNAUTHORIZED` (không cho biết lý do). Trưởng xóm cấm ai thì mọi kết nối của người đó bị ngắt ngay (`UsersService.ban`). Đăng xuất không ngắt kết nối đang mở (token đã dùng xong); web tự ngắt khi rời trang, lần nối sau cần phiên mới. CORS theo `CORS_ORIGINS` (`RealtimeIoAdapter`), gói tin tối đa 16 KB. Mỗi người vào phòng `user:<id>`, mở nhiều tab thì tab nào cũng nhận.
+
+| Chiều           | Sự kiện            | Dữ liệu                                           | Khi nào                                                                                                            |
+| --------------- | ------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| server → client | `message:new`      | `{ conversationId, message: MessageItem }`        | Có tin mới (gửi cho cả người gửi, để các tab khác của họ cập nhật)                                                 |
+| server → client | `message:deleted`  | `{ conversationId, messageId }`                   | Tin bị người gửi thu hồi                                                                                           |
+| server → client | `message:read`     | `{ conversationId, userId, readAt }`              | Người kia đánh dấu đã đọc (không gửi khi một trong hai người tắt "Đã xem")                                         |
+| server → client | `typing`           | `{ conversationId, userId }`                      | Người kia đang gõ (client tự tắt sau 4 giây không nhận thêm)                                                       |
+| client → server | `typing`           | `{ conversationId }`                              | Mình đang gõ. Server bỏ qua nếu không phải thành viên hay không gửi được tin; tối đa 1 lần / 2 giây / người / cuộc |
+| server → client | `notification:new` | `{ notification: NotificationItem, unreadCount }` | Có thông báo mới, hoặc thông báo thích gộp vừa có thêm người (mục "Thông báo")                                     |
+
+"Đang gõ" không gửi khi cuộc trò chuyện còn nằm trong Tin nhắn chờ của người nhận (chốt 2026-11-30): người lạ không làm phiền được bằng dấu đang gõ (`MessagesPolicy.canSignalTyping`).
+
+Kiểu dữ liệu sự kiện nằm ở `api/src/types/realtime.ts`, tên sự kiện ở `REALTIME_EVENTS`. Mất kết nối rồi nối lại: client gọi `GET /conversations/:id/messages?after=<id tin cuối đã có>` cho cuộc đang mở, `GET /conversations/unread` và `GET /notifications/unread`, nên không mất tin.
+
+### Thông báo (`modules/notifications`, giai đoạn 4c)
+
+Làm xong 2026-11-30 (chốt cùng ngày), docs/tinh-nang.md mục 6, bảng `notification` trong `co-so-du-lieu.md`. Chỉ người nhận thấy thông báo của mình.
+
+| Method | Đường dẫn                       |     | Mô tả                                                                                                                                      |
+| ------ | ------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/notifications?before=&limit=` | 🔒  | Mới nhất trước (theo lần hoạt động cuối), 20 mỗi lần (tối đa 50). `before`: id thông báo cuối đã có. `NotificationItem[]` + `meta.hasMore` |
+| GET    | `/notifications/unread`         | 🔒  | `{ count }`: số chưa đọc (số trên nút chuông)                                                                                              |
+| PUT    | `/notifications/:id/read`       | 🔒  | Đánh dấu một thông báo đã đọc. Không phải của mình hay không có: bỏ qua, vẫn 200 (không lộ là có)                                          |
+| PUT    | `/notifications/read`           | 🔒  | Đánh dấu tất cả đã đọc                                                                                                                     |
+
+`NotificationItem`: `{ id, type, actor: UserSummary | null, actorCount, post: { id, slug, label } | null, comment: { id, preview } | null, reason, readAt, createdAt }`. `actor` là `null` với thông báo của trưởng xóm (không cho biết trưởng xóm nào). `label` là tiêu đề bài, bài không tiêu đề thì là đầu nội dung (60 ký tự). `reason` là lý do ẩn (`POST_HIDDEN`, chỉ khi bài còn đang ẩn). Câu hiển thị: `notificationText(item)` trong `api` (web, mobile dùng chung).
+
+Khi nào tạo (`NotificationsService`, module khác gọi sau khi ghi xong; tạo hỏng thì ghi log, thao tác chính vẫn thành công):
+
+| `type`                               | Người nhận               | Khi nào                                                                                                                                                                                                                                                                                        |
+| ------------------------------------ | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST_COMMENT`                       | Chủ bài                  | Có bình luận hay trả lời trong bài (trừ khi chủ bài đã nhận `COMMENT_REPLY` cho chính bình luận đó)                                                                                                                                                                                            |
+| `COMMENT_REPLY`                      | Người viết bình luận gốc | Có trả lời bình luận của mình                                                                                                                                                                                                                                                                  |
+| `POST_LIKE`                          | Chủ bài                  | Có người thích. **Gộp theo bài** (`groupKey = like:<postId>`): một dòng mỗi bài, `actorCount` là số người thích (trừ chủ bài), `actor` là người thích gần nhất; lượt thích mới đẩy dòng lên đầu và thành chưa đọc. Bỏ thích (hay chuyển sang Không thích) chỉ sửa số, không còn ai thì gỡ dòng |
+| `FRIEND_REQUEST`                     | Người được mời           | Gửi lời mời mới. Hủy, từ chối, chặn, chấp nhận thì gỡ thông báo lời mời                                                                                                                                                                                                                        |
+| `FRIEND_ACCEPT`                      | Người đã mời             | Người kia chấp nhận (kể cả hai bên mời cùng lúc)                                                                                                                                                                                                                                               |
+| `POST_HIDDEN`, `POST_RESTORED`       | Tác giả                  | Trưởng xóm ẩn (kèm lý do) hay hiện lại bài                                                                                                                                                                                                                                                     |
+| `COMMENT_HIDDEN`, `COMMENT_RESTORED` | Người viết               | Trưởng xóm ẩn hay hiện lại bình luận; ẩn lặp lại không báo nữa                                                                                                                                                                                                                                 |
+
+- Không tạo cho hành động của chính mình (tự bình luận, tự thích, trưởng xóm ẩn bài của chính mình): `NotificationsPolicy`.
+- Bài, bình luận, người gây ra bị xóa thì thông báo xóa theo (khóa ngoại `Cascade`). Bài đang ẩn, bình luận đang ẩn thì thông báo liên quan không hiện và không tính vào số chưa đọc, trừ chính thông báo ẩn, hiện lại.
+- Thông báo cũ hơn 90 ngày bị xóa lúc 3 giờ sáng mỗi đêm (`NotificationsScheduler`, chốt 2026-11-30).
 
 ### Đăng nhập (`/api/auth/*`, Better Auth)
 

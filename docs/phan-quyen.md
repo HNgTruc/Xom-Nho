@@ -77,7 +77,12 @@ Tin nhắn riêng (`messages.policy.ts`, giai đoạn 4c, thiết kế chốt 20
 - Gửi tin: không có lượt chặn ở chiều nào, người kia không bị cấm, người kia chưa từ chối cuộc trò chuyện. Mọi trường hợp bị từ chối trả cùng một lỗi 403.
 - Thu hồi tin: chỉ người gửi, lúc nào cũng được; người kia và trưởng xóm không thu hồi được (403 với người kia, 404 với người ngoài).
 - Người nhận đặt `messagePolicy = FRIENDS` thì tin của người chưa kết bạn vào Tin nhắn chờ; chấp nhận, từ chối chỉ người nhận làm được.
-- Kết nối Socket.IO cần phiên hợp lệ, người bị cấm bị từ chối hoặc ngắt; sự kiện "đang gõ" chỉ chuyển khi người gửi là thành viên và gửi được tin.
+- Kết nối Socket.IO cần token lấy từ `POST /realtime/token` (route cần đăng nhập, chốt 2026-11-30); người bị cấm bị từ chối khi bắt tay và bị ngắt ngay khi trưởng xóm cấm. Sự kiện "đang gõ" chỉ chuyển khi người gửi là thành viên, gửi được tin, và cuộc trò chuyện đã ở hộp chính của người nhận (`MessagesPolicy.canSignalTyping`).
+
+Thông báo (`notifications.policy.ts`, giai đoạn 4c, chi tiết ở `api.md` mục "Thông báo"):
+
+- Chỉ người nhận đọc, đánh dấu đã đọc thông báo của mình. Đánh dấu thông báo của người khác: không có tác dụng (vẫn 200, không lộ là có). Trưởng xóm không có route xem thông báo của người khác.
+- Không ai nhận thông báo cho hành động của chính mình. Thông báo của trưởng xóm (ẩn, hiện lại) không cho biết trưởng xóm nào.
 
 Ma trận cho mọi route của giai đoạn 4b (khách 401, người bị cấm 403, ba vai trò như nhau): `backend/test/e2e/profile-friends-access.e2e-spec.ts`.
 

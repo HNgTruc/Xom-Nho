@@ -22,6 +22,7 @@ src/
 │   │   ├── tag/[slug]/
 │   │   ├── tim-kiem/
 │   │   ├── ban-be/             bạn bè, lời mời (tab trên URL)
+│   │   ├── tin-nhan/           tin nhắn: layout giữ danh sách, [id]/ là khung chat
 │   │   └── u/[username]/
 │   ├── (auth)/                 dang-nhap/, dang-ky/
 │   └── (author)/               cần đăng nhập: viet-bai/, bai-cua-toi/, sua-bai/[id]/
@@ -32,6 +33,9 @@ src/
 │   ├── auth/                   form đăng nhập/đăng ký, nút OAuth
 │   ├── search/
 │   ├── friends/                trang bạn bè
+│   ├── messages/               trang tin nhắn, bảng Tin nhắn ở header
+│   ├── notifications/          bảng Thông báo ở header
+│   ├── realtime/               RealtimeProvider: một kết nối Socket.IO cho cả trang (bọc trong SiteShell), số chưa đọc
 │   └── profile/                hồ sơ, cài đặt (ảnh, thông tin, đã chặn)
 ├── components/
 │   ├── layout/                 SiteHeader, SiteFooter, Container
@@ -56,6 +60,7 @@ src/
 - Trang cho thành viên vẫn gọi `requireUser(next)` trong `<Suspense>` (cookie còn mà phiên hết hạn). Quyền thật vẫn do backend quyết.
 - Mọi trang có `metadata` tiếng Việt; trang bài viết có Open Graph (chỉ người đăng nhập thấy).
 - Ảnh `next/image`, liên kết `next/link`, font `next/font`.
+- Thời gian thực (ADR 0006): nghe sự kiện bằng `useRealtimeEvent` của `features/realtime`, không tự tạo kết nối Socket.IO khác. Trang tin nhắn đọc dữ liệu ở client (`browser-api.ts`) vì phải gộp với sự kiện đến liên tục.
 
 ## Lệnh
 

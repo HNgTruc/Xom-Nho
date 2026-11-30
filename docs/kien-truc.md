@@ -98,6 +98,10 @@ xom-nho/
 │   │       ├── categories/
 │   │       ├── tags/
 │   │       ├── search/
+│   │       ├── friends/           bạn bè, chặn
+│   │       ├── messages/          tin nhắn riêng (REST + sự kiện `typing`)
+│   │       ├── notifications/     thông báo, dọn thông báo cũ
+│   │       ├── realtime/          Socket.IO: token nối, xác thực bắt tay, phòng theo người (ADR 0006)
 │   │       └── dashboard/         số liệu cho admin
 │   └── test/                      e2e/, fixtures/
 │
@@ -105,7 +109,8 @@ xom-nho/
 │   ├── web/                       Next.js
 │   │   ├── src/
 │   │   │   ├── app/               chỉ định tuyến: page, layout, loading, error
-│   │   │   ├── features/          posts/, comments/, auth/, search/, profile/, editor/
+│   │   │   ├── features/          posts/, comments/, auth/, search/, profile/, editor/, friends/,
+│   │   │   │                      messages/, notifications/, realtime/ (kết nối Socket.IO dùng chung)
 │   │   │   ├── components/        layout/ (header, footer), common/
 │   │   │   ├── lib/               gọi backend từ server, auth client
 │   │   │   ├── hooks/

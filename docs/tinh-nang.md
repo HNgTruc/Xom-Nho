@@ -49,7 +49,7 @@ Tiêu chí:
 - [x] File quá 5 MB bị chặn ngay ở trình duyệt, backend cũng chặn (ảnh đại diện: 2026-11-12; ảnh bìa: 2026-11-27, cùng component `ProfileImageSetting`)
 - [x] Đổi ảnh thì file cũ bị xóa khỏi ổ đĩa (ảnh đại diện: 2026-11-12; ảnh bìa: 2026-11-27)
 - [x] Đổi mật khẩu cần mật khẩu hiện tại; mặc định đăng xuất các thiết bị khác; tài khoản chỉ đăng nhập bằng Google, GitHub thì không hiện form (`hasPassword`) (2026-11-27)
-- [ ] Chọn ai được nhắn tin thẳng: làm cùng tin nhắn ở giai đoạn 4c
+- [x] Chọn ai được nhắn tin thẳng (Mọi người / Chỉ bạn bè) và bật, tắt "Đã xem": mục Tin nhắn ở `/cai-dat` (2026-11-30)
 
 ### 1.5 Kết bạn 🌐📱
 
@@ -187,7 +187,8 @@ Tiêu chí:
 
 ## 5. Tin nhắn riêng 🌐📱
 
-- Trang `/tin-nhan`: danh sách cuộc trò chuyện (người, tin cuối, số tin chưa đọc), khung chat.
+- Trang `/tin-nhan`: danh sách cuộc trò chuyện (người, tin cuối, số tin chưa đọc) có hai tab Hộp chính / Tin nhắn chờ, khung chat. Từ 1024px hai cột (danh sách 360px bên trái); nhỏ hơn thì thấy một trong hai, mỗi cuộc trò chuyện có URL `/tin-nhan/<id>` với nút quay lại (chốt 2026-11-30).
+- Có tin mới khi đang ở trang khác: số trên nút Tin nhắn ở header và số trên tiêu đề tab ("(2) Xóm Nhỏ", cộng cả thông báo chưa đọc); không có toast, không có âm thanh (chốt 2026-11-30).
 - Gửi chữ, ảnh (JPG/PNG/WebP tối đa 5 MB), video (MP4/WebM tối đa 25 MB), tối đa 4 file mỗi tin.
 - Tin hiện ra ngay, có "đã xem", "đang gõ" ([ADR 0006](quyet-dinh/0006-chat-thoi-gian-thuc-bang-socket-io.md)). Tắt được "Đã xem" ở `/cai-dat`: tắt thì người khác không thấy mình đã xem và mình cũng không thấy của ai (chốt 2026-11-28).
 - Thu hồi tin của mình lúc nào cũng được; hai bên thấy "Tin nhắn đã thu hồi", chữ và file bị xóa hẳn (chốt 2026-11-28).
@@ -198,23 +199,26 @@ Tiêu chí:
 Tiêu chí:
 
 - [x] Chỉ hai người trong cuộc trò chuyện đọc được tin và mở được file đính kèm (người khác, kể cả trưởng xóm, nhận 404) (backend 2026-11-28, `messages.e2e-spec.ts`)
-- [ ] File sai loại hoặc quá giới hạn bị từ chối ở cả trình duyệt lẫn backend (backend: xong 2026-11-28, dùng chung kiểm tra chữ ký nhị phân; trình duyệt: chưa)
-- [ ] Mất mạng rồi có lại thì tải bù tin bị lỡ
+- [x] File sai loại hoặc quá giới hạn bị từ chối ở cả trình duyệt lẫn backend (backend: 2026-11-28, dùng chung kiểm tra chữ ký nhị phân; trình duyệt: 2026-11-30, `checkMediaFile` dùng chung với hộp soạn bài)
+- [x] Mất mạng rồi có lại thì tải bù tin bị lỡ (web 2026-11-30: nối lại thì gọi `?after=<tin cuối>` tới hết, tải lại số chưa đọc; chưa có test tự động cho phần mất mạng)
+- [x] Hai tài khoản trên hai trình duyệt nhắn cho nhau, tin hiện ngay, có "đang gõ", "Đã xem", gửi được ảnh và video (Playwright `frontend/web/e2e/messages.e2e.ts`, 2026-11-30)
 - [x] Gửi liên tục bị giới hạn tần suất (20 tin / 30 giây, 2026-11-28)
-- [ ] Nội dung tin hiển thị dạng chữ thường (không render HTML)
+- [x] Nội dung tin hiển thị dạng chữ thường (không render HTML) (web 2026-11-30; app chưa)
 
 ## 6. Thông báo 🌐📱
 
 - Nút chuông ở header, cạnh nút Tin nhắn và ảnh đại diện; có số thông báo chưa đọc.
-- Có thông báo khi: ai đó bình luận bài của mình, trả lời bình luận của mình, thích bài của mình, gửi hoặc chấp nhận lời mời kết bạn; bài được duyệt hoặc bị từ chối.
+- Có thông báo khi: ai đó bình luận bài của mình, trả lời bình luận của mình, thích bài của mình, gửi hoặc chấp nhận lời mời kết bạn; trưởng xóm ẩn hoặc hiện lại bài, bình luận của mình (chốt 2026-11-30, thay cho "bài được duyệt, bị từ chối" từ ADR 0008).
+- Lượt thích gộp theo bài: "Lan Anh và 4 người khác đã thích bài của bạn" (chốt 2026-11-30).
+- Chỉ có bảng ở header (không có trang riêng): cuộn tới cuối tự tải thêm (chốt 2026-11-30). Thông báo giữ 90 ngày.
 - Bấm một thông báo thì đánh dấu đã đọc và mở chỗ liên quan; có "Đánh dấu tất cả đã đọc".
 
 Tiêu chí:
 
 - [x] Web: nút Thông báo và nút Tin nhắn ở header (giao diện, chưa có dữ liệu)
-- [ ] Số chưa đọc đúng, cập nhật ngay khi có thông báo mới (qua Socket.IO, ADR 0006)
-- [ ] Không tạo thông báo cho chính hành động của mình (tự thích bài mình)
-- [ ] Thông báo của bài, bình luận đã bị xóa hay ẩn không còn hiện
+- [x] Số chưa đọc đúng, cập nhật ngay khi có thông báo mới (qua Socket.IO, ADR 0006) (2026-11-30)
+- [x] Không tạo thông báo cho chính hành động của mình (tự thích bài mình) (2026-11-30, `notifications.policy.spec.ts`, e2e)
+- [x] Thông báo của bài, bình luận đã bị xóa hay ẩn không còn hiện (2026-11-30, `notifications.e2e-spec.ts`)
 
 ## 4. Quản trị 🛠️ (app admin riêng, `frontend/admin`)
 

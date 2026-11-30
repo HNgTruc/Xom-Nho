@@ -92,12 +92,12 @@ Gõ `/tiep-theo` trong Claude Code để được gợi ý việc kế tiếp.
 - [x] Thiết kế: bảng, quy tắc hộp chính / Tin nhắn chờ, REST, sự kiện Socket.IO, quyền (`co-so-du-lieu.md`, `api.md`, `phan-quyen.md`, 2026-11-28). File đính kèm dùng lại `Media` (`purpose = MESSAGE`), không tạo `MessageAttachment`; mặc định ai cũng nhắn thẳng (`messagePolicy = EVERYONE`)
 - [x] Migration `add_conversations_messages` và `add_message_recall_read_receipts` (`message.deletedAt` cho thu hồi tin, `user.readReceipts` cho tắt "Đã xem"): `Conversation`, `ConversationMember`, `Message`, `media.messageId` (purpose `MESSAGE`, lưu ở `media/messages`), `user.messagePolicy`; seed 3 cuộc trò chuyện (có tin chưa đọc, có Tin nhắn chờ); `orderUserPair` chuyển sang `common/utils` (2026-11-28)
 - [x] Backend: `modules/messages` (REST, 10 route), hộp Tin nhắn chờ, thu hồi tin, tắt Đã xem, file tin nhắn ở `media/messages` (quyền chỉ hai người, bộ đếm riêng 60 file / 10 phút, dọn file bỏ dở); `api`: schema, kiểu, client `conversations`; test policy, service, e2e (2026-11-28)
-- [ ] Backend: gateway Socket.IO ([ADR 0006](quyet-dinh/0006-chat-thoi-gian-thuc-bang-socket-io.md)): `message:new`, `message:read`, `message:deleted`, `typing`
-- [ ] Web: trang `/tin-nhan`, gửi ảnh và video (5 MB / 25 MB), đã xem, đang gõ, số tin chưa đọc
-- [ ] Test: người ngoài cuộc trò chuyện không đọc được tin, không mở được file
+- [x] Backend: gateway Socket.IO ([ADR 0006](quyet-dinh/0006-chat-thoi-gian-thuc-bang-socket-io.md)): `message:new`, `message:read`, `message:deleted`, `typing`; xác thực bằng token riêng `POST /realtime/token` (chốt 2026-11-30), ngắt khi bị cấm, "đang gõ" không gửi vào Tin nhắn chờ; e2e hai client `realtime.e2e-spec.ts` (2026-11-30)
+- [x] Web: trang `/tin-nhan` và `/tin-nhan/[id]` (hai cột từ 1024px), gửi ảnh và video (5 MB / 25 MB, kiểm tra ở trình duyệt), Đã xem, đang gõ, thu hồi, Chấp nhận / Từ chối Tin nhắn chờ, tải bù khi nối lại; nút Nhắn tin trên hồ sơ; mục Tin nhắn ở `/cai-dat`; số chưa đọc trên tiêu đề tab (2026-11-30)
+- [x] Test: người ngoài cuộc trò chuyện không đọc được tin, không mở được file (`messages.e2e-spec.ts`, 2026-11-28); hai trình duyệt nhắn cho nhau (Playwright `messages.e2e.ts`, 2026-11-30)
 - [x] Web: nút Tin nhắn, Thông báo ở header (giao diện, chưa có dữ liệu)
-- [ ] Backend: `modules/notifications` (bảng `Notification`, tạo khi bình luận, thích, kết bạn, bài bị ẩn), đẩy qua Socket.IO
-- [ ] Web: bảng Thông báo, bảng Tin nhắn có dữ liệu thật, số chưa đọc
+- [x] Backend: `modules/notifications` (bảng `Notification`, migration `add_notifications`; tạo khi bình luận, trả lời, thích gộp theo bài, kết bạn, bài và bình luận bị ẩn hay hiện lại), đẩy `notification:new` qua Socket.IO, dọn thông báo cũ hơn 90 ngày mỗi đêm; seed có thông báo; test policy, service, e2e (2026-11-30)
+- [x] Web: bảng Thông báo (cuộn tải thêm, Đánh dấu tất cả đã đọc), bảng Tin nhắn có dữ liệu thật, số chưa đọc cập nhật ngay (2026-11-30)
 
 **Xong khi:** hai tài khoản trên hai trình duyệt nhắn cho nhau, tin hiện ngay, gửi được ảnh và video.
 
