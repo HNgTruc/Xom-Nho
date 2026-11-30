@@ -1,6 +1,7 @@
 "use client";
 
-import { FRIEND_MESSAGES, type FriendshipState } from "@xom-nho/api";
+import { CHAT_MESSAGES, FRIEND_MESSAGES, type FriendshipState } from "@xom-nho/api";
+import { isApiError } from "@xom-nho/api/api-client";
 import { Button } from "@xom-nho/ui/components/button";
 import {
   DropdownMenu,
@@ -14,6 +15,7 @@ import {
   ChevronDown,
   Ellipsis,
   LockOpen,
+  MessageCircle,
   Settings,
   UserCheck,
   UserMinus,
@@ -21,8 +23,10 @@ import {
   UserX,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, use, useEffect, useRef, useState } from "react";
 import { FriendConfirmDialog } from "@/components/common/friend-confirm-dialog";
+import { browserApi } from "@/lib/browser-api";
 import { FRIEND_ACTIONS, type FriendAction, friendErrorText } from "@/lib/friend-actions";
 import { numberFormat } from "@/lib/format";
 import { canBlock, relationshipView } from "../lib/relationship-actions";
@@ -87,7 +91,7 @@ function focusFirst(row: HTMLElement | null) {
 
 /**
  * Nút quan hệ ở đầu trang hồ sơ (docs/tinh-nang.md mục 1.3, 1.5): Sửa hồ sơ (của mình), Kết bạn, Hủy lời mời,
- * Chấp nhận / Từ chối, Bạn bè (menu Hủy kết bạn), Bỏ chặn; menu "…" có Chặn. Hủy kết bạn và Chặn hỏi lại trước.
+ * Chấp nhận / Từ chối, Bạn bè (menu Hủy kết bạn), Bỏ chặn, Nhắn tin (giai đoạn 4c); menu "…" có Chặn. Hủy kết bạn và Chặn hỏi lại trước.
  * - Đang gửi thì khóa mọi nút, nút vừa bấm hiện vòng quay. Xong thì nút tự đổi; câu báo thành công chỉ cho trình
  *   đọc màn hình (hiện chữ thì hàng nút cao lên, đẩy cả đầu trang). Lỗi thì hiện chữ tới lần bấm sau.
  * - Nút vừa bấm biến mất (Kết bạn thành Hủy lời mời...) nên đưa focus về nút đầu hàng, không để rơi về `body`.
@@ -104,6 +108,8 @@ export function FriendActions({ userId, name }: { userId: string; name: string }
   const [confirmKind, setConfirmKind] = useState<"unfriend" | "block">("unfriend");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false);
+  const router = useRouter();
 
   // Câu báo thành công (chỉ trình đọc màn hình nghe) tự xóa sau 5 giây
   useEffect(() => {
@@ -136,6 +142,22 @@ export function FriendActions({ userId, name }: { userId: string; name: string }
     }
   }
 
+  /** Nhắn tin: mở (hoặc tạo) cuộc trò chuyện rồi sang trang tin nhắn. Không nhắn được thì hiện câu chung. */
+  async function openChat() {
+    setOpening(true);
+    setNotice(null);
+    try {
+      const { data } = await browserApi.conversations.openWith(userId);
+      router.push(`/tin-nhan/${data.id}`);
+    } catch (error) {
+      setNotice({
+        tone: "error",
+        text: isApiError(error) ? error.message : CHAT_MESSAGES.OPEN_ERROR,
+      });
+      setOpening(false);
+    }
+  }
+
   function openConfirm(kind: "unfriend" | "block") {
     setConfirmError(null);
     setConfirmKind(kind);
@@ -148,7 +170,7 @@ export function FriendActions({ userId, name }: { userId: string; name: string }
     focusFirst(rowRef.current);
   }
 
-  const busy = pending !== null;
+  const busy = pending !== null || opening;
   const button = (action: FriendAction) => ({
     type: "button" as const,
     loading: pending === action,
@@ -222,6 +244,22 @@ export function FriendActions({ userId, name }: { userId: string; name: string }
           <Button {...button("unblock")} variant="outline" className={touch}>
             <LockOpen aria-hidden="true" />
             {FRIEND_MESSAGES.UNBLOCK}
+          </Button>
+        )}
+
+        {view.kind !== "blocked" && (
+          <Button
+            type="button"
+            variant="outline"
+            loading={opening}
+            disabled={busy}
+            onClick={() => void openChat()}
+            className="max-sm:size-11 max-sm:px-0"
+            aria-label={CHAT_MESSAGES.MESSAGE_BUTTON}
+          >
+            <MessageCircle aria-hidden="true" />
+            {/* Điện thoại: chỉ biểu tượng, để hàng nút (Chấp nhận, Từ chối, Nhắn tin, …) vừa một dòng */}
+            <span className="max-sm:hidden">{CHAT_MESSAGES.MESSAGE_BUTTON}</span>
           </Button>
         )}
 

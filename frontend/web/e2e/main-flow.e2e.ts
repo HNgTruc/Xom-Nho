@@ -67,7 +67,9 @@ test("hàng xóm mới đăng ký, đăng bài rồi bình luận vào bài củ
     await expect(page.getByText(COMMENT_MESSAGES.NONE_YET)).toBeHidden();
 
     await page.reload();
-    await expect(page.getByText(comment)).toBeVisible();
+    // Lúc trang đang stream, React giữ thêm một bản ẩn của phần vừa tải (`<div hidden>`) trước khi đổi chỗ:
+    // chỉ khớp bản đang hiện, không thì strict mode thấy hai phần tử
+    await expect(page.getByText(comment).filter({ visible: true })).toBeVisible();
   });
 
   await test.step("Thích và Không thích loại trừ nhau, tải lại vẫn giữ lựa chọn (ADR 0009)", async () => {
@@ -91,6 +93,7 @@ test("hàng xóm mới đăng ký, đăng bài rồi bình luận vào bài củ
     await page.reload();
     await expect(like).toHaveAttribute("aria-pressed", "true");
     await expect(dislike).toHaveAttribute("aria-pressed", "false");
-    await expect(page.getByText(likeCountLabel(1))).toBeAttached();
+    // Số thích chỉ cho trình đọc màn hình (sr-only); có thể còn bản ẩn lúc stream như bước bình luận
+    await expect(page.getByText(likeCountLabel(1)).first()).toBeAttached();
   });
 });

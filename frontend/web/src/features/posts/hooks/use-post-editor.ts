@@ -4,17 +4,16 @@ import {
   COMPOSER_MESSAGES,
   ERROR_MESSAGES,
   FILE_MESSAGES,
-  IMAGE_MIME_TYPES,
   LIMITS,
   MEDIA_KINDS,
   type MediaItem,
   type MediaKind,
   type PostDetail,
-  VIDEO_MIME_TYPES,
 } from "@xom-nho/api";
 import { isApiError } from "@xom-nho/api/api-client";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { browserApi } from "@/lib/browser-api";
+import { checkMediaFile } from "@/lib/media-file";
 import { mediaUrl } from "@/lib/media-url";
 import {
   hasChanges,
@@ -50,21 +49,6 @@ const POST_FIELDS: readonly string[] = ["title", "content", "category", "mediaId
 type ParseResult<T> =
   | { success: true; data: T }
   | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } };
-
-/** Kiểm tra trước ở trình duyệt (backend kiểm tra lại bằng chữ ký nhị phân): loại và cỡ theo loại. */
-function checkFile(file: File): { kind: MediaKind } | { error: string } {
-  if ((IMAGE_MIME_TYPES as readonly string[]).includes(file.type)) {
-    return file.size > LIMITS.IMAGE_MAX_BYTES
-      ? { error: FILE_MESSAGES.IMAGE_TOO_LARGE }
-      : { kind: MEDIA_KINDS.IMAGE };
-  }
-  if ((VIDEO_MIME_TYPES as readonly string[]).includes(file.type)) {
-    return file.size > LIMITS.VIDEO_MAX_BYTES
-      ? { error: FILE_MESSAGES.VIDEO_TOO_LARGE }
-      : { kind: MEDIA_KINDS.VIDEO };
-  }
-  return { error: FILE_MESSAGES.UNSUPPORTED };
-}
 
 /** Dừng tải lên và gỡ URL xem trước (chỉ `blob:` mới cần gỡ). */
 function release(item: Attachment) {
@@ -205,7 +189,7 @@ export function usePostEditor({
     }));
 
     const added = files.slice(0, Math.max(room, 0)).map((file) => {
-      const check = checkFile(file);
+      const check = checkMediaFile(file);
       return {
         key: `m${nextKey++}`,
         kind: "kind" in check ? check.kind : MEDIA_KINDS.IMAGE,

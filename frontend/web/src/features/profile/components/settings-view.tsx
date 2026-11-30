@@ -1,4 +1,4 @@
-import { FRIEND_MESSAGES, SETTINGS_MESSAGES } from "@xom-nho/api";
+import { CHAT_MESSAGES, FRIEND_MESSAGES, SETTINGS_MESSAGES } from "@xom-nho/api";
 import { Skeleton } from "@xom-nho/ui/components/skeleton";
 import { requireUser } from "@/features/auth";
 import { userAvatarSrc, userCoverSrc } from "@/lib/media-url";
@@ -8,11 +8,12 @@ import { AvatarSettings } from "./avatar-settings";
 import { ChangePasswordForm } from "./change-password-form";
 import { BlockedList } from "./blocked-list";
 import { CoverSettings } from "./cover-settings";
+import { MessageSettingsForm } from "./message-settings-form";
 import { ProfileSettingsForm } from "./profile-settings-form";
 
 /**
  * Trang `/cai-dat` (docs/tinh-nang.md mục 1.4). Kiểm tra phiên ở server: chưa đăng nhập thì sang trang đăng nhập
- * rồi quay lại đây. Quyền thật vẫn do backend quyết (`PATCH /me`, `PUT /me/avatar`, `PUT /me/cover` cần phiên).
+ * rồi quay lại đây. Quyền thật vẫn do backend quyết (`PATCH /me`, `PUT /me/avatar`, `PUT /me/cover` cần phiên). Mục Tin nhắn: ai được nhắn thẳng, Đã xem (giai đoạn 4c).
  * Đọc cookie nên nằm trong `<Suspense>`. Phần Đã chặn lỗi thì chỉ phần đó báo lỗi.
  */
 export async function SettingsView() {
@@ -70,6 +71,18 @@ export async function SettingsView() {
         ) : (
           <p className="text-base text-muted-foreground">{SETTINGS_MESSAGES.PASSWORD_NONE}</p>
         )}
+      </section>
+
+      <section
+        aria-labelledby="settings-messages"
+        className="glass-strong flex flex-col gap-6 rounded-xl p-5 sm:p-8"
+      >
+        <h2 id="settings-messages" className="text-xl font-semibold">
+          {CHAT_MESSAGES.SETTINGS_TITLE}
+        </h2>
+        <MessageSettingsForm
+          initial={{ messagePolicy: me.messagePolicy, readReceipts: me.readReceipts }}
+        />
       </section>
 
       <section

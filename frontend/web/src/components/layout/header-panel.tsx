@@ -14,7 +14,7 @@ import { numberFormat } from "@/lib/format";
 /**
  * Nút tròn ở header mở một bảng kính (Thông báo, Tin nhắn), đặt cạnh ảnh đại diện (MASTER mục 8).
  * Nút chỉ có biểu tượng nên bắt buộc có nhãn tiếng Việt; có số chưa đọc thì nhãn đọc kèm số, chấm số trên nút
- * chỉ để nhìn. `items` rỗng thì hiện `emptyMessage`.
+ * chỉ để nhìn. `items` không có thì hiện `emptyMessage`.
  */
 export function HeaderPanel({
   label,
@@ -23,6 +23,9 @@ export function HeaderPanel({
   unread = 0,
   emptyMessage,
   items,
+  footer,
+  titleAction,
+  onOpenChange,
 }: {
   label: string;
   icon: ReactNode;
@@ -30,12 +33,18 @@ export function HeaderPanel({
   unread?: number;
   emptyMessage: string;
   items?: ReactNode;
+  /** Dưới danh sách, sau đường kẻ (ví dụ "Xem tất cả tin nhắn") */
+  footer?: ReactNode;
+  /** Nút cạnh tiêu đề bảng (ví dụ "Đánh dấu tất cả đã đọc") */
+  titleAction?: ReactNode;
+  /** Mở bảng thì tải dữ liệu mới */
+  onOpenChange?: (open: boolean) => void;
 }) {
   const unreadText = unread > 99 ? "99+" : numberFormat.format(unread);
 
   return (
     // Không khóa cuộn trang khi mở (modal=false): khóa cuộn làm thanh cuộn biến mất, cả trang giật một cái
-    <DropdownMenu modal={false}>
+    <DropdownMenu modal={false} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger
         aria-label={unread > 0 ? `${label}, ${unreadText} chưa đọc` : label}
         className="glass-button relative inline-flex size-10 items-center justify-center rounded-full transition-colors duration-200 hover:bg-glass-button-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:bg-glass-button-hover [&_svg]:size-5"
@@ -52,9 +61,12 @@ export function HeaderPanel({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" sideOffset={8} className="w-80 max-w-[calc(100vw-1rem)]">
-        <DropdownMenuLabel className="text-base font-semibold text-foreground">
-          {title}
-        </DropdownMenuLabel>
+        <div className="flex items-center justify-between gap-2 pr-1">
+          <DropdownMenuLabel className="text-base font-semibold whitespace-nowrap text-foreground">
+            {title}
+          </DropdownMenuLabel>
+          {titleAction}
+        </div>
         <DropdownMenuSeparator />
         {items ?? (
           // Mục vô hiệu (không bấm được) để trình đọc màn hình đọc lời nhắn; giữ độ đậm chữ phụ (không làm mờ 50%)
@@ -64,6 +76,12 @@ export function HeaderPanel({
           >
             {emptyMessage}
           </DropdownMenuItem>
+        )}
+        {footer && (
+          <>
+            <DropdownMenuSeparator />
+            {footer}
+          </>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
