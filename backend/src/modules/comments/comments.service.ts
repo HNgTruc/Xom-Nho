@@ -17,6 +17,7 @@ import { AppException } from "../../common/exceptions/app-exception.js";
 import { paginate, type Paginated } from "../../common/types/paginated.js";
 import type { SessionUser } from "../../common/types/session-user.js";
 import { RateLimiter } from "../../infrastructure/rate-limit/rate-limiter.js";
+import { NotificationsService } from "../notifications/notifications.service.js";
 import { PostsService } from "../posts/posts.service.js";
 import { toAdminCommentListItem, toCommentItem, toCommentThreads } from "./comments.mapper.js";
 import { CommentsPolicy } from "./comments.policy.js";
@@ -39,6 +40,7 @@ export class CommentsService {
     private readonly commentsRepository: CommentsRepository,
     private readonly postsService: PostsService,
     private readonly rateLimiter: RateLimiter,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Các nhánh bình luận của bài. Bài không có, hoặc người xem không được xem: NOT_FOUND. */
@@ -68,6 +70,8 @@ export class CommentsService {
       parentId,
       content: input.content,
     });
+    // Báo chủ bài, người viết bình luận gốc (không bao giờ làm hỏng việc bình luận)
+    await this.notifications.commentCreated(row.id, user.id);
     return toCommentItem(row);
   }
 
@@ -102,9 +106,22 @@ export class CommentsService {
    * Ẩn (`HIDDEN`) hoặc hiện lại (`VISIBLE`) bình luận bất kỳ. Gọi lặp lại vẫn ra cùng kết quả. Bình luận ẩn
    * không hiện với ai trừ trưởng xóm, kể cả người viết; trả lời của nó cũng không hiện theo (`toCommentThreads`).
    */
-  async setStatus(id: string, status: CommentStatus): Promise<AdminCommentListItem> {
-    await this.findForModeration(id);
-    return toAdminCommentListItem(await this.commentsRepository.setStatus(id, status));
+  async setStatus(
+    admin: SessionUser,
+    id: string,
+    status: CommentStatus,
+  ): Promise<AdminCommentListItem> {
+    const comment = await this.findForModeration(id);
+    const row = await this.commentsRepository.setStatus(id, status);
+    // Chỉ báo người viết khi trạng thái thật sự đổi (ẩn lặp lại không báo lần nữa)
+    if (comment.status !== status) {
+      await this.notifications.commentModerated(
+        comment,
+        admin.id,
+        status === COMMENT_STATUSES.HIDDEN,
+      );
+    }
+    return toAdminCommentListItem(row);
   }
 
   /** Trưởng xóm xóa hẳn bình luận bất kỳ; trả lời bên dưới bị xóa theo. */

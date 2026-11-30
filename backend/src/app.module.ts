@@ -16,7 +16,9 @@ import { FilesModule } from "./modules/files/files.module.js";
 import { FriendsModule } from "./modules/friends/friends.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
 import { MessagesModule } from "./modules/messages/messages.module.js";
+import { NotificationsModule } from "./modules/notifications/notifications.module.js";
 import { PostsModule } from "./modules/posts/posts.module.js";
+import { RealtimeModule } from "./modules/realtime/realtime.module.js";
 import { SearchModule } from "./modules/search/search.module.js";
 import { TagsModule } from "./modules/tags/tags.module.js";
 import { UsersModule } from "./modules/users/users.module.js";
@@ -24,7 +26,7 @@ import { UsersModule } from "./modules/users/users.module.js";
 @Module({
   imports: [
     ConfigModule,
-    // Việc chạy định kỳ (`@Cron`): dọn file không gắn bài (`FilesScheduler`)
+    // Việc chạy định kỳ (`@Cron`): dọn file không gắn bài (`FilesScheduler`), thông báo cũ (`NotificationsScheduler`)
     ScheduleModule.forRoot(),
     DatabaseModule,
     AuthInfraModule,
@@ -39,7 +41,9 @@ import { UsersModule } from "./modules/users/users.module.js";
     TagsModule,
     UsersModule,
     FriendsModule,
+    RealtimeModule,
     MessagesModule,
+    NotificationsModule,
     SearchModule,
     DashboardModule,
   ],

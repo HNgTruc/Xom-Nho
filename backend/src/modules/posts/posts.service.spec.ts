@@ -10,6 +10,7 @@ import type {
   PostsRepository,
 } from "./posts.repository.js";
 import { PostsService } from "./posts.service.js";
+import type { NotificationsService } from "../notifications/notifications.service.js";
 
 const publishedAt = new Date("2026-11-01T08:00:00.000Z");
 const updatedAt = new Date("2026-11-02T09:30:00.000Z");
@@ -73,12 +74,23 @@ function setup() {
       .mockResolvedValue({ liked: false, count: 0, disliked: false, dislikeCount: 0 }),
   };
   const storage = { remove: vi.fn().mockResolvedValue(undefined) };
+  const notifications = {
+    commentCreated: vi.fn().mockResolvedValue(undefined),
+    commentModerated: vi.fn().mockResolvedValue(undefined),
+    postLiked: vi.fn().mockResolvedValue(undefined),
+    postLikesChanged: vi.fn().mockResolvedValue(undefined),
+    postModerated: vi.fn().mockResolvedValue(undefined),
+    friendRequested: vi.fn().mockResolvedValue(undefined),
+    friendAccepted: vi.fn().mockResolvedValue(undefined),
+    friendRequestsCleared: vi.fn().mockResolvedValue(undefined),
+  };
   const service = new PostsService(
     repository as unknown as PostsRepository,
     new RateLimiter(() => 0),
     storage as unknown as StorageService,
+    notifications as unknown as NotificationsService,
   );
-  return { service, repository, storage };
+  return { service, repository, storage, notifications };
 }
 
 describe("PostsService.list", () => {
@@ -196,7 +208,7 @@ describe("PostsService.like, unlike", () => {
     ["trưởng xóm", userOf("admin")],
     ["chính tác giả", userOf("user", "tac-gia")],
   ])("%s thích được bài đã đăng, nhận số thích mới", async (_label, user) => {
-    const { service, repository } = setup();
+    const { service, repository, notifications } = setup();
     repository.findAccessTarget.mockResolvedValue(published);
     repository.findLikeState.mockResolvedValue({
       liked: true,
@@ -212,6 +224,8 @@ describe("PostsService.like, unlike", () => {
       dislikeCount: 1,
     });
     expect(repository.addLike).toHaveBeenCalledWith("p1", user.id);
+    // Thông báo tự bỏ qua khi chính tác giả thích (NotificationsService)
+    expect(notifications.postLiked).toHaveBeenCalledWith("p1", user.id);
   });
 
   it("bài đã ẩn: chủ bài nhận FORBIDDEN, không ghi lượt thích", async () => {

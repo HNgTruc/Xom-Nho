@@ -58,6 +58,19 @@ enum ConversationMemberStatus {
 }
 
 // PENDING: đã gửi lời mời, chờ người kia. ACCEPTED: đã là bạn. Từ chối, hủy lời mời, hủy kết bạn: xóa dòng
+// Loại thông báo (4c, chốt 2026-11-30). Thích gộp theo bài (một dòng mỗi bài, `groupKey`)
+enum NotificationType {
+  POST_COMMENT
+  COMMENT_REPLY
+  POST_LIKE
+  FRIEND_REQUEST
+  FRIEND_ACCEPT
+  POST_HIDDEN
+  POST_RESTORED
+  COMMENT_HIDDEN
+  COMMENT_RESTORED
+}
+
 enum FriendshipStatus {
   PENDING
   ACCEPTED
@@ -110,6 +123,8 @@ model User {
   conversationsAsHigh Conversation[]       @relation("ConversationHigh")
   conversations       ConversationMember[]
   messagesSent        Message[]
+  notifications       Notification[]       @relation("NotificationRecipient")
+  notificationsCaused Notification[]       @relation("NotificationActor")
 
   @@map("user")
 }
@@ -221,14 +236,15 @@ model Post {
   updatedAt     DateTime      @updatedAt
 
   // Không xóa người dùng hay danh mục khi còn bài
-  author   User          @relation("PostAuthor", fields: [authorId], references: [id], onDelete: Restrict)
-  category Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  reviewer User?         @relation("PostReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
-  tags     PostTag[]
-  comments Comment[]
-  media    Media[]
-  likes    PostLike[]
-  dislikes PostDislike[]
+  author        User           @relation("PostAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  category      Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reviewer      User?          @relation("PostReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  tags          PostTag[]
+  comments      Comment[]
+  media         Media[]
+  likes         PostLike[]
+  dislikes      PostDislike[]
+  notifications Notification[]
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([categoryId, status, publishedAt])
@@ -426,12 +442,44 @@ model Comment {
   // Lần cuối người viết sửa nội dung; null = chưa sửa. Không dùng updatedAt vì admin ẩn/hiện cũng đổi cột đó
   editedAt  DateTime?
 
-  post    Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
-  author  User      @relation(fields: [authorId], references: [id], onDelete: Restrict)
-  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
-  replies Comment[] @relation("CommentReplies")
+  post          Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  parent        Comment?       @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       Comment[]      @relation("CommentReplies")
+  notifications Notification[]
 
   @@index([postId, status, createdAt])
   @@index([parentId])
   @@map("comment")
+}
+
+// Thông báo của một người (4c, docs/co-so-du-lieu.md). Bài, bình luận, người gây ra bị xóa thì thông báo xóa theo.
+// Bài, bình luận đang ẩn thì thông báo liên quan không hiện (lọc khi đọc), trừ thông báo "bị ẩn". Giữ 90 ngày.
+model Notification {
+  id         String           @id @default(cuid())
+  userId     String           @db.VarChar(36)
+  type       NotificationType
+  // null: trưởng xóm (ẩn, hiện lại bài, bình luận) - không cho biết là ai
+  actorId    String?          @db.VarChar(36)
+  // Số người đã thích (POST_LIKE gộp theo bài); loại khác luôn 1
+  actorCount Int              @default(1)
+  postId     String?
+  commentId  String?
+  // "like:<postId>": gộp lượt thích một bài vào một dòng. null: không gộp (MySQL cho nhiều NULL trong UNIQUE)
+  groupKey   String?          @db.VarChar(80)
+  readAt     DateTime?
+  // Lần cuối có hoạt động (lượt thích mới đẩy dòng lên đầu); xếp và dọn theo cột này
+  activityAt DateTime         @default(now())
+  createdAt  DateTime         @default(now())
+
+  user    User     @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor   User?    @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, groupKey])
+  @@index([userId, activityAt(sort: Desc)])
+  @@index([userId, readAt])
+  @@index([activityAt])
+  @@map("notification")
 }

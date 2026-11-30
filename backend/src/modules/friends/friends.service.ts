@@ -21,6 +21,7 @@ import { orderUserPair } from "../../common/utils/user-pair.js";
 import { otherPerson, toUserSummary } from "./friends.mapper.js";
 import { FriendsPolicy, type RelationshipFacts } from "./friends.policy.js";
 import { type FriendTargetRow, FriendsRepository } from "./friends.repository.js";
+import { NotificationsService } from "../notifications/notifications.service.js";
 
 /** 20 lời mời MỚI mỗi 10 phút mỗi người: chấp nhận, gỡ, chặn, gọi lặp không tính (docs/api.md). */
 const REQUEST_RATE = {
@@ -41,6 +42,7 @@ export class FriendsService {
   constructor(
     private readonly friendsRepository: FriendsRepository,
     private readonly rateLimiter: RateLimiter,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Quan hệ của người đang xem với một hàng xóm, cho `PublicProfile.relationship`. */
@@ -86,15 +88,19 @@ export class FriendsService {
     const pair = orderUserPair(user.id, target.id);
     if (status === RELATIONSHIP_STATUSES.INCOMING) {
       await this.friendsRepository.accept(pair, new Date());
+      await this.notifications.friendAccepted(user.id, target.id);
     } else {
       this.rateLimiter.consume(`friend-request:${user.id}`, REQUEST_RATE);
       const inserted = await this.friendsRepository.insertRequest(pair, user.id);
-      if (!inserted) {
+      if (inserted) {
+        await this.notifications.friendRequested(user.id, target.id);
+      } else {
         // Cặp vừa có dòng giữa lúc đọc và ghi. Người kia mời cùng lúc thì thành bạn luôn (docs/api.md);
         // chính mình bấm hai lần thì giữ nguyên lời mời.
         const row = await this.friendsRepository.findPair(pair);
         if (row?.status === "PENDING" && row.requesterId !== user.id) {
           await this.friendsRepository.accept(pair, new Date());
+          await this.notifications.friendAccepted(user.id, target.id);
         }
       }
     }
@@ -105,6 +111,7 @@ export class FriendsService {
   async remove(user: SessionUser, userId: string): Promise<FriendshipState> {
     const target = await this.findTarget(user, userId, FRIEND_MESSAGES.SELF);
     await this.friendsRepository.deletePair(orderUserPair(user.id, target.id));
+    await this.notifications.friendRequestsCleared(user.id, target.id);
     return this.state(await this.facts(user.id, target));
   }
 
@@ -115,6 +122,7 @@ export class FriendsService {
       throw new AppException("VALIDATION_ERROR", FRIEND_MESSAGES.BLOCK_SELF);
     }
     await this.friendsRepository.block(user.id, target.id, orderUserPair(user.id, target.id));
+    await this.notifications.friendRequestsCleared(user.id, target.id);
     return this.state(await this.facts(user.id, target));
   }
 

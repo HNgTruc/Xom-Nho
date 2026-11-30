@@ -53,6 +53,7 @@ import {
   PostsRepository,
 } from "./posts.repository.js";
 import { buildPostSearchText } from "./posts.search-text.js";
+import { NotificationsService } from "../notifications/notifications.service.js";
 
 const POST_NOT_FOUND = "Không tìm thấy bài viết này. Có thể bài đã được gỡ hoặc đường dẫn bị sai.";
 const CATEGORY_GONE = "Danh mục này không còn. Bạn chọn danh mục khác nhé.";
@@ -99,6 +100,7 @@ export class PostsService {
     private readonly postsRepository: PostsRepository,
     private readonly rateLimiter: RateLimiter,
     private readonly storage: StorageService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /**
@@ -330,6 +332,7 @@ export class PostsService {
     }
     this.rateLimiter.consume(`like:${user.id}`, LIKE_RATE);
     await this.postsRepository.addLike(id, user.id);
+    await this.notifications.postLiked(id, user.id);
     return this.likeState(id, user.id);
   }
 
@@ -338,6 +341,7 @@ export class PostsService {
     await this.findViewable(user, id);
     this.rateLimiter.consume(`like:${user.id}`, LIKE_RATE);
     await this.postsRepository.removeLike(id, user.id);
+    await this.notifications.postLikesChanged(id);
     return this.likeState(id, user.id);
   }
 
@@ -353,6 +357,8 @@ export class PostsService {
     // Dùng chung bộ đếm với Thích: bấm qua lại giữa hai nút cũng tính vào cùng giới hạn
     this.rateLimiter.consume(`like:${user.id}`, LIKE_RATE);
     await this.postsRepository.addDislike(id, user.id);
+    // Không thích tự gỡ lượt Thích: thông báo gộp của bài bớt một người
+    await this.notifications.postLikesChanged(id);
     return this.likeState(id, user.id);
   }
 
@@ -463,6 +469,7 @@ export class PostsService {
       rejectReason: input.reason,
       reviewerId: admin.id,
     });
+    await this.notifications.postModerated(id, post.authorId, admin.id, true);
     return toAdminPostListItem(row);
   }
 
@@ -477,6 +484,7 @@ export class PostsService {
       rejectReason: null,
       reviewerId: admin.id,
     });
+    await this.notifications.postModerated(id, post.authorId, admin.id, false);
     return toAdminPostListItem(row);
   }
 

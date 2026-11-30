@@ -2,6 +2,7 @@ import type { SessionUser } from "../../common/types/session-user.js";
 import { RateLimiter } from "../../infrastructure/rate-limit/rate-limiter.js";
 import type { FriendshipRow, FriendsRepository, FriendTargetRow } from "./friends.repository.js";
 import { FriendsService } from "./friends.service.js";
+import type { NotificationsService } from "../notifications/notifications.service.js";
 
 const lan = { id: "lan", role: "user", name: "Lan", email: "lan@test.local" } as SessionUser;
 const minh: FriendTargetRow = { id: "minh", banned: false, banExpires: null };
@@ -34,13 +35,27 @@ function setup({
     block: vi.fn().mockResolvedValue(undefined),
     unblock: vi.fn().mockResolvedValue(undefined),
   };
-  const service = new FriendsService(repository as unknown as FriendsRepository, rateLimiter);
-  return { service, repository };
+  const notifications = {
+    commentCreated: vi.fn().mockResolvedValue(undefined),
+    commentModerated: vi.fn().mockResolvedValue(undefined),
+    postLiked: vi.fn().mockResolvedValue(undefined),
+    postLikesChanged: vi.fn().mockResolvedValue(undefined),
+    postModerated: vi.fn().mockResolvedValue(undefined),
+    friendRequested: vi.fn().mockResolvedValue(undefined),
+    friendAccepted: vi.fn().mockResolvedValue(undefined),
+    friendRequestsCleared: vi.fn().mockResolvedValue(undefined),
+  };
+  const service = new FriendsService(
+    repository as unknown as FriendsRepository,
+    rateLimiter,
+    notifications as unknown as NotificationsService,
+  );
+  return { service, repository, notifications };
 }
 
 describe("FriendsService.add", () => {
   it("chưa có quan hệ thì ghi lời mời với khóa cặp đã sắp, người gửi là mình", async () => {
-    const { service, repository } = setup();
+    const { service, repository, notifications } = setup();
     repository.findPair
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({ requesterId: "lan", status: "PENDING" });
@@ -48,6 +63,7 @@ describe("FriendsService.add", () => {
     const state = await service.add(lan, "minh");
 
     expect(repository.insertRequest).toHaveBeenCalledWith(PAIR, "lan");
+    expect(notifications.friendRequested).toHaveBeenCalledWith("lan", "minh");
     expect(repository.accept).not.toHaveBeenCalled();
     expect(state).toEqual({
       relationship: { status: "outgoing", blockedByMe: false, canRequest: false },
@@ -57,7 +73,7 @@ describe("FriendsService.add", () => {
   });
 
   it("người kia đã mời mình thì chấp nhận, không ghi lời mời mới", async () => {
-    const { service, repository } = setup({
+    const { service, repository, notifications } = setup({
       friendship: { requesterId: "minh", status: "PENDING" },
     });
 
@@ -65,6 +81,8 @@ describe("FriendsService.add", () => {
 
     expect(repository.accept).toHaveBeenCalledWith(PAIR, expect.any(Date));
     expect(repository.insertRequest).not.toHaveBeenCalled();
+    expect(notifications.friendAccepted).toHaveBeenCalledWith("lan", "minh");
+    expect(notifications.friendRequested).not.toHaveBeenCalled();
   });
 
   it("hai bên mời cùng lúc: ghi không được vì người kia vừa ghi thì chấp nhận luôn", async () => {

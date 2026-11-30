@@ -5,6 +5,7 @@ import { RateLimiter } from "../../infrastructure/rate-limit/rate-limiter.js";
 import type { PostsService } from "../posts/posts.service.js";
 import type { CommentRow, CommentsRepository } from "./comments.repository.js";
 import { CommentsService } from "./comments.service.js";
+import type { NotificationsService } from "../notifications/notifications.service.js";
 
 const user = (id: string, role = "user"): SessionUser =>
   ({ id, role, banned: false, name: id, email: `${id}@test.local`, username: id }) as SessionUser;
@@ -49,12 +50,23 @@ function setup(options: { postStatus?: string; rows?: CommentRow[] } = {}) {
   };
   // Đồng hồ giả: test tự cho thời gian trôi để kiểm tra giới hạn tần suất
   const clock = { now: 0 };
+  const notifications = {
+    commentCreated: vi.fn().mockResolvedValue(undefined),
+    commentModerated: vi.fn().mockResolvedValue(undefined),
+    postLiked: vi.fn().mockResolvedValue(undefined),
+    postLikesChanged: vi.fn().mockResolvedValue(undefined),
+    postModerated: vi.fn().mockResolvedValue(undefined),
+    friendRequested: vi.fn().mockResolvedValue(undefined),
+    friendAccepted: vi.fn().mockResolvedValue(undefined),
+    friendRequestsCleared: vi.fn().mockResolvedValue(undefined),
+  };
   const service = new CommentsService(
     repository as unknown as CommentsRepository,
     posts as unknown as PostsService,
     new RateLimiter(() => clock.now),
+    notifications as unknown as NotificationsService,
   );
-  return { service, repository, posts, clock };
+  return { service, repository, posts, clock, notifications };
 }
 
 /** Lỗi nghiệp vụ mà service ném: mã và câu. */
@@ -255,10 +267,11 @@ describe("CommentsService.update, remove", () => {
 });
 
 describe("CommentsService (route admin)", () => {
+  const adminUser = { id: "admin", role: "admin" } as SessionUser;
   const post = { id: "p1", title: "Chợ phiên", slug: "cho-phien", excerpt: "Sáng mai" };
 
   function adminSetup(rows: CommentRow[] = [row()]) {
-    const { service, repository } = setup({ rows });
+    const { service, repository, notifications } = setup({ rows });
     const admin = {
       findAdminList: vi.fn().mockResolvedValue([[{ ...row(), post }], 1]),
       setStatus: vi
@@ -268,7 +281,11 @@ describe("CommentsService (route admin)", () => {
         ),
     };
     Object.assign(repository, admin);
-    return { service, repository: repository as typeof repository & typeof admin };
+    return {
+      service,
+      notifications,
+      repository: repository as typeof repository & typeof admin,
+    };
   }
 
   it("adminList: truyền bộ lọc, trả bài chứa bình luận, không lộ authorId", async () => {
@@ -288,9 +305,23 @@ describe("CommentsService (route admin)", () => {
   it("ẩn, hiện bình luận của người khác", async () => {
     const { service, repository } = adminSetup();
 
-    expect((await service.setStatus("c1", "HIDDEN")).status).toBe("HIDDEN");
-    expect((await service.setStatus("c1", "VISIBLE")).status).toBe("VISIBLE");
+    expect((await service.setStatus(adminUser, "c1", "HIDDEN")).status).toBe("HIDDEN");
+    expect((await service.setStatus(adminUser, "c1", "VISIBLE")).status).toBe("VISIBLE");
     expect(repository.setStatus).toHaveBeenNthCalledWith(1, "c1", "HIDDEN");
+  });
+
+  it("ẩn bình luận đang hiện thì báo người viết; ẩn lặp lại thì không báo nữa", async () => {
+    const { service, notifications } = adminSetup([row({ status: "VISIBLE" })]);
+    await service.setStatus(adminUser, "c1", "HIDDEN");
+    expect(notifications.commentModerated).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "c1" }),
+      adminUser.id,
+      true,
+    );
+
+    const again = adminSetup([row({ status: "HIDDEN" })]);
+    await again.service.setStatus(adminUser, "c1", "HIDDEN");
+    expect(again.notifications.commentModerated).not.toHaveBeenCalled();
   });
 
   it("xóa bình luận của người khác, kể cả đang ẩn", async () => {
@@ -305,7 +336,7 @@ describe("CommentsService (route admin)", () => {
     const { service, repository } = adminSetup();
     const expected = { code: "NOT_FOUND", message: ADMIN_MESSAGES.COMMENT_NOT_FOUND };
 
-    expect(await errorOf(service.setStatus(id, "HIDDEN"))).toEqual(expected);
+    expect(await errorOf(service.setStatus(adminUser, id, "HIDDEN"))).toEqual(expected);
     expect(await errorOf(service.adminRemove(id))).toEqual(expected);
     expect(repository.setStatus).not.toHaveBeenCalled();
     expect(repository.delete).not.toHaveBeenCalled();

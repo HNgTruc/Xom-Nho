@@ -474,8 +474,94 @@ async function main() {
     data: { content: null, deletedAt: new Date(now - (2 * 24 * 60 - 6) * 60 * 1000) },
   });
 
+  // Thông báo (4c): xóa của người mẫu rồi dựng lại từ bình luận, lượt thích, lời mời vừa tạo, như backend tạo thật.
+  // Mỗi người 3 thông báo mới nhất chưa đọc, còn lại đã đọc. Thông báo của người dùng thật giữ nguyên.
+  await prisma.notification.deleteMany({ where: { userId: { in: authorIds } } });
+  const seededComments = await prisma.comment.findMany({
+    where: { postId: { in: publishedPostIds }, status: "VISIBLE" },
+    select: {
+      id: true,
+      postId: true,
+      authorId: true,
+      post: { select: { authorId: true } },
+      parent: { select: { authorId: true } },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  type SeedNotification = {
+    userId: string;
+    type: "POST_COMMENT" | "COMMENT_REPLY" | "POST_LIKE" | "FRIEND_REQUEST";
+    actorId: string;
+    actorCount?: number;
+    postId?: string;
+    commentId?: string;
+    groupKey?: string;
+  };
+  const notifications: SeedNotification[] = [];
+  for (const comment of seededComments) {
+    const parentAuthor = comment.parent?.authorId;
+    if (parentAuthor && parentAuthor !== comment.authorId) {
+      notifications.push({
+        userId: parentAuthor,
+        type: "COMMENT_REPLY",
+        actorId: comment.authorId,
+        postId: comment.postId,
+        commentId: comment.id,
+      });
+    }
+    if (comment.post.authorId !== comment.authorId && comment.post.authorId !== parentAuthor) {
+      notifications.push({
+        userId: comment.post.authorId,
+        type: "POST_COMMENT",
+        actorId: comment.authorId,
+        postId: comment.postId,
+        commentId: comment.id,
+      });
+    }
+  }
+  const postAuthors = new Map(
+    (
+      await prisma.post.findMany({
+        where: { id: { in: publishedPostIds } },
+        select: { id: true, authorId: true },
+      })
+    ).map((post) => [post.id, post.authorId]),
+  );
+  for (const postId of publishedPostIds) {
+    const authorId = postAuthors.get(postId)!;
+    const likers = likes.filter((like) => like.postId === postId && like.userId !== authorId);
+    if (likers.length === 0) continue;
+    notifications.push({
+      userId: authorId,
+      type: "POST_LIKE",
+      actorId: likers.at(-1)!.userId,
+      actorCount: likers.length,
+      postId,
+      groupKey: `like:${postId}`,
+    });
+  }
+  for (const [requesterId, addresseeId, accepted] of friendships) {
+    if (!accepted) {
+      notifications.push({ userId: addresseeId, type: "FRIEND_REQUEST", actorId: requesterId });
+    }
+  }
+  // Mới nhất ở cuối mảng: cách nhau 37 phút để thứ tự ổn định
+  const unreadPerUser = new Map<string, number>();
+  const notificationRows = notifications.reverse().map((notification, i) => {
+    const activityAt = new Date(now - i * 37 * 60 * 1000);
+    const seen = unreadPerUser.get(notification.userId) ?? 0;
+    unreadPerUser.set(notification.userId, seen + 1);
+    return {
+      ...notification,
+      activityAt,
+      createdAt: activityAt,
+      readAt: seen < 3 ? null : activityAt,
+    };
+  });
+  await prisma.notification.createMany({ data: notificationRows });
+
   console.info(
-    `Seed xong: ${users.length} người dùng, ${categories.length} danh mục, ${tags.length} tag, ${posts.length} bài, ${n} bình luận, ${likes.length} lượt thích, ${friendships.length} quan hệ bạn bè và lời mời, ${blocks.length} lượt chặn, ${conversations.length} cuộc trò chuyện, ${messageCount} tin nhắn.`,
+    `Seed xong: ${users.length} người dùng, ${categories.length} danh mục, ${tags.length} tag, ${posts.length} bài, ${n} bình luận, ${likes.length} lượt thích, ${friendships.length} quan hệ bạn bè và lời mời, ${blocks.length} lượt chặn, ${conversations.length} cuộc trò chuyện, ${messageCount} tin nhắn, ${notificationRows.length} thông báo.`,
   );
   console.info(
     `Đăng nhập: truongxom@xomnho.local (trưởng xóm), lananh@xomnho.local (cây bút), baongoc@xomnho.local (hàng xóm); mật khẩu ${SEED_PASSWORD}`,
