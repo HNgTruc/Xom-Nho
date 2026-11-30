@@ -66,4 +66,12 @@ export const LIMITS = {
   MESSAGES_PAGE_MAX: 100,
   /** Độ dài đoạn xem trước tin cuối trong danh sách cuộc trò chuyện */
   MESSAGE_PREVIEW_MAX: 80,
+
+  /** Số thông báo mỗi lần tải (bảng chuông, cuộn xuống tải thêm) */
+  NOTIFICATIONS_PAGE_SIZE: 20,
+  NOTIFICATIONS_PAGE_MAX: 50,
+  /** Độ dài đoạn xem trước bài, bình luận trong thông báo */
+  NOTIFICATION_PREVIEW_MAX: 60,
+  /** Thông báo cũ hơn chừng này ngày bị xóa (việc chạy mỗi đêm), chốt 2026-11-30 */
+  NOTIFICATION_RETENTION_DAYS: 90,
 } as const;

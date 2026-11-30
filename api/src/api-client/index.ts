@@ -8,7 +8,9 @@ import { filesApi } from "./files.js";
 import { friendsApi } from "./friends.js";
 import { healthApi } from "./health.js";
 import { authApi, meApi } from "./me.js";
+import { notificationsApi } from "./notifications.js";
 import { postsApi } from "./posts.js";
+import { realtimeApi } from "./realtime.js";
 import { searchApi } from "./search.js";
 import { tagsApi } from "./tags.js";
 import { usersApi } from "./users.js";
@@ -33,6 +35,8 @@ export function createClient(options: ClientOptions) {
     friends: friendsApi(request),
     blocks: blocksApi(request),
     conversations: conversationsApi(request),
+    realtime: realtimeApi(request),
+    notifications: notificationsApi(request),
     search: searchApi(request),
     me: meApi(request),
     auth: authApi(request),

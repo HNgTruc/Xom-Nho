@@ -75,3 +75,8 @@ export const sendMessageSchema = z
   });
 
 export type SendMessageInput = z.infer<typeof sendMessageSchema>;
+
+/** Sự kiện Socket.IO `typing` client gửi lên (docs/api.md mục "Sự kiện thời gian thực"). Sai dạng: server bỏ qua. */
+export const typingPayloadSchema = z.object({ conversationId: pathIdSchema });
+
+export type TypingPayload = z.infer<typeof typingPayloadSchema>;

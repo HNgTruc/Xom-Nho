@@ -35,12 +35,78 @@ export const NOTIFICATION_MESSAGES = {
   TITLE: "Thông báo",
   EMPTY:
     "Chưa có thông báo nào. Khi có người bình luận, thích bài hay mời kết bạn, bạn sẽ thấy ở đây.",
+  MARK_ALL_READ: "Đánh dấu tất cả đã đọc",
+  LOAD_ERROR: "Chưa tải được thông báo. Bạn thử lại sau nhé.",
+  LOAD_MORE_ERROR: "Chưa tải thêm được. Cuộn xuống để thử lại.",
+  UNREAD: "chưa đọc",
+  ADMIN: "Trưởng xóm",
 } as const;
 
 /** Bảng Tin nhắn ở header (docs/tinh-nang.md mục 5). */
 export const INBOX_MESSAGES = {
   TITLE: "Tin nhắn",
   EMPTY: "Bạn chưa có tin nhắn nào. Ghé hồ sơ một hàng xóm để bắt chuyện nhé.",
+  SEE_ALL: "Xem tất cả tin nhắn",
+  LOAD_ERROR: "Chưa tải được tin nhắn. Bạn thử lại sau nhé.",
+} as const;
+
+/** Trang `/tin-nhan` (docs/tinh-nang.md mục 5). Câu báo lỗi của backend nằm ở `MESSAGE_MESSAGES`. */
+export const CHAT_MESSAGES = {
+  PAGE_TITLE: "Tin nhắn",
+  INBOX: "Hộp chính",
+  REQUESTS: "Tin nhắn chờ",
+  REQUESTS_HINT:
+    "Tin của người chưa kết bạn với bạn. Họ không biết bạn đã đọc cho tới khi bạn trả lời.",
+  EMPTY_INBOX:
+    "Bạn chưa có cuộc trò chuyện nào. Ghé hồ sơ một hàng xóm rồi bấm Nhắn tin để bắt chuyện nhé.",
+  EMPTY_REQUESTS: "Không có tin nhắn chờ nào.",
+  PICK: "Chọn một cuộc trò chuyện để xem tin nhắn.",
+  LOAD_ERROR: "Chưa tải được tin nhắn. Bạn kiểm tra mạng rồi thử lại nhé.",
+  RETRY: "Thử lại",
+  MORE_CONVERSATIONS: "Xem thêm cuộc trò chuyện",
+  OLDER: "Xem tin cũ hơn",
+  BACK: "Quay lại danh sách tin nhắn",
+  YOU: "Bạn",
+  SEEN: "Đã xem",
+  SENDING: "Đang gửi",
+  SEND_FAILED: "Chưa gửi được.",
+  TYPING: "đang gõ...",
+  START: "Hai bạn chưa nhắn gì cho nhau. Gửi lời chào đầu tiên nhé.",
+  COMPOSER_LABEL: "Tin nhắn của bạn",
+  COMPOSER_PLACEHOLDER: "Nhập tin nhắn",
+  SEND: "Gửi",
+  ATTACH: "Thêm ảnh, video",
+  ATTACH_HINT: "Tối đa 4 file: ảnh JPG, PNG, WebP đến 5 MB, video MP4, WebM đến 25 MB.",
+  REMOVE_FILE: "Gỡ",
+  CANNOT_SEND: "Bạn không gửi được tin cho người này nữa. Tin cũ vẫn ở đây để bạn xem lại.",
+  REQUEST_TITLE: "Tin nhắn chờ",
+  REQUEST_BODY:
+    "đang muốn nhắn tin với bạn. Chấp nhận thì cuộc trò chuyện sang Hộp chính, trả lời cũng là chấp nhận.",
+  ACCEPT: "Chấp nhận",
+  DECLINE: "Từ chối",
+  DECLINED: "Bạn đã từ chối cuộc trò chuyện này. Gửi một tin để mở lại.",
+  MESSAGE_OPTIONS: "Tùy chọn tin nhắn",
+  RECALL: "Thu hồi",
+  RECALL_TITLE: "Thu hồi tin nhắn?",
+  RECALL_BODY:
+    "Tin nhắn và ảnh, video trong tin sẽ bị xóa hẳn ở cả hai phía. Người kia thấy dòng Tin nhắn đã thu hồi.",
+  RECALL_CONFIRM: "Thu hồi",
+  KEEP: "Giữ lại",
+  RECONNECTING: "Mất kết nối. Đang nối lại, tin mới sẽ hiện khi có mạng.",
+  OPEN_ERROR: "Không mở được cuộc trò chuyện. Bạn thử lại sau nhé.",
+  MESSAGE_BUTTON: "Nhắn tin",
+  SETTINGS_TITLE: "Tin nhắn",
+  SETTINGS_POLICY: "Ai được nhắn thẳng cho bạn",
+  SETTINGS_EVERYONE: "Mọi người",
+  SETTINGS_EVERYONE_HINT: "Tin của mọi hàng xóm vào Hộp chính.",
+  SETTINGS_FRIENDS: "Chỉ bạn bè",
+  SETTINGS_FRIENDS_HINT:
+    "Người chưa kết bạn nhắn thì tin vào Tin nhắn chờ. Chỉ áp dụng cho cuộc trò chuyện mới.",
+  SETTINGS_RECEIPTS: "Gửi và xem trạng thái Đã xem",
+  SETTINGS_RECEIPTS_HINT:
+    "Tắt thì người khác không biết bạn đã xem, và bạn cũng không thấy họ đã xem tin của bạn chưa.",
+  SETTINGS_SAVE: "Lưu lựa chọn",
+  SETTINGS_SAVED: "Đã lưu lựa chọn tin nhắn.",
 } as const;
 
 /**
