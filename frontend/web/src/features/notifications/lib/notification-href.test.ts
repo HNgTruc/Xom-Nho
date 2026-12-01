@@ -11,6 +11,7 @@ function item(patch: Partial<NotificationItem>): NotificationItem {
     post: { id: "p1", slug: "che-dau-do", label: "Chè đậu đỏ" },
     comment: null,
     reason: null,
+    deletedPostLabel: null,
     readAt: null,
     createdAt: "2026-11-30T10:00:00.000Z",
     ...patch,
@@ -41,5 +42,13 @@ describe("notificationHref", () => {
 
   it("thiếu bài: về trang chủ", () => {
     expect(notificationHref(item({ post: null }))).toBe("/");
+  });
+
+  it("trưởng xóm xóa bài: không có chỗ để mở", () => {
+    expect(
+      notificationHref(
+        item({ type: "POST_DELETED", actor: null, post: null, deletedPostLabel: "Chè đậu đỏ" }),
+      ),
+    ).toBeNull();
   });
 });

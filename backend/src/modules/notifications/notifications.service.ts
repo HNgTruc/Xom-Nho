@@ -11,7 +11,7 @@ import {
 } from "@xom-nho/api";
 import type { SessionUser } from "../../common/types/session-user.js";
 import { RealtimeService } from "../realtime/realtime.service.js";
-import { toNotificationItem } from "./notifications.mapper.js";
+import { postLabel, toNotificationItem } from "./notifications.mapper.js";
 import { NotificationsPolicy } from "./notifications.policy.js";
 import { type NotificationRow, NotificationsRepository } from "./notifications.repository.js";
 
@@ -29,7 +29,7 @@ export interface NotificationsPage {
  * Phần đọc: danh sách của mình, số chưa đọc, đánh dấu đã đọc. Chỉ chính người nhận thấy thông báo của mình.
  *
  * Phần tạo (module khác gọi sau khi đã ghi database xong): `commentCreated`, `postLiked`, `postLikesChanged`,
- * `friendRequested`, `friendAccepted`, `friendRequestsCleared`, `postModerated`, `commentModerated`. Các hàm này
+ * `friendRequested`, `friendAccepted`, `friendRequestsCleared`, `postModerated`, `postDeleted`, `commentModerated`. Các hàm này
  * không bao giờ ném lỗi: thông báo hỏng thì ghi log, thao tác chính (bình luận, thích...) vẫn thành công. Tạo xong
  * thì đẩy `notification:new` cho người nhận.
  */
@@ -180,6 +180,26 @@ export class NotificationsService {
         postId,
       });
       await this.push(row, authorId);
+    });
+  }
+
+  /**
+   * Trưởng xóm đã xóa hẳn bài: báo tác giả, không kèm lý do (chốt 2026-12-01). Gọi **sau khi** xóa xong, nên thông
+   * báo không trỏ tới bài (bài đã mất), chỉ giữ tên bài lúc xóa. Trưởng xóm xóa bài của chính mình thì không báo.
+   */
+  async postDeleted(
+    post: { authorId: string; title: string | null; excerpt: string },
+    adminId: string,
+  ): Promise<void> {
+    if (!NotificationsPolicy.notifiesOwner(post.authorId, adminId)) return;
+    await this.safely("xóa bài", async () => {
+      const row = await this.notificationsRepository.create({
+        userId: post.authorId,
+        type: NOTIFICATION_TYPES.POST_DELETED,
+        actorId: null,
+        postLabel: postLabel(post),
+      });
+      await this.push(row, post.authorId);
     });
   }
 

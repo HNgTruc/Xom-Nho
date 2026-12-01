@@ -488,11 +488,20 @@ export class PostsService {
     return toAdminPostListItem(row);
   }
 
-  /** Trưởng xóm xóa hẳn bài bất kỳ: như `remove` nhưng không cần là tác giả. */
-  async adminRemove(id: string): Promise<void> {
-    await this.findForModeration(id);
+  /**
+   * Trưởng xóm xóa hẳn bài bất kỳ: như `remove` nhưng không cần là tác giả. Xóa xong thì báo tác giả, không kèm lý
+   * do (chốt 2026-12-01). Trưởng xóm không sửa được bài của người khác: chỉ ẩn hoặc xóa.
+   */
+  async adminRemove(admin: SessionUser, id: string): Promise<void> {
+    if (!pathIdSchema.safeParse(id).success) {
+      throw new AppException("NOT_FOUND", ADMIN_MESSAGES.POST_NOT_FOUND);
+    }
+    const post = await this.postsRepository.findRemovalTarget(id);
+    if (!post) throw new AppException("NOT_FOUND", ADMIN_MESSAGES.POST_NOT_FOUND);
+
     const storageKeys = await this.postsRepository.deleteWithMedia(id);
     await this.removeFiles(storageKeys);
+    await this.notifications.postDeleted(post, admin.id);
   }
 
   /** Bài bất kỳ theo id cho route admin. Không có hoặc id sai dạng: NOT_FOUND. */

@@ -66,10 +66,10 @@ export class PostsAdminController {
     return this.postsService.restore(admin, id);
   }
 
-  /** Xóa hẳn bài bất kỳ, cả bình luận, ảnh, video. Trả 204. */
+  /** Xóa hẳn bài bất kỳ, cả bình luận, ảnh, video; tác giả nhận thông báo. Trả 204. */
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param("id") id: string): Promise<void> {
-    return this.postsService.adminRemove(id);
+  remove(@CurrentUser() admin: SessionUser, @Param("id") id: string): Promise<void> {
+    return this.postsService.adminRemove(admin, id);
   }
 }

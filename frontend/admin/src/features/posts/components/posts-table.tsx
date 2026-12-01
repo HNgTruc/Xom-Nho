@@ -426,7 +426,7 @@ export function PostsTable({
         title={
           deleteTargets.length === 1 ? "Xóa hẳn bài này?" : `Xóa hẳn ${deleteTargets.length} bài?`
         }
-        description="Bài bị xóa cùng bình luận, ảnh, video, không lấy lại được. Muốn giữ để xem lại thì ẩn bài thay vì xóa."
+        description="Bài bị xóa cùng bình luận, ảnh, video, không lấy lại được. Tác giả nhận thông báo bài đã bị xóa (không kèm lý do). Muốn giữ để xem lại thì ẩn bài thay vì xóa."
         confirmLabel={deleteTargets.length === 1 ? "Xóa bài" : `Xóa ${deleteTargets.length} bài`}
         destructive
         onConfirm={async () => {

@@ -19,6 +19,8 @@ export const NOTIFICATION_TYPES = {
   /** Trưởng xóm ẩn bình luận của mình */
   COMMENT_HIDDEN: "COMMENT_HIDDEN",
   COMMENT_RESTORED: "COMMENT_RESTORED",
+  /** Trưởng xóm xóa bài của mình, không kèm lý do (chốt 2026-12-01). Bài đã mất: tên bài ở `deletedPostLabel` */
+  POST_DELETED: "POST_DELETED",
 } as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[keyof typeof NOTIFICATION_TYPES];

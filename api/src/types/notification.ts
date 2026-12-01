@@ -15,6 +15,8 @@ export interface NotificationItem {
   comment: { id: string; preview: string } | null;
   /** Lý do ẩn bài (`POST_HIDDEN`, khi bài còn đang ẩn) */
   reason: string | null;
+  /** Tên bài lúc bị trưởng xóm xóa (`POST_DELETED`; khi đó `post` là `null`). Loại khác: `null` */
+  deletedPostLabel: string | null;
   /** ISO 8601; `null` khi chưa đọc */
   readAt: string | null;
   /** Lần cuối có hoạt động (lượt thích mới đẩy lên), ISO 8601 */

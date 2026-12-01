@@ -133,7 +133,7 @@ Tiêu chí:
 - [x] Không dùng được ảnh của người khác hay ảnh đã gắn bài khác
 - [x] Thoát giữa chừng có hỏi lại, không mất bài
 - [x] Thẻ bài hiện lưới ảnh/video (tối đa 4 ô, ô cuối "+N"); trang bài hiện đủ ảnh và video có điều khiển, tua được
-- [x] Sửa, xóa bài của mình (2026-11-12): backend `PATCH`, `DELETE /posts/:id`, xóa cả file trên đĩa; web có menu "…" trên thẻ bài và trang bài, hộp soạn ở chế độ sửa chỉ gửi trường đã đổi (`features/posts/lib/post-changes.test.ts`), xóa có hỏi lại
+- [x] Sửa, xóa bài của mình (2026-11-12): backend `PATCH`, `DELETE /posts/:id`, xóa cả file trên đĩa; web có menu "…" trên thẻ bài và trang bài, hộp soạn ở chế độ sửa chỉ gửi trường đã đổi (`api/src/utils/post-changes.test.ts`), xóa có hỏi lại
 - [ ] App: màn tạo bài, chọn ảnh/video từ máy
 - [x] Dọn file đã tải lên mà không gắn bài (2026-11-12): mỗi giờ xóa file quá 1 ngày chưa gắn bài, giữ ảnh đại diện (`files-cleanup.e2e-spec.ts`)
 
@@ -150,7 +150,7 @@ Tiêu chí:
 Tiêu chí:
 
 - [x] Mỗi người thích một bài một lần; bấm liên tục hay gửi cùng lúc không làm sai số (2026-11-13): khóa chính `(postId, userId)`, `PUT`/`DELETE /posts/:id/like` (`posts-like.e2e-spec.ts`)
-- [x] Nút Thích đổi ngay khi bấm (cập nhật lạc quan), lỗi thì trả lại như cũ và báo `LIKE_MESSAGES.FAILED` (web, 2026-11-13; bấm liên tục chỉ hiện kết quả lần cuối; `features/posts/lib/like-state.test.ts`). App chưa
+- [x] Nút Thích đổi ngay khi bấm (cập nhật lạc quan), lỗi thì trả lại như cũ và báo `LIKE_MESSAGES.FAILED` (web, 2026-11-13; bấm liên tục chỉ hiện kết quả lần cuối; `api/src/utils/post-like-state.test.ts`). App chưa
 - [x] Nút Thích có `aria-pressed`, không chỉ đổi màu (web: tim tô đặc, chữ đậm)
 - [x] Chia sẻ: màn hình cảm ứng có `navigator.share` thì mở bảng chia sẻ, còn lại sao chép liên kết và báo `SHARE_MESSAGES.COPIED` (web, 2026-11-13). App chưa
 - [x] Không thích: một lần mỗi người, loại trừ với Thích, gửi cùng lúc Thích, Không thích, bỏ không lỗi và không để lại cả hai (2026-11-13, `posts-dislike.e2e-spec.ts`)
@@ -219,7 +219,7 @@ Tiêu chí:
 - [x] Số chưa đọc đúng, cập nhật ngay khi có thông báo mới (qua Socket.IO, ADR 0006) (2026-11-30)
 - [x] Không tạo thông báo cho chính hành động của mình (tự thích bài mình) (2026-11-30, `notifications.policy.spec.ts`, e2e)
 - [x] Thông báo của bài, bình luận đã bị xóa hay ẩn không còn hiện (2026-11-30, `notifications.e2e-spec.ts`)
-- [ ] Trưởng xóm xóa bài của mình thì có thông báo "Trưởng xóm đã xóa bài «tên bài» của bạn", vẫn hiện dù bài đã mất (chốt 2026-12-01)
+- [x] Trưởng xóm xóa bài của mình thì có thông báo "Trưởng xóm đã xóa bài của bạn "tên bài".", vẫn hiện dù bài đã mất; trưởng xóm tự xóa bài mình thì không (2026-12-01, `notifications.e2e-spec.ts`)
 
 ## 4. Quản trị 🛠️ (app admin riêng, `frontend/admin`)
 

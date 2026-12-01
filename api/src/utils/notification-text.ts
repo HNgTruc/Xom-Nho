@@ -40,5 +40,12 @@ export function notificationText(item: NotificationItem): {
         actorName: null,
         text: `Trưởng xóm đã hiện lại bình luận của bạn${inPost(item)}.`,
       };
+    case NOTIFICATION_TYPES.POST_DELETED: {
+      const label = item.deletedPostLabel ? ` "${item.deletedPostLabel}"` : "";
+      return { actorName: null, text: `Trưởng xóm đã xóa bài của bạn${label}.` };
+    }
+    default:
+      // Loại mới mà bản app đã cài chưa biết (docs/api.md, "Quy tắc thay đổi API v1"): câu chung, không lỗi
+      return { actorName: null, text: "Bạn có một thông báo mới." };
   }
 }

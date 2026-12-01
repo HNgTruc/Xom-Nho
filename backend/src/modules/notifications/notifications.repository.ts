@@ -15,6 +15,7 @@ const notificationSelect = {
   id: true,
   type: true,
   actorCount: true,
+  postLabel: true,
   readAt: true,
   activityAt: true,
   actor: { select: userSummarySelect },
@@ -65,6 +66,8 @@ export interface CreateNotificationData {
   type: NotificationType;
   actorId: string | null;
   postId?: string | null;
+  /** Tên bài đã bị xóa (`POST_DELETED`) */
+  postLabel?: string | null;
   commentId?: string | null;
 }
 
@@ -132,6 +135,7 @@ export class NotificationsRepository {
         type: data.type,
         actorId: data.actorId,
         postId: data.postId ?? null,
+        postLabel: data.postLabel ?? null,
         commentId: data.commentId ?? null,
       },
       select: notificationSelect,

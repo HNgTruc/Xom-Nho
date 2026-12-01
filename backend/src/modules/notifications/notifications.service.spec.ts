@@ -1,3 +1,4 @@
+import type { NotificationItem } from "@xom-nho/api";
 import type { SessionUser } from "../../common/types/session-user.js";
 import type { RealtimeService } from "../realtime/realtime.service.js";
 import type { NotificationRow, NotificationsRepository } from "./notifications.repository.js";
@@ -10,6 +11,7 @@ function notificationRow(patch: Partial<NotificationRow> = {}): NotificationRow 
     id: "n1",
     type: "POST_COMMENT",
     actorCount: 1,
+    postLabel: null,
     readAt: null,
     activityAt: new Date("2026-11-30T10:00:00.000Z"),
     actor: { id: "minh", name: "Minh", username: "minh", image: null, avatarId: null },
@@ -167,6 +169,35 @@ describe("NotificationsService: tạo thông báo", () => {
 
     repository.create.mockClear();
     await service.postModerated("p1", "admin", "admin", true);
+    expect(repository.create).not.toHaveBeenCalled();
+  });
+
+  it("trưởng xóm xóa bài: báo tác giả, không trỏ tới bài, giữ tên bài đã cắt gọn; không có lý do", async () => {
+    const { service, repository, realtime } = setup();
+    repository.create.mockResolvedValue(
+      notificationRow({ type: "POST_DELETED", actor: null, post: null, postLabel: "Chè đậu đỏ" }),
+    );
+
+    await service.postDeleted({ authorId: "lan", title: null, excerpt: "Chè   đậu đỏ\n" }, "admin");
+
+    expect(repository.create).toHaveBeenCalledWith({
+      userId: "lan",
+      type: "POST_DELETED",
+      actorId: null,
+      postLabel: "Chè đậu đỏ",
+    });
+    const pushed = realtime.emit.mock.calls[0]?.[2] as { notification: NotificationItem };
+    expect(pushed.notification).toMatchObject({
+      type: "POST_DELETED",
+      post: null,
+      deletedPostLabel: "Chè đậu đỏ",
+      reason: null,
+    });
+  });
+
+  it("trưởng xóm xóa bài của chính mình: không báo", async () => {
+    const { service, repository } = setup();
+    await service.postDeleted({ authorId: "admin", title: "Bài", excerpt: "" }, "admin");
     expect(repository.create).not.toHaveBeenCalled();
   });
 

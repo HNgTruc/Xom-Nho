@@ -57,6 +57,7 @@ function setup() {
     findBySlug: vi.fn().mockResolvedValue(null),
     incrementViewCount: vi.fn().mockResolvedValue(1),
     findAccessTarget: vi.fn().mockResolvedValue(null),
+    findRemovalTarget: vi.fn().mockResolvedValue(null),
     findForEdit: vi.fn().mockResolvedValue(null),
     updateWithMedia: vi.fn().mockResolvedValue({ ok: true, removedStorageKeys: [] }),
     deleteWithMedia: vi.fn().mockResolvedValue([]),
@@ -80,6 +81,7 @@ function setup() {
     postLiked: vi.fn().mockResolvedValue(undefined),
     postLikesChanged: vi.fn().mockResolvedValue(undefined),
     postModerated: vi.fn().mockResolvedValue(undefined),
+    postDeleted: vi.fn().mockResolvedValue(undefined),
     friendRequested: vi.fn().mockResolvedValue(undefined),
     friendAccepted: vi.fn().mockResolvedValue(undefined),
     friendRequestsCleared: vi.fn().mockResolvedValue(undefined),
@@ -812,8 +814,11 @@ describe("PostsService (route admin)", () => {
   }
 
   function adminSetup(status: PostStatus | null = "PUBLISHED") {
-    const { service, repository, storage } = setup();
+    const { service, repository, storage, notifications } = setup();
     repository.findAccessTarget.mockResolvedValue(status ? { status, authorId: "tac-gia" } : null);
+    repository.findRemovalTarget.mockResolvedValue(
+      status ? { authorId: "tac-gia", title: "Bàn tròn cuối tuần", excerpt: "Chiều nay" } : null,
+    );
     const admin = {
       findAdminList: vi.fn().mockResolvedValue([[adminRow()], 1]),
       setModeration: vi
@@ -823,7 +828,12 @@ describe("PostsService (route admin)", () => {
         ),
     };
     Object.assign(repository, admin);
-    return { service, repository: repository as typeof repository & typeof admin, storage };
+    return {
+      service,
+      repository: repository as typeof repository & typeof admin,
+      storage,
+      notifications,
+    };
   }
 
   it("adminList: since thành mốc createdAfter, sort truyền xuống, từ khóa bỏ dấu", async () => {
@@ -998,17 +1008,30 @@ describe("PostsService (route admin)", () => {
 
     await expect(service.archive(admin, id, { reason: "Spam" })).rejects.toMatchObject(notFound);
     await expect(service.restore(admin, id)).rejects.toMatchObject(notFound);
-    await expect(service.adminRemove(id)).rejects.toMatchObject(notFound);
+    await expect(service.adminRemove(admin, id)).rejects.toMatchObject(notFound);
   });
 
-  it("adminRemove: xóa bài của người khác và file trên đĩa", async () => {
-    const { service, repository, storage } = adminSetup("PUBLISHED");
+  it("adminRemove: xóa bài của người khác, file trên đĩa, rồi báo tác giả kèm tên bài", async () => {
+    const { service, repository, storage, notifications } = adminSetup("PUBLISHED");
     repository.deleteWithMedia.mockResolvedValue(["images/a.png"]);
 
-    await service.adminRemove("p1");
+    await service.adminRemove(admin, "p1");
 
     expect(repository.deleteWithMedia).toHaveBeenCalledWith("p1");
     expect(storage.remove).toHaveBeenCalledWith("images/a.png");
+    expect(notifications.postDeleted).toHaveBeenCalledWith(
+      { authorId: "tac-gia", title: "Bàn tròn cuối tuần", excerpt: "Chiều nay" },
+      admin.id,
+    );
+  });
+
+  it("adminRemove: bài không có thì không xóa gì, không báo ai", async () => {
+    const { service, repository, notifications } = adminSetup(null);
+
+    await expect(service.adminRemove(admin, "p1")).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    expect(repository.deleteWithMedia).not.toHaveBeenCalled();
+    expect(notifications.postDeleted).not.toHaveBeenCalled();
   });
 });
 

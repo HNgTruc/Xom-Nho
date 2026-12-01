@@ -544,6 +544,16 @@ export class PostsRepository {
     return this.prisma.post.findUnique({ where: { id }, select: { status: true, authorId: true } });
   }
 
+  /** Bài trưởng xóm sắp xóa: tác giả và tên bài, để báo tác giả sau khi bài đã mất. */
+  findRemovalTarget(
+    id: string,
+  ): Promise<{ authorId: string; title: string | null; excerpt: string } | null> {
+    return this.prisma.post.findUnique({
+      where: { id },
+      select: { authorId: true, title: true, excerpt: true },
+    });
+  }
+
   /**
    * Tăng lượt xem nếu bài đang ở trạng thái `status`. Trả số bài được cập nhật (0 hoặc 1).
    * Dùng SQL thô: `update` của Prisma tự đổi `updatedAt` (@updatedAt), mà lượt xem không phải là sửa bài.

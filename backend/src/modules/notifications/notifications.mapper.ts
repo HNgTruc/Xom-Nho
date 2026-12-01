@@ -26,6 +26,11 @@ function clip(text: string): string {
     : flat;
 }
 
+/** Tên bài hiện trong thông báo: tiêu đề, bài không tiêu đề thì đầu nội dung. */
+export function postLabel(post: { title: string | null; excerpt: string }): string {
+  return clip(post.title || post.excerpt);
+}
+
 export function toNotificationItem(row: NotificationRow): NotificationItem {
   const post = row.post;
   return {
@@ -33,13 +38,14 @@ export function toNotificationItem(row: NotificationRow): NotificationItem {
     type: row.type,
     actor: row.actor ? toUserSummary(row.actor) : null,
     actorCount: row.actorCount,
-    post: post ? { id: post.id, slug: post.slug, label: clip(post.title || post.excerpt) } : null,
+    post: post ? { id: post.id, slug: post.slug, label: postLabel(post) } : null,
     comment: row.comment ? { id: row.comment.id, preview: clip(row.comment.content) } : null,
     // Lý do chỉ có nghĩa khi bài còn đang ẩn (hiện lại thì lý do đã bị xóa)
     reason:
       row.type === NOTIFICATION_TYPES.POST_HIDDEN && post?.status === POST_STATUSES.ARCHIVED
         ? post.rejectReason
         : null,
+    deletedPostLabel: row.type === NOTIFICATION_TYPES.POST_DELETED ? row.postLabel : null,
     readAt: row.readAt?.toISOString() ?? null,
     createdAt: row.activityAt.toISOString(),
   };

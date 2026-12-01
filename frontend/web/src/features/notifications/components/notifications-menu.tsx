@@ -236,40 +236,60 @@ function NotificationRow({
   const { actorName, text } = notificationText(item);
   const unread = !item.readAt;
   const fromAdmin = item.actor === null;
+  const href = notificationHref(item);
+
+  const content = (
+    <>
+      {fromAdmin ? (
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground">
+          <ShieldCheck aria-hidden="true" className="size-5" />
+          <span className="sr-only">{NOTIFICATION_MESSAGES.ADMIN}</span>
+        </span>
+      ) : (
+        <Avatar className="size-10 text-sm font-semibold">
+          <AvatarImage src={userAvatarSrc(item.actor!) ?? undefined} alt="" />
+          <AvatarFallback>{initials(item.actor!.name)}</AvatarFallback>
+        </Avatar>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span
+          className={cn(
+            "text-sm whitespace-normal",
+            unread ? "text-foreground" : "text-muted-foreground",
+          )}
+        >
+          {actorName && <span className="font-semibold text-foreground">{actorName} </span>}
+          {text}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {formatRelativeTime(item.createdAt, now)}
+          {unread && <span className="sr-only">, {NOTIFICATION_MESSAGES.UNREAD}</span>}
+        </span>
+      </span>
+      {unread && (
+        <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-link" />
+      )}
+    </>
+  );
+
+  // Bài đã bị trưởng xóm xóa: không có chỗ để mở, bấm chỉ đánh dấu đã đọc và giữ bảng mở
+  if (!href) {
+    return (
+      <DropdownMenuItem
+        className="items-start gap-3 py-2.5"
+        onSelect={(event) => {
+          event.preventDefault();
+          onOpen();
+        }}
+      >
+        {content}
+      </DropdownMenuItem>
+    );
+  }
 
   return (
     <DropdownMenuItem asChild className="items-start gap-3 py-2.5" onSelect={onOpen}>
-      <Link href={notificationHref(item)}>
-        {fromAdmin ? (
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground">
-            <ShieldCheck aria-hidden="true" className="size-5" />
-            <span className="sr-only">{NOTIFICATION_MESSAGES.ADMIN}</span>
-          </span>
-        ) : (
-          <Avatar className="size-10 text-sm font-semibold">
-            <AvatarImage src={userAvatarSrc(item.actor!) ?? undefined} alt="" />
-            <AvatarFallback>{initials(item.actor!.name)}</AvatarFallback>
-          </Avatar>
-        )}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span
-            className={cn(
-              "text-sm whitespace-normal",
-              unread ? "text-foreground" : "text-muted-foreground",
-            )}
-          >
-            {actorName && <span className="font-semibold text-foreground">{actorName} </span>}
-            {text}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {formatRelativeTime(item.createdAt, now)}
-            {unread && <span className="sr-only">, {NOTIFICATION_MESSAGES.UNREAD}</span>}
-          </span>
-        </span>
-        {unread && (
-          <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-link" />
-        )}
-      </Link>
+      <Link href={href}>{content}</Link>
     </DropdownMenuItem>
   );
 }

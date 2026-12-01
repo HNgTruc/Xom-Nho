@@ -32,6 +32,7 @@ describe("Thông báo (/api/v1/notifications)", () => {
       actorCount: number;
       post: { id: string; label: string } | null;
       reason: string | null;
+      deletedPostLabel: string | null;
       readAt: string | null;
     }[];
   const unread = async (who: Account) =>
@@ -177,6 +178,34 @@ describe("Thông báo (/api/v1/notifications)", () => {
     await comment(minh, { content: "Hay quá" });
     await api(lan, "delete", `/posts/${postId}`).expect(204);
     expect(await list(lan)).toEqual([]);
+  });
+
+  it("trưởng xóm xóa bài: thông báo cũ của bài mất, tác giả nhận POST_DELETED có tên bài, không lý do", async () => {
+    await comment(minh, { content: "Hay quá" });
+    await api(admin, "delete", `/admin/posts/${postId}`).expect(204);
+
+    const items = await list(lan);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      type: "POST_DELETED",
+      actor: null,
+      post: null,
+      deletedPostLabel: "Chợ phiên",
+      reason: null,
+      readAt: null,
+    });
+    expect(await unread(lan)).toBe(1);
+  });
+
+  it("trưởng xóm xóa bài của chính mình: không có thông báo", async () => {
+    const ownPostId = await createPost(admin.id, "bai-truong-xom");
+    await api(admin, "delete", `/admin/posts/${ownPostId}`).expect(204);
+    expect(await list(admin)).toEqual([]);
+  });
+
+  it("tác giả tự xóa bài qua route thường: không có POST_DELETED", async () => {
+    await api(lan, "delete", `/posts/${postId}`).expect(204);
+    expect(await unread(lan)).toBe(0);
   });
 
   it("đánh dấu đã đọc: từng cái, tất cả; không đụng được thông báo của người khác", async () => {

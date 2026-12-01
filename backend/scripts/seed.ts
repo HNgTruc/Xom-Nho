@@ -490,10 +490,11 @@ async function main() {
   });
   type SeedNotification = {
     userId: string;
-    type: "POST_COMMENT" | "COMMENT_REPLY" | "POST_LIKE" | "FRIEND_REQUEST";
-    actorId: string;
+    type: "POST_COMMENT" | "COMMENT_REPLY" | "POST_LIKE" | "FRIEND_REQUEST" | "POST_DELETED";
+    actorId: string | null;
     actorCount?: number;
     postId?: string;
+    postLabel?: string;
     commentId?: string;
     groupKey?: string;
   };
@@ -545,6 +546,13 @@ async function main() {
       notifications.push({ userId: addresseeId, type: "FRIEND_REQUEST", actorId: requesterId });
     }
   }
+  // Trưởng xóm đã xóa một bài của Lan Anh (bài không còn, chỉ giữ tên bài)
+  notifications.push({
+    userId: authorIds[users.findIndex((user) => user.username === "lananh")]!,
+    type: "POST_DELETED",
+    actorId: null,
+    postLabel: "Thanh lý xe đạp cũ, ai cần nhắn mình",
+  });
   // Mới nhất ở cuối mảng: cách nhau 37 phút để thứ tự ổn định
   const unreadPerUser = new Map<string, number>();
   const notificationRows = notifications.reverse().map((notification, i) => {

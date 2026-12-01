@@ -69,6 +69,8 @@ enum NotificationType {
   POST_RESTORED
   COMMENT_HIDDEN
   COMMENT_RESTORED
+  // Trưởng xóm xóa bài (chốt 2026-12-01): bài đã mất nên không có postId, tên bài giữ ở postLabel
+  POST_DELETED
 }
 
 enum FriendshipStatus {
@@ -464,6 +466,8 @@ model Notification {
   // Số người đã thích (POST_LIKE gộp theo bài); loại khác luôn 1
   actorCount Int              @default(1)
   postId     String?
+  // Tên bài lúc bị xóa (chỉ POST_DELETED); loại khác đọc tên từ bài nên để null
+  postLabel  String?          @db.VarChar(80)
   commentId  String?
   // "like:<postId>": gộp lượt thích một bài vào một dòng. null: không gộp (MySQL cho nhiều NULL trong UNIQUE)
   groupKey   String?          @db.VarChar(80)
