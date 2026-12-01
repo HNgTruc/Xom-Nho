@@ -1,7 +1,7 @@
-import type { CommentItem, CommentThread } from "@xom-nho/api";
+import type { CommentItem, CommentThread } from "../types/comment.js";
 
 /**
- * Cập nhật danh sách nhánh bình luận ở trình duyệt sau khi gửi, sửa, xóa (không tải lại cả trang).
+ * Cập nhật danh sách nhánh bình luận ở web, app sau khi gửi, sửa, xóa (không tải lại cả trang).
  * Hàm thuần, trả mảng mới; thứ tự giữ như backend: cũ trước mới sau.
  */
 

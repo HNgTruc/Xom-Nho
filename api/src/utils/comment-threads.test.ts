@@ -1,6 +1,12 @@
-import type { CommentItem, CommentThread } from "@xom-nho/api";
 import { describe, expect, it } from "vitest";
-import { addComment, countComments, mentionPrefix, removeComment, replaceComment } from "./threads";
+import type { CommentItem, CommentThread } from "../types/comment.js";
+import {
+  addComment,
+  countComments,
+  mentionPrefix,
+  removeComment,
+  replaceComment,
+} from "./comment-threads.js";
 
 function item(id: string, parentId: string | null = null, authorId = "lan"): CommentItem {
   return {

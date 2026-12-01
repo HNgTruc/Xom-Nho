@@ -4,6 +4,7 @@ import {
   COMMENT_MESSAGES,
   COMMENT_STATUS_LABELS,
   COMMENT_STATUSES,
+  commentErrorText,
   type CommentItem,
   formatDate,
   formatRelativeTime,
@@ -27,7 +28,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { browserApi } from "@/lib/browser-api";
 import { userAvatarSrc } from "@/lib/media-url";
-import { commentErrorText } from "../lib/error-text";
 import { CommentForm } from "./comment-form";
 
 /**

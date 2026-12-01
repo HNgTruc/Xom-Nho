@@ -1,5 +1,5 @@
-import { ERROR_MESSAGES } from "@xom-nho/api";
-import { isApiError } from "@xom-nho/api/api-client";
+import { isApiError } from "../api-client/api-error.js";
+import { ERROR_MESSAGES } from "../constants/messages.js";
 
 /** Câu báo lỗi tiếng Việt từ backend (ưu tiên lỗi của ô nội dung, ô trả lời), không lộ chi tiết kỹ thuật. */
 export function commentErrorText(error: unknown): string {

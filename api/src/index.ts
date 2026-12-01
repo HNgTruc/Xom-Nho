@@ -39,6 +39,8 @@ export type * from "./types/realtime.js";
 export type * from "./types/tag.js";
 export type * from "./types/user.js";
 export * from "./types/result.js";
+export * from "./utils/comment-error-text.js";
+export * from "./utils/comment-threads.js";
 export * from "./utils/format-time.js";
 export * from "./utils/initials.js";
 export * from "./utils/notification-text.js";

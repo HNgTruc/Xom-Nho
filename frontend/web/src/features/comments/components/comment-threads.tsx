@@ -1,23 +1,21 @@
 "use client";
 
 import {
+  addComment,
   COMMENT_MESSAGES,
+  commentErrorText,
   type CommentItem,
   type CommentThread,
   commentReplyLabel,
+  countComments,
   initials,
+  mentionPrefix,
+  removeComment,
+  replaceComment,
 } from "@xom-nho/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@xom-nho/ui/components/avatar";
 import { useMemo, useState } from "react";
 import { browserApi } from "@/lib/browser-api";
-import { commentErrorText } from "../lib/error-text";
-import {
-  addComment,
-  countComments,
-  mentionPrefix,
-  removeComment,
-  replaceComment,
-} from "../lib/threads";
 import { CommentForm } from "./comment-form";
 import { CommentView } from "./comment-view";
 
