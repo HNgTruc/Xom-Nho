@@ -14,7 +14,8 @@ App Expo (Expo Router, TypeScript), chạy thử bằng **Expo Go trên điện 
 
 ```
 app/                            CHỈ định tuyến (mỗi file là một màn hình)
-├── _layout.tsx                 providers
+├── _layout.tsx                 providers; Stack.Protected: khách chỉ vào chao-mung, (auth) (ADR 0007)
+├── chao-mung.tsx               màn chào mừng cho khách
 ├── (tabs)/
 │   ├── _layout.tsx             4 tab: Trang chủ, Tìm kiếm, Viết, Cá nhân
 │   ├── index.tsx
@@ -35,9 +36,12 @@ src/
 │   └── profile/
 ├── components/                 Button, TextField, Screen, EmptyState... (viết bằng React Native, style từ theme)
 ├── hooks/
+│   └── use-media-source.ts     nguồn ảnh, video kèm cookie phiên (chỉ cho file trên backend)
 ├── lib/
 │   ├── api.ts                  api-client, baseUrl = EXPO_PUBLIC_API_URL
 │   ├── auth-client.ts          Better Auth + plugin Expo + expo-secure-store
+│   ├── media-source.ts         gắn cookie vào nguồn ảnh khi đúng là backend
+│   ├── flatten-pages.ts        gộp trang cuộn vô hạn, bỏ trùng id
 │   └── query-client.ts
 └── theme/                      đọc token từ @xom-nho/ui/tokens, export màu, cỡ chữ, khoảng cách
 assets/                         icon, splash, font
@@ -52,6 +56,8 @@ File trong `app/` chỉ lấy tham số route và render component từ `src/fea
 - Màn hình nào cũng xử lý đủ: đang tải, lỗi (nút thử lại), trống, có dữ liệu.
 - `SafeAreaView`, `KeyboardAvoidingView` cho form; vùng chạm ≥ 44; `accessibilityLabel` tiếng Việt cho nút biểu tượng.
 - Phiên đăng nhập lưu bằng `expo-secure-store`, không AsyncStorage.
+- Ảnh, video từ backend (`/files/:id`) cần cookie: lấy nguồn qua `useMediaSource()` (`source.file(id)`, `source.avatar(user)`), không ghép URL trơn. Chọn file từ máy thì gửi `{ uri, name, type }` cho `api.files.upload`.
+- Logic dùng chung với web (Thích / Không thích lạc quan, chỉ gửi trường đã đổi khi sửa bài, câu thông báo) lấy từ `@xom-nho/api`, không viết lại.
 
 ## Lỗi mạng hay gặp
 

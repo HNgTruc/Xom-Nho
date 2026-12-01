@@ -127,7 +127,7 @@ export const WELCOME_MESSAGES = {
     },
     {
       TITLE: "Viết bài của bạn",
-      TEXT: "Hàng xóm mới gửi bài để trưởng xóm duyệt, cây bút thì đăng thẳng.",
+      TEXT: "Kể chuyện kèm ảnh, video. Bài lên xóm ngay, không phải chờ duyệt.",
     },
     {
       TITLE: "Cùng trò chuyện",

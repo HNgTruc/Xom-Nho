@@ -112,7 +112,7 @@ Thiết kế: [pages/admin.md](design-system/xom-nho/pages/admin.md), mục "Kí
 - [x] Backend: `GET /admin/users/:id` (số bài, bình luận đang ẩn), `GET /admin/users/stats`; tắt route `/api/auth/admin/*` của Better Auth (2026-11-14)
 - [x] Backend: `modules/dashboard` (`GET /admin/dashboard`: 30 ngày theo giờ Việt Nam, so 7 ngày, số đang ẩn; test service, e2e) (2026-11-15)
 - [x] Backend: danh mục (`GET`/`POST`/`PATCH`/`DELETE /admin/categories`, `PUT /admin/categories/order`), tag (`GET /admin/tags`, gộp, xóa, tính lại `searchText`); test service, e2e (2026-11-15)
-- [ ] Báo cho tác giả khi trưởng xóm xóa bài của họ: thông báo `POST_DELETED`, không kèm lý do, giữ tên bài vì bài đã mất (cần migration cho `notification`); trưởng xóm tự xóa bài mình thì không báo (chốt 2026-12-01)
+- [x] Báo cho tác giả khi trưởng xóm xóa bài của họ: thông báo `POST_DELETED`, không kèm lý do, giữ tên bài ở `notification.postLabel` (migration `add_notification_post_deleted`); trưởng xóm tự xóa bài mình thì không báo; test service, e2e (2026-12-01)
 - Không làm `PATCH /admin/posts/:id`: trưởng xóm không sửa bài của hàng xóm, bài không hợp với xóm thì ẩn (kèm lý do) hoặc xóa (chốt 2026-12-01)
 - [x] Admin: layout (sidebar 240/64px, ngăn kéo dưới 1024px, topbar, kính mờ trên ảnh nền), `DataTable` dùng chung (TanStack Table 9), hộp xác nhận, badge trạng thái/vai trò, toast; trang đăng nhập kính (Đợt 1, 2026-11-14)
 - [x] Tổng quan số liệu: 4 thẻ số liệu đếm lên kèm cột nhỏ 7 ngày, thẻ "Đang ẩn" có thanh chia bài/bình luận, biểu đồ cột 30 ngày (đổi số liệu, rê chuột hiện số, "Xem bảng số liệu", lựa chọn nằm trên URL), Bài mới chưa xem, Thành viên mới, nút Làm mới (Đợt 5, 2026-11-15)
@@ -128,7 +128,8 @@ Thiết kế: [pages/mobile.md](design-system/xom-nho/pages/mobile.md), mục "�
 
 Thư viện đã duyệt (2026-12-01): `expo-image-picker`, `expo-video`, `lucide-react-native` + `react-native-svg`, `expo-blur`. Phạm vi: phần cốt lõi ở đây, tin nhắn, thông báo, bạn bè, cài đặt ở giai đoạn 6b (chốt 2026-12-01).
 
-- [ ] Khung: khách chỉ thấy màn chào mừng (`Stack.Protected`), 4 tab Trang chủ, Tìm kiếm, Viết, Cá nhân với thanh tab nổi kính mờ; ảnh, video gửi kèm cookie phiên; `files.upload` trong `api` nhận được file của React Native
+- [x] Nền cho app (2026-12-01): khách chỉ thấy màn chào mừng (`Stack.Protected` trong `app/_layout.tsx`, màn `chao-mung` tạm, giao diện kính làm ở đợt Khung); `useMediaSource` gắn cookie phiên vào ảnh, video của backend (không gắn cho ảnh Google, GitHub); `files.upload`, `me.uploadAvatar`, `me.uploadCover` nhận file `{ uri, name, type }` của React Native; logic Thích / Không thích và "chỉ gửi trường đã đổi" chuyển sang `api` (`post-like-state`, `post-changes`) để web và app dùng chung; `flattenUniqueById` bỏ bài trùng khi cuộn vô hạn; `notificationText` có câu chung cho loại thông báo lạ
+- [ ] Khung: 4 tab Trang chủ, Tìm kiếm, Viết, Cá nhân với thanh tab nổi kính mờ; màn chào mừng theo thiết kế
 - [ ] Trang chủ: tab Mới / Nhiều người đọc, cuộn vô hạn, kéo để làm mới, skeleton, trang trống; thẻ bài có tác giả ở đầu; Thích, Không thích cập nhật ngay; Chia sẻ bằng bảng của hệ điều hành
 - [ ] Chi tiết bài (deep link `xomnho://bai-viet/<slug>`), ảnh và video, bình luận, trả lời có "@tên", sửa, xóa, bình luận ẩn hiện mờ cho admin
 - [ ] Viết bài: chọn ảnh, video từ máy, tải lên ngay, xem trước từng file, chọn danh mục, thoát giữa chừng có hỏi lại; sửa bài của mình

@@ -1,19 +1,19 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { SIGN_OUT_FAILED_MESSAGE } from "@xom-nho/api";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { AppButton } from "@/components/app-button";
 import { BackendStatus } from "@/components/backend-status";
 import { ME_QUERY_KEY, useMe } from "@/features/auth";
+import { SESSION_COOKIE_QUERY_KEY } from "@/hooks/use-media-source";
 import { authClient } from "@/lib/auth-client";
 import { layout, space, text, weight } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 
-// Màn hình tạm: lời chào theo người đăng nhập, đăng nhập/đăng xuất, kết nối backend. Bốn tab chính ở giai đoạn 6.
+// Màn hình tạm cho thành viên: lời chào, đăng xuất, kết nối backend. Bốn tab chính ở giai đoạn 6 (đợt 6.1).
+// Khách không vào được đây (`Stack.Protected` trong `app/_layout.tsx`), họ thấy màn chào mừng.
 export default function HomeScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { me, isPending } = useMe();
   const [signingOut, setSigningOut] = useState(false);
@@ -28,6 +28,7 @@ export default function HomeScreen() {
       return;
     }
     queryClient.removeQueries({ queryKey: ME_QUERY_KEY });
+    queryClient.removeQueries({ queryKey: SESSION_COOKIE_QUERY_KEY });
   }
 
   return (
@@ -41,20 +42,14 @@ export default function HomeScreen() {
 
       {isPending ? (
         <ActivityIndicator color={colors.primary} accessibilityLabel="Đang kiểm tra đăng nhập" />
-      ) : me ? (
-        <View style={styles.block}>
-          <Text style={[text.base, { color: colors.foreground }]}>
-            Chào {me.name}, hôm nay xóm có gì mới nè.
-          </Text>
-          <AppButton label="Đăng xuất" variant="outline" onPress={signOut} loading={signingOut} />
-        </View>
       ) : (
         <View style={styles.block}>
-          <Text style={[text.base, { color: colors.mutedForeground }]}>
-            Ghé chơi Xóm Nhỏ. Đăng nhập để cùng trò chuyện.
-          </Text>
-          <AppButton label="Đăng nhập" onPress={() => router.push("/dang-nhap")} />
-          <AppButton label="Đăng ký" variant="outline" onPress={() => router.push("/dang-ky")} />
+          {me && (
+            <Text style={[text.base, { color: colors.foreground }]}>
+              Chào {me.name}, hôm nay xóm có gì mới nè.
+            </Text>
+          )}
+          <AppButton label="Đăng xuất" variant="outline" onPress={signOut} loading={signingOut} />
         </View>
       )}
 
