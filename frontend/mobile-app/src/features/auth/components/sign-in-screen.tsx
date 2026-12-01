@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AppButton } from "@/components/app-button";
 import { TextField } from "@/components/text-field";
 import { authClient } from "@/lib/auth-client";
-import { text, weight } from "@/theme";
+import { text, font } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { useForm } from "../hooks/use-form";
 import { ME_QUERY_KEY } from "../hooks/use-me";
@@ -76,7 +76,7 @@ export function SignInScreen() {
           text.base,
           {
             color: colors.link,
-            fontWeight: weight.semibold,
+            ...font.semibold,
             paddingVertical: 12,
             textDecorationLine: "underline",
           },

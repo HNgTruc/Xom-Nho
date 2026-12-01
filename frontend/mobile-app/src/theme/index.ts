@@ -1,4 +1,17 @@
-import { colors, fontSize, fontWeight, layout, radius, space } from "@xom-nho/ui/tokens";
+import {
+  colors,
+  duration,
+  easing,
+  enterOffset,
+  fontSize,
+  fontWeight,
+  glass,
+  glassBlur,
+  layout,
+  radius,
+  space,
+  stagger,
+} from "@xom-nho/ui/tokens";
 
 /**
  * Theme của app, đọc từ `@xom-nho/ui/tokens` để app và web luôn cùng một bộ màu.
@@ -11,17 +24,86 @@ export function getColors(scheme: ColorScheme | null | undefined): ThemeColors {
   return scheme === "dark" ? colors.dark : colors.light;
 }
 
-/** Cỡ chữ cho React Native: `fontSize` + `lineHeight` tính bằng dp. */
+/**
+ * Be Vietnam Pro (MASTER mục 3), nạp bằng `@expo-google-fonts/be-vietnam-pro` trong `app/_layout.tsx`. React Native
+ * không chọn file font theo `fontWeight`: mỗi độ đậm là một `fontFamily` riêng, nên dùng `font.*` thay cho
+ * `fontWeight`.
+ */
+export const fonts = {
+  regular: "BeVietnamPro_400Regular",
+  medium: "BeVietnamPro_500Medium",
+  semibold: "BeVietnamPro_600SemiBold",
+  bold: "BeVietnamPro_700Bold",
+} as const satisfies Record<keyof typeof fontWeight, string>;
+
+/** Độ đậm của chữ: `style={[text.base, font.semibold]}`. */
+export const font = Object.fromEntries(
+  Object.entries(fonts).map(([name, family]) => [name, { fontFamily: family }]),
+) as { [K in keyof typeof fonts]: { fontFamily: (typeof fonts)[K] } };
+
+/** Cỡ chữ cho React Native: `fontSize` + `lineHeight` tính bằng dp, font thường (400). */
 export const text = Object.fromEntries(
   Object.entries(fontSize).map(([name, value]) => [
     name,
-    { fontSize: value.size, lineHeight: value.lineHeight },
+    { fontSize: value.size, lineHeight: value.lineHeight, fontFamily: fonts.regular },
   ]),
-) as { [K in keyof typeof fontSize]: { fontSize: number; lineHeight: number } };
+) as {
+  [K in keyof typeof fontSize]: { fontSize: number; lineHeight: number; fontFamily: string };
+};
 
-/** React Native nhận `fontWeight` dạng chuỗi. */
-export const weight = Object.fromEntries(
-  Object.entries(fontWeight).map(([name, value]) => [name, String(value)]),
-) as { [K in keyof typeof fontWeight]: `${(typeof fontWeight)[K]}` };
+export type GlassColors = {
+  [K in keyof typeof glass.light]: string;
+};
 
-export { layout, radius, space };
+/**
+ * Token kính viết theo cú pháp CSS mới `rgb(9 9 11 / 0.68)` (dùng chung với web). React Native trên điện thoại đọc
+ * được, nhưng react-native-web (bản web của app) thì không: đổi sang `rgba(9, 9, 11, 0.68)` để nơi nào cũng đọc được.
+ * Đổi mọi chỗ trong chuỗi, kể cả trong `boxShadow`.
+ */
+export function toRgba(value: string): string {
+  return value.replace(
+    /rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*([\d.]+)\s*\)/g,
+    (_match, r: string, g: string, b: string, a: string) => `rgba(${r}, ${g}, ${b}, ${a})`,
+  );
+}
+
+function rgbaPalette(palette: (typeof glass)["light"] | (typeof glass)["dark"]): GlassColors {
+  return Object.fromEntries(
+    Object.entries(palette).map(([name, value]) => [name, toRgba(value)]),
+  ) as GlassColors;
+}
+
+/** Các lớp kính (MASTER 2.4) theo chế độ sáng/tối, đã đổi sang cú pháp `rgba(...)`. */
+export const glassColors: Record<ColorScheme, GlassColors> = {
+  light: rgbaPalette(glass.light),
+  dark: rgbaPalette(glass.dark),
+};
+
+/**
+ * Kính khi bật "Giảm trong suốt" (iOS) hay tắt kính: khung thành `background`, tấm thành `card` đặc (MASTER mục
+ * 2.4, "Dự phòng"). Nút kính thành nút viền đặc, viền `input` để vẫn thấy rõ.
+ */
+export function solidGlass(c: ThemeColors): GlassColors {
+  return {
+    shell: c.background,
+    surface: c.card,
+    strong: c.card,
+    button: c.card,
+    buttonHover: c.muted,
+    primary: c.primary,
+    primaryHover: c.primary,
+    border: c.border,
+    borderHover: c.input,
+    shadow: "none",
+    shadowHover: "none",
+    shellShadow: "none",
+  };
+}
+
+/** Ảnh nền ở chế độ tối giảm sáng 25% (MASTER 2.4): phủ đen 25% lên ảnh đã làm mờ. */
+export const backdropDim = "rgba(0, 0, 0, 0.25)";
+
+/** Chuyển động (MASTER mục 5): thời gian (ms), đường cong cho `Easing.bezier`, bậc hiện ra lần lượt. */
+export const motion = { duration, easing, enterOffset, stagger } as const;
+
+export { glassBlur, layout, radius, space };

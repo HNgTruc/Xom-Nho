@@ -34,10 +34,15 @@ src/
 │   ├── auth/
 │   ├── search/
 │   └── profile/
-├── components/                 Button, TextField, Screen, EmptyState... (viết bằng React Native, style từ theme)
+├── components/                 viết bằng React Native, style từ theme:
+│   ├── app-backdrop.tsx        ảnh nền biển sau mọi màn
+│   ├── glass.tsx               GlassPanel (thẻ, form), GlassBar (thanh tab, header: làm mờ thật trên iOS)
+│   ├── floating-tab-bar.tsx    thanh tab nổi; tab-chrome.tsx: co lại khi cuộn; tab-header.tsx, tab-screen.tsx
+│   ├── app-button.tsx, text-field.tsx, empty-state.tsx, logo-mark.tsx, rise-in.tsx
 ├── hooks/
 │   └── use-media-source.ts     nguồn ảnh, video kèm cookie phiên (chỉ cho file trên backend)
 ├── lib/
+│   ├── accessibility-prefs.tsx Giảm chuyển động, Giảm độ trong suốt của máy
 │   ├── api.ts                  api-client, baseUrl = EXPO_PUBLIC_API_URL
 │   ├── auth-client.ts          Better Auth + plugin Expo + expo-secure-store
 │   ├── media-source.ts         gắn cookie vào nguồn ảnh khi đúng là backend
@@ -51,6 +56,8 @@ File trong `app/` chỉ lấy tham số route và render component từ `src/fea
 
 ## Quy ước
 
+- Chữ: `text.*` (đã kèm font Be Vietnam Pro) và `font.semibold`... thay cho `fontWeight` (React Native không chọn file font theo độ đậm). Màu kính lấy từ `useTheme().glass` (đã đổi sẵn sang dạng đặc khi máy bật Giảm độ trong suốt).
+- Màn trong tab dùng `TabScreen` (hay `TabHeader` + `useTabContentInsets` + `useTabChrome().onScroll` cho FlatList), nền trong suốt để thấy ảnh nền.
 - Màu, cỡ chữ, khoảng cách **chỉ lấy từ `src/theme`** (gốc là `@xom-nho/ui/tokens`), để app và web luôn cùng một bộ màu. **Không import component từ `@xom-nho/ui`** (đó là component web).
 - Dữ liệu server: TanStack Query; danh sách dài: `FlatList` có `onEndReached` + `RefreshControl`.
 - Màn hình nào cũng xử lý đủ: đang tải, lỗi (nút thử lại), trống, có dữ liệu.

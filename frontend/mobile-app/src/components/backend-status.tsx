@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { apiUrl, api } from "@/lib/api";
-import { radius, space, text, weight } from "@/theme";
+import { radius, space, text, font } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 
 /** Cho biết app có gọi được `GET /api/v1/health` không; lỗi thì có nút thử lại và gợi ý cách sửa. */
@@ -25,7 +25,7 @@ export function BackendStatus() {
   if (health.isError) {
     return (
       <View style={styles.block}>
-        <Text style={[text.base, { color: colors.destructive, fontWeight: weight.semibold }]}>
+        <Text style={[text.base, { color: colors.destructive, ...font.semibold }]}>
           Chưa kết nối được backend
         </Text>
         <Text style={[text.sm, { color: colors.mutedForeground }]}>
@@ -41,9 +41,7 @@ export function BackendStatus() {
             { backgroundColor: colors.primary, opacity: pressed ? 0.7 : 1 },
           ]}
         >
-          <Text
-            style={[text.base, { color: colors.primaryForeground, fontWeight: weight.semibold }]}
-          >
+          <Text style={[text.base, { color: colors.primaryForeground, ...font.semibold }]}>
             Thử lại
           </Text>
         </Pressable>
@@ -52,7 +50,7 @@ export function BackendStatus() {
   }
 
   return (
-    <Text style={[text.base, { color: colors.secondary, fontWeight: weight.semibold }]}>
+    <Text style={[text.base, { color: colors.secondary, ...font.semibold }]}>
       Đã kết nối backend
     </Text>
   );

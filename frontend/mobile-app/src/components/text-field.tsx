@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
-import { radius, space, text, weight } from "@/theme";
+import { radius, space, text, font } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 
 type Props = TextInputProps & {
@@ -20,9 +20,7 @@ export function TextField({ label, error, hint, secure, style, ...props }: Props
 
   return (
     <View style={styles.block}>
-      <Text style={[text.sm, { color: colors.foreground, fontWeight: weight.medium }]}>
-        {label}
-      </Text>
+      <Text style={[text.sm, { color: colors.foreground, ...font.medium }]}>{label}</Text>
       <View
         style={[
           styles.box,
@@ -55,7 +53,7 @@ export function TextField({ label, error, hint, secure, style, ...props }: Props
             hitSlop={8}
             style={({ pressed }) => [styles.toggle, { opacity: pressed ? 0.7 : 1 }]}
           >
-            <Text style={[text.sm, { color: colors.link, fontWeight: weight.semibold }]}>
+            <Text style={[text.sm, { color: colors.link, ...font.semibold }]}>
               {visible ? "Ẩn" : "Hiện"}
             </Text>
           </Pressable>

@@ -1,6 +1,6 @@
-import { colors, fontSize } from "@xom-nho/ui/tokens";
+import { colors, fontSize, glass } from "@xom-nho/ui/tokens";
 import { describe, expect, it } from "vitest";
-import { getColors, text, weight } from "./index";
+import { font, fonts, getColors, glassColors, solidGlass, text, toRgba } from "./index";
 
 describe("theme của app", () => {
   it("dùng đúng bộ màu sáng/tối của ui", () => {
@@ -13,15 +13,35 @@ describe("theme của app", () => {
     expect(getColors(undefined)).toBe(colors.light);
   });
 
-  it("đổi cỡ chữ token sang fontSize/lineHeight của React Native", () => {
+  it("đổi cỡ chữ token sang fontSize/lineHeight của React Native, font thường Be Vietnam Pro", () => {
     expect(text.base).toEqual({
       fontSize: fontSize.base.size,
       lineHeight: fontSize.base.lineHeight,
+      fontFamily: "BeVietnamPro_400Regular",
     });
     expect(Object.keys(text)).toEqual(Object.keys(fontSize));
   });
 
-  it("fontWeight là chuỗi", () => {
-    expect(weight.semibold).toBe("600");
+  it("độ đậm là font riêng (React Native không chọn file font theo fontWeight)", () => {
+    expect(font.semibold).toEqual({ fontFamily: fonts.semibold });
+    expect(font.bold.fontFamily).toBe("BeVietnamPro_700Bold");
+  });
+
+  it("đổi màu kính sang rgba(...) để bản web của app cũng đọc được, kể cả trong boxShadow", () => {
+    expect(toRgba("rgb(9 9 11 / 0.68)")).toBe("rgba(9, 9, 11, 0.68)");
+    expect(toRgba("0 1px 2px rgb(9 9 11 / 0.04), 0 8px 24px rgb(9 9 11 / 0.06)")).toBe(
+      "0 1px 2px rgba(9, 9, 11, 0.04), 0 8px 24px rgba(9, 9, 11, 0.06)",
+    );
+    expect(toRgba("#FFFFFF")).toBe("#FFFFFF");
+    expect(glassColors.dark.surface).toBe("rgba(9, 9, 11, 0.68)");
+    expect(Object.keys(glassColors.light)).toEqual(Object.keys(glass.light));
+  });
+
+  it("tắt kính: đủ mọi lớp kính, khung là background, tấm là card đặc", () => {
+    const solid = solidGlass(colors.dark);
+    expect(Object.keys(solid).sort()).toEqual(Object.keys(glass.dark).sort());
+    expect(solid.shell).toBe(colors.dark.background);
+    expect(solid.surface).toBe(colors.dark.card);
+    expect(solid.strong).toBe(colors.dark.card);
   });
 });

@@ -20,6 +20,10 @@
   - Cuộn xuống quá 48 (mỗi lần lệch ≥ 6): thanh thu còn `scale(0.86)` neo đáy giữa, nhãn mờ hẳn, biểu tượng dời xuống giữa ô; header trượt lên ẩn (`translateY(-100%)`). Cuộn lên: hiện lại đủ. Nhãn chỉ tạm ẩn khi đang cuộn xuống, vẫn đọc được bằng trình đọc màn hình.
 - Thanh chọn dạng viên trong màn hình (sắp xếp feed, Bài viết / Bản nháp ở hồ sơ) dùng cùng kiểu viên trượt; các ô bằng nhau (104, 112). Thanh lọc danh mục ở Tìm kiếm (chip dài ngắn khác nhau, cuộn ngang) giữ đổi màu tức thì, không trượt.
 - Làm bằng `Animated` có sẵn của React Native (`useNativeDriver: true`), không cần thêm thư viện.
+- Code (đợt 6.1, 2026-12-01): `src/components/floating-tab-bar.tsx` (thanh tab tự vẽ cho `Tabs` của `expo-router/js-tabs`, phát `tabPress` như thanh mặc định), `tab-chrome.tsx` (trạng thái co lại dùng chung cho header và thanh tab), `tab-header.tsx`, `tab-screen.tsx` (khung một màn trong tab, chừa chỗ header và thanh tab). Bật Reduce Motion thì header và thanh tab **không co** khi cuộn. Bàn phím mở thì ẩn thanh tab.
+- **Header của tab** (chốt 2026-12-01): thanh `glass-bar` dính trên cùng, chỉ có viên logo không viền ("xn" 28 + "Xóm Nhỏ"). Nút Tin nhắn, Thông báo thêm ở giai đoạn 6b.
+- **Tab Viết là tab thường** (chốt 2026-12-01): viên chọn trượt sang "Viết", thanh tab vẫn hiện; không mở màn phủ toàn màn hình.
+- Màn đăng nhập, đăng ký, chào mừng không có header: nút quay lại tròn 44 (`glass-button`, `ChevronLeft`) ở góc trên khi có màn trước; vuốt quay lại (iOS), nút Back (Android) vẫn chạy.
 - Nút quay lại luôn đưa về đúng màn hình trước; hỗ trợ vuốt quay lại trên iOS, nút Back trên Android.
 - Màn hình chi tiết bài mở được bằng deep link (`xomnho://bai-viet/<slug>`).
 
@@ -91,6 +95,13 @@ Chốt thêm 2026-12-01:
 
 ## Kính mờ (MASTER 2.4)
 
-- Màu nhấn đen + xanh nhạt và bảng màu trung tính lạnh áp dụng ngay vì app đọc chung `@xom-nho/ui/tokens`; nút, tab dạng viên thuốc theo MASTER 7. Ảnh nền biển chưa dùng trên app.
-- Làm mờ phía sau bằng `expo-blur` (duyệt 2026-12-01), dùng token `glass` trong `@xom-nho/ui/tokens`. Thẻ bài trong danh sách vẫn dùng `card` đặc.
-- Khi thêm `expo-blur`: chỉ dùng cho thanh tab dưới và header, không cho từng thẻ trong danh sách cuộn (tốn pin, giật trên Android); tôn trọng "Reduce Transparency" của iOS qua `AccessibilityInfo.isReduceTransparencyEnabled()`.
+- Màu nhấn đen + xanh nhạt và bảng màu trung tính lạnh áp dụng ngay vì app đọc chung `@xom-nho/ui/tokens`; nút, tab dạng viên thuốc theo MASTER 7.
+- **Ảnh nền biển dùng trên app** (chốt 2026-12-01): `src/components/app-backdrop.tsx`, đặt một lần trong `app/_layout.tsx` sau mọi màn (các màn và theme của navigator để nền trong suốt). Ảnh `@xom-nho/ui/assets/backdrop/bien-may.jpg` làm mờ sẵn 6 (`blurRadius`), phóng to 8% để mép mờ nằm ngoài màn hình; chế độ tối phủ đen 25% (`backdropDim`).
+- Lớp kính trên app (`src/components/glass.tsx`): `GlassPanel` cho thẻ, đầu trang, form (`surface`, `strong`): chỉ là màu trong suốt trên ảnh đã mờ, không tự làm mờ. `GlassBar` cho thanh tab, header, form đăng nhập: **iOS** làm mờ thật bằng `expo-blur` (cường độ 40) dưới lớp màu 85%; **Android** chỉ vẽ màu 85%, không làm mờ (làm mờ thật trên Android phải bọc cả màn hình trong `BlurTargetView`, tốn pin, mà lớp 85% đã gần đặc).
+- Token kính viết `rgb(9 9 11 / 0.68)` (cú pháp CSS mới, dùng chung với web): `src/theme` đổi sang `rgba(...)` (`glassColors`, `toRgba`) để bản web của app (react-native-web) cũng đọc được.
+- "Giảm độ trong suốt" (iOS, `AccessibilityInfo.isReduceTransparencyEnabled()`, theo dõi khi đổi): không ảnh nền, không làm mờ, mọi lớp kính thành nền đặc (`solidGlass`: khung `background`, tấm `card`, nút viền `input`). "Giảm chuyển động" cũng đọc ở `src/lib/accessibility-prefs.tsx`.
+- Không dùng `expo-blur` cho từng thẻ trong danh sách cuộn (tốn pin, giật trên Android).
+
+## Chữ
+
+- Be Vietnam Pro 400, 500, 600, 700 nạp bằng `@expo-google-fonts/be-vietnam-pro` trong `app/_layout.tsx` (giữ màn khởi động tới khi nạp xong; nạp lỗi thì dùng font hệ thống). React Native không chọn file font theo `fontWeight`: dùng `font.regular` / `font.medium` / `font.semibold` / `font.bold` của `src/theme` (mỗi độ đậm một `fontFamily`), không viết `fontWeight`. `text.*` đã kèm font thường. Lora cho thân bài nạp ở đợt Chi tiết bài.

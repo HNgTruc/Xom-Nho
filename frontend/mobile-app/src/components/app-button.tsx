@@ -1,5 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
-import { radius, space, text, weight } from "@/theme";
+import type { ReactNode } from "react";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { font, radius, space, text } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 
 type Props = {
@@ -8,19 +9,26 @@ type Props = {
   variant?: "primary" | "outline";
   loading?: boolean;
   disabled?: boolean;
+  /** Biểu tượng Lucide trước chữ (trang trí: nhãn của nút đã là chữ) */
+  icon?: ReactNode;
 };
 
-/** Nút cao 48 (≥ 44pt), đang gửi thì khóa và hiện vòng quay nhưng giữ nguyên kích thước (MASTER mục 7 "Nút"). */
+/**
+ * Nút viên thuốc cao 48 (≥ 44pt). Nút chính `glass-primary`, nút viền `glass-button` (MASTER mục 7 "Nút"). Nhấn:
+ * Android gợn sóng, iOS mờ còn 0.7, không đổi kích thước. Đang gửi thì khóa, hiện vòng quay, giữ nguyên bề rộng.
+ */
 export function AppButton({
   label,
   onPress,
   variant = "primary",
   loading = false,
   disabled = false,
+  icon,
 }: Props) {
-  const { colors } = useTheme();
+  const { colors, glass } = useTheme();
   const primary = variant === "primary";
   const inactive = disabled || loading;
+  const fg = primary ? colors.primaryForeground : colors.foreground;
 
   return (
     <Pressable
@@ -29,29 +37,22 @@ export function AppButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy: loading }}
-      android_ripple={{ color: colors.muted }}
+      android_ripple={{ color: primary ? colors.mutedForeground : colors.muted, borderless: false }}
       style={({ pressed }) => [
         styles.button,
         primary
-          ? { backgroundColor: colors.primary }
-          : { borderWidth: 1, borderColor: colors.input, backgroundColor: "transparent" },
-        { opacity: inactive ? 0.5 : pressed ? 0.7 : 1 },
+          ? { backgroundColor: glass.primary }
+          : { borderWidth: 1, borderColor: glass.borderHover, backgroundColor: glass.button },
+        { opacity: inactive ? 0.5 : pressed && Platform.OS === "ios" ? 0.7 : 1 },
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={primary ? colors.primaryForeground : colors.foreground} />
+        <ActivityIndicator color={fg} />
       ) : (
-        <Text
-          style={[
-            text.base,
-            {
-              fontWeight: weight.semibold,
-              color: primary ? colors.primaryForeground : colors.foreground,
-            },
-          ]}
-        >
-          {label}
-        </Text>
+        <View style={styles.content}>
+          {icon}
+          <Text style={[text.base, font.semibold, { color: fg }]}>{label}</Text>
+        </View>
       )}
     </Pressable>
   );
@@ -60,9 +61,11 @@ export function AppButton({
 const styles = StyleSheet.create({
   button: {
     minHeight: 48,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: space[4],
+    paddingHorizontal: space[6],
+    overflow: "hidden",
   },
+  content: { flexDirection: "row", alignItems: "center", gap: space[2] },
 });
