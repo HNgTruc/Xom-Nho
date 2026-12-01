@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { avatarUrl, fileUrl } from "@xom-nho/api/api-client";
 import { useCallback } from "react";
+import { Platform } from "react-native";
 import { authClient } from "@/lib/auth-client";
 import { backendUrlOrInvalid } from "@/lib/backend-url";
 import { type MediaSource, withSessionCookie } from "@/lib/media-source";
@@ -24,7 +25,10 @@ export function useMediaSource() {
   const cookie = useQuery({
     queryKey: [...SESSION_COOKIE_QUERY_KEY, userId],
     enabled: Boolean(userId),
-    queryFn: async () => (await authClient.getCookie()) || null,
+    // Bản web: trình duyệt tự gửi cookie cho ảnh, không có expo-secure-store để đọc. Đọc lỗi thì coi như không có
+    // cookie (ảnh nhận 401 hiện ô xám), không để query kẹt ở lỗi
+    queryFn: async () =>
+      Platform.OS === "web" ? null : (await authClient.getCookie().catch(() => "")) || null,
     staleTime: 5 * 60_000,
   });
   const ready = cookie.isSuccess;

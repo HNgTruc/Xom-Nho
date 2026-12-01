@@ -1,6 +1,15 @@
 import { colors, fontSize, glass } from "@xom-nho/ui/tokens";
 import { describe, expect, it } from "vitest";
-import { font, fonts, getColors, glassColors, solidGlass, text, toRgba } from "./index";
+import {
+  categoryBadgeColors,
+  font,
+  fonts,
+  getColors,
+  glassColors,
+  solidGlass,
+  text,
+  toRgba,
+} from "./index";
 
 describe("theme của app", () => {
   it("dùng đúng bộ màu sáng/tối của ui", () => {
@@ -35,6 +44,15 @@ describe("theme của app", () => {
     expect(toRgba("#FFFFFF")).toBe("#FFFFFF");
     expect(glassColors.dark.surface).toBe("rgba(9, 9, 11, 0.68)");
     expect(Object.keys(glassColors.light)).toEqual(Object.keys(glass.light));
+  });
+
+  it("màu badge danh mục theo chế độ; khóa màu lạ thì dùng muted, không lỗi", () => {
+    expect(categoryBadgeColors("amber", "light")).toEqual({ fg: "#B45309", bg: "#FEF3C7" });
+    expect(categoryBadgeColors("amber", "dark")).toEqual({ fg: "#FBBF24", bg: "#382F1C" });
+    expect(categoryBadgeColors("teal", "dark")).toEqual({
+      fg: colors.dark.foreground,
+      bg: colors.dark.muted,
+    });
   });
 
   it("tắt kính: đủ mọi lớp kính, khung là background, tấm là card đặc", () => {

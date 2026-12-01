@@ -84,6 +84,7 @@ function RootNavigator() {
       >
         <Stack.Protected guard={signedIn} redirectTo="/chao-mung">
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="bai-viet/[slug]" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn} redirectTo="/">
           <Stack.Screen name="chao-mung" />

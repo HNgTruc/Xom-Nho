@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveApiUrl } from "./api-url";
+import { resolveApiUrl, resolveWebUrl } from "./api-url";
 
 describe("resolveApiUrl", () => {
   it("ưu tiên EXPO_PUBLIC_API_URL, bỏ gạch chéo cuối", () => {
@@ -18,5 +18,13 @@ describe("resolveApiUrl", () => {
 
   it("không biết địa chỉ nào thì trả null", () => {
     expect(resolveApiUrl(undefined, undefined)).toBeNull();
+  });
+});
+
+describe("resolveWebUrl", () => {
+  it("ưu tiên EXPO_PUBLIC_WEB_URL, không có thì IP của Metro với cổng 3000", () => {
+    expect(resolveWebUrl("https://xomnho.vn/", "10.0.0.2:8081")).toBe("https://xomnho.vn");
+    expect(resolveWebUrl(undefined, "192.168.1.5:8081")).toBe("http://192.168.1.5:3000");
+    expect(resolveWebUrl(undefined, undefined)).toBeNull();
   });
 });

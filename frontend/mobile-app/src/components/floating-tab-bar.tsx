@@ -117,7 +117,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: B
         },
       ]}
     >
-      <GlassBar radius={radius.full} style={styles.bar}>
+      <GlassBar radius={radius.full} overContent style={styles.bar}>
         {tabWidth > 0 ? (
           <Animated.View
             pointerEvents="none"

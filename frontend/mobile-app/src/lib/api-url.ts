@@ -1,4 +1,14 @@
 const BACKEND_PORT = 4000;
+const WEB_PORT = 3000;
+
+/** Có biến môi trường thì dùng (bỏ gạch chéo cuối); không thì IP của máy chạy Metro với `port`. */
+function resolveUrl(envUrl: string | undefined, hostUri: string | undefined, port: number) {
+  if (envUrl?.trim()) return envUrl.trim().replace(/\/+$/, "");
+
+  const host = hostUri?.split(":")[0];
+  if (!host) return null;
+  return `http://${host}:${port}`;
+}
 
 /**
  * Gốc của backend cho app.
@@ -11,9 +21,16 @@ export function resolveApiUrl(
   envUrl: string | undefined,
   hostUri: string | undefined,
 ): string | null {
-  if (envUrl?.trim()) return envUrl.trim().replace(/\/+$/, "");
+  return resolveUrl(envUrl, hostUri, BACKEND_PORT);
+}
 
-  const host = hostUri?.split(":")[0];
-  if (!host) return null;
-  return `http://${host}:${BACKEND_PORT}`;
+/**
+ * Gốc của web Xóm Nhỏ, để dựng đường link khi Chia sẻ bài (chốt 2026-12-01: chia sẻ link web, ai cũng mở được).
+ * `EXPO_PUBLIC_WEB_URL`, hoặc IP của máy chạy Metro với cổng 3000 khi dev.
+ */
+export function resolveWebUrl(
+  envUrl: string | undefined,
+  hostUri: string | undefined,
+): string | null {
+  return resolveUrl(envUrl, hostUri, WEB_PORT);
 }

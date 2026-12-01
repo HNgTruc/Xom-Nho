@@ -38,7 +38,7 @@ src/
 │   ├── app-backdrop.tsx        ảnh nền biển sau mọi màn
 │   ├── glass.tsx               GlassPanel (thẻ, form), GlassBar (thanh tab, header: làm mờ thật trên iOS)
 │   ├── floating-tab-bar.tsx    thanh tab nổi; tab-chrome.tsx: co lại khi cuộn; tab-header.tsx, tab-screen.tsx
-│   ├── app-button.tsx, text-field.tsx, empty-state.tsx, logo-mark.tsx, rise-in.tsx
+│   ├── app-button.tsx, text-field.tsx, avatar.tsx, back-button.tsx, empty-state.tsx, error-state.tsx, logo-mark.tsx, rise-in.tsx
 ├── hooks/
 │   └── use-media-source.ts     nguồn ảnh, video kèm cookie phiên (chỉ cho file trên backend)
 ├── lib/

@@ -91,13 +91,17 @@ Chốt thêm 2026-12-01:
 - **Bỏ viền quanh viên logo** ở header mobile để bớt nhiễu.
 - **Trang chủ có hai tab "Mới" / "Nhiều người đọc"** như web, dùng viên trượt (mục "Điều hướng").
 - **Hồ sơ của mình**: tab Tất cả / Đang ẩn (kèm lý do) như web, thay cho "Bài viết / Bản nháp" (không còn bản nháp từ ADR 0008).
-- Hàng hành động của thẻ bài có cả nút Không thích ghép cặp với Thích (ADR 0009).
+- **Hàng hành động của thẻ bài một hàng gọn** (chốt 2026-12-01, thay cho 3 cột đều của web): trái là cặp Thích (tim, tô `rose` khi đã thích, kèm số; chưa ai thích thì chữ "Thích") + Không thích (`ThumbsDown` đơn sắc, tô đặc khi đã bấm, kèm số khi có, ADR 0009), rồi nút Chia sẻ (`Share2`); phải là viên "N bình luận" `accent`. Mọi nút vùng chạm 44. Lỗi khi lưu hiện chữ `destructive` dưới hàng 5 giây.
+- **Chia sẻ gửi link web** `https://<web>/bai-viet/<slug>` (chốt 2026-12-01) qua bảng chia sẻ của hệ điều hành; địa chỉ web là `EXPO_PUBLIC_WEB_URL`, hay IP máy chạy Metro cổng 3000 khi dev. Không biết địa chỉ thì ẩn nút.
+- **Video trong lưới thẻ bài** (chốt 2026-12-01): ô nền tối (`card` của bộ tối) có nút phát tròn đen 60%, không tải khung đầu ở feed. Xem video ở màn chi tiết.
+- Bấm vào phần trên của thẻ (tác giả tới thẻ) hay viên số bình luận thì mở `bai-viet/[slug]`; màn này tạm là "Trang bài đang dựng" tới đợt Chi tiết bài (chốt 2026-12-01). Tag và badge danh mục chưa bấm riêng được.
+- Thẻ bài trên feed: tấm `glass` bo `radius-xl`, đệm 16; hàng tác giả (avatar 36, tên 16/600, giờ đăng cụ thể 14 `muted-foreground`, badge danh mục bên phải); tiêu đề 18/600 + tóm tắt 2 dòng, hay đầu nội dung 4 dòng khi không có tiêu đề; lưới ảnh như web (1 ô 16:9, 2 đến 4 ô khung 4:3, ô cuối "+N"); tag 14 `muted-foreground`.
 
 ## Kính mờ (MASTER 2.4)
 
 - Màu nhấn đen + xanh nhạt và bảng màu trung tính lạnh áp dụng ngay vì app đọc chung `@xom-nho/ui/tokens`; nút, tab dạng viên thuốc theo MASTER 7.
 - **Ảnh nền biển dùng trên app** (chốt 2026-12-01): `src/components/app-backdrop.tsx`, đặt một lần trong `app/_layout.tsx` sau mọi màn (các màn và theme của navigator để nền trong suốt). Ảnh `@xom-nho/ui/assets/backdrop/bien-may.jpg` làm mờ sẵn 6 (`blurRadius`), phóng to 8% để mép mờ nằm ngoài màn hình; chế độ tối phủ đen 25% (`backdropDim`).
-- Lớp kính trên app (`src/components/glass.tsx`): `GlassPanel` cho thẻ, đầu trang, form (`surface`, `strong`): chỉ là màu trong suốt trên ảnh đã mờ, không tự làm mờ. `GlassBar` cho thanh tab, header, form đăng nhập: **iOS** làm mờ thật bằng `expo-blur` (cường độ 40) dưới lớp màu 85%; **Android** chỉ vẽ màu 85%, không làm mờ (làm mờ thật trên Android phải bọc cả màn hình trong `BlurTargetView`, tốn pin, mà lớp 85% đã gần đặc).
+- Lớp kính trên app (`src/components/glass.tsx`): `GlassPanel` cho thẻ, đầu trang, form (`surface`, `strong`): chỉ là màu trong suốt trên ảnh đã mờ, không tự làm mờ. `GlassBar` cho thanh tab, header, form đăng nhập: **iOS** làm mờ thật bằng `expo-blur` (cường độ 40) dưới lớp màu 85%; **Android** (và bản web) không làm mờ (làm mờ thật trên Android phải bọc cả màn hình trong `BlurTargetView`, tốn pin): header và thanh tab trôi trên danh sách cuộn (`overContent`) thành nền `card` đặc như dự phòng của MASTER 2.4, vì qua lớp 85% không mờ thì chữ của thẻ bài lộ ra chồng lên logo, nhãn tab (thấy trong ảnh chụp 2026-12-01); form đăng nhập nằm yên trên ảnh nền giữ màu kính 85%.
 - Token kính viết `rgb(9 9 11 / 0.68)` (cú pháp CSS mới, dùng chung với web): `src/theme` đổi sang `rgba(...)` (`glassColors`, `toRgba`) để bản web của app (react-native-web) cũng đọc được.
 - "Giảm độ trong suốt" (iOS, `AccessibilityInfo.isReduceTransparencyEnabled()`, theo dõi khi đổi): không ảnh nền, không làm mờ, mọi lớp kính thành nền đặc (`solidGlass`: khung `background`, tấm `card`, nút viền `input`). "Giảm chuyển động" cũng đọc ở `src/lib/accessibility-prefs.tsx`.
 - Không dùng `expo-blur` cho từng thẻ trong danh sách cuộn (tốn pin, giật trên Android).

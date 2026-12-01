@@ -103,8 +103,8 @@ Tiêu chí:
 - [x] Web có thanh phân trang, URL giữ số trang (`?page=3`)
 - [x] Backend trả số thích, `likedByMe` và 2 bình luận gốc đang hiện mới nhất cho mỗi bài, cả trang chỉ thêm 2 truy vấn (2026-11-13)
 - [x] Web: thẻ bài có giờ đăng cụ thể (`formatDateTime`), số thích, số bình luận, nút Thích, Bình luận, Chia sẻ, 2 bình luận mới nhất (2026-11-13; `features/posts/components/post-engagement.tsx`, `latest-comments.tsx`)
-- [ ] App cuộn vô hạn, kéo xuống để làm mới
-- [ ] Trang trống có lời nhắn thân thiện (xem `giong-van-va-giao-dien.md`)
+- [x] App cuộn vô hạn, kéo xuống để làm mới (2026-12-01, `frontend/mobile-app/src/features/posts/components/home-screen.tsx`)
+- [x] Trang trống có lời nhắn thân thiện (xem `giong-van-va-giao-dien.md`): `FEED_MESSAGES.EMPTY` "Xóm còn vắng quá. Bạn mở hàng bài đầu tiên nhé?" ở web (`post-feed.tsx`) và app (2026-12-01)
 
 ### 2.2 Chi tiết bài 🌐📱
 
@@ -150,11 +150,11 @@ Tiêu chí:
 Tiêu chí:
 
 - [x] Mỗi người thích một bài một lần; bấm liên tục hay gửi cùng lúc không làm sai số (2026-11-13): khóa chính `(postId, userId)`, `PUT`/`DELETE /posts/:id/like` (`posts-like.e2e-spec.ts`)
-- [x] Nút Thích đổi ngay khi bấm (cập nhật lạc quan), lỗi thì trả lại như cũ và báo `LIKE_MESSAGES.FAILED` (web, 2026-11-13; bấm liên tục chỉ hiện kết quả lần cuối; `api/src/utils/post-like-state.test.ts`). App chưa
+- [x] Nút Thích đổi ngay khi bấm (cập nhật lạc quan), lỗi thì trả lại như cũ và báo `LIKE_MESSAGES.FAILED` (web, 2026-11-13; bấm liên tục chỉ hiện kết quả lần cuối; `api/src/utils/post-like-state.test.ts`). App: 2026-12-01, cùng logic (`features/posts/hooks/use-post-like.ts`)
 - [x] Nút Thích có `aria-pressed`, không chỉ đổi màu (web: tim tô đặc, chữ đậm)
-- [x] Chia sẻ: màn hình cảm ứng có `navigator.share` thì mở bảng chia sẻ, còn lại sao chép liên kết và báo `SHARE_MESSAGES.COPIED` (web, 2026-11-13). App chưa
+- [x] Chia sẻ: màn hình cảm ứng có `navigator.share` thì mở bảng chia sẻ, còn lại sao chép liên kết và báo `SHARE_MESSAGES.COPIED` (web, 2026-11-13). App: bảng chia sẻ của hệ điều hành với link web của bài (2026-12-01)
 - [x] Không thích: một lần mỗi người, loại trừ với Thích, gửi cùng lúc Thích, Không thích, bỏ không lỗi và không để lại cả hai (2026-11-13, `posts-dislike.e2e-spec.ts`)
-- [x] Nút Không thích có `aria-label`, `aria-pressed`, vùng chạm 44px trên điện thoại; bấm liền hai nút thì lưu đúng thứ tự bấm (web, 2026-11-13; Playwright `main-flow.e2e.ts`). App chưa
+- [x] Nút Không thích có `aria-label`, `aria-pressed`, vùng chạm 44px trên điện thoại; bấm liền hai nút thì lưu đúng thứ tự bấm (web, 2026-11-13; Playwright `main-flow.e2e.ts`). App: nhãn "Không thích", `accessibilityState.selected`, vùng chạm 44, gửi lần lượt theo thứ tự bấm (2026-12-01)
 
 Không cần xử lý khách bấm Thích: khách không xem được bài nào (ADR 0007).
 

@@ -15,13 +15,23 @@ type GlassProps = {
 const BAR_BLUR_INTENSITY = 40;
 
 /**
- * Tấm `glass-bar`: lớp duy nhất làm mờ phía sau (pages/mobile.md: chỉ thanh tab và header, không cho từng thẻ trong
- * danh sách). iOS làm mờ thật bằng `BlurView`; Android vẽ màu kính 85% không làm mờ (làm mờ thật trên Android cần bọc
- * cả màn hình và tốn pin). Bóng nằm ở lớp ngoài, lớp làm mờ cắt bo góc ở lớp trong, để bóng không bị cắt.
+ * Tấm `glass-bar`: lớp duy nhất làm mờ phía sau (pages/mobile.md: chỉ thanh tab, header, form đăng nhập; không cho
+ * từng thẻ trong danh sách). iOS làm mờ thật bằng `BlurView` dưới lớp màu 85%. Android (và bản web) không làm mờ
+ * (làm mờ thật trên Android cần bọc cả màn hình, tốn pin):
+ * - `overContent` (header, thanh tab trôi trên danh sách cuộn): nền `card` đặc, như dự phòng của MASTER 2.4 khi
+ *   không có làm mờ; không thì chữ của thẻ bài lộ qua lớp 85%, chồng lên logo, nhãn tab.
+ * - Còn lại (form nằm yên trên ảnh nền): giữ màu kính 85%.
+ * Bóng nằm ở lớp ngoài, lớp làm mờ cắt bo góc ở lớp trong, để bóng không bị cắt.
  */
-export function GlassBar({ children, style, radius = 0 }: GlassProps) {
-  const { scheme, glass, translucent } = useTheme();
+export function GlassBar({
+  children,
+  style,
+  radius = 0,
+  overContent = false,
+}: GlassProps & { overContent?: boolean }) {
+  const { scheme, colors, glass, translucent } = useTheme();
   const blur = translucent && Platform.OS === "ios";
+  const fill = blur || !overContent ? glass.strong : colors.card;
 
   return (
     <View
@@ -38,7 +48,7 @@ export function GlassBar({ children, style, radius = 0 }: GlassProps) {
         {blur ? (
           <BlurView intensity={BAR_BLUR_INTENSITY} tint={scheme} style={StyleSheet.absoluteFill} />
         ) : null}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: glass.strong }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} />
       </View>
       {children}
     </View>

@@ -1,16 +1,8 @@
 import { useRouter } from "expo-router";
-import { ChevronLeft } from "lucide-react-native";
 import type { ReactNode } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BackButton } from "@/components/back-button";
 import { GlassBar } from "@/components/glass";
 import { LogoMark } from "@/components/logo-mark";
 import { RiseIn } from "@/components/rise-in";
@@ -31,7 +23,7 @@ export function AuthScreen({
   subtitle: string;
   children: ReactNode;
 }) {
-  const { colors, glass } = useTheme();
+  const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -47,24 +39,7 @@ export function AuthScreen({
           { paddingTop: insets.top + space[2], paddingBottom: insets.bottom + space[6] },
         ]}
       >
-        {router.canGoBack() ? (
-          <Pressable
-            onPress={() => router.back()}
-            accessibilityRole="button"
-            accessibilityLabel="Quay lại"
-            android_ripple={{ color: colors.muted, borderless: true }}
-            style={({ pressed }) => [
-              styles.back,
-              {
-                backgroundColor: glass.button,
-                borderColor: glass.borderHover,
-                opacity: pressed && Platform.OS === "ios" ? 0.7 : 1,
-              },
-            ]}
-          >
-            <ChevronLeft size={22} color={colors.foreground} strokeWidth={2} />
-          </Pressable>
-        ) : null}
+        {router.canGoBack() ? <BackButton /> : null}
 
         <View style={styles.center}>
           <RiseIn>
@@ -96,15 +71,6 @@ export function AuthScreen({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   container: { flexGrow: 1, paddingHorizontal: space[3], gap: space[3] },
-  back: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
   center: { flexGrow: 1, justifyContent: "center" },
   form: {
     paddingHorizontal: layout.gutter.phone + space[1],

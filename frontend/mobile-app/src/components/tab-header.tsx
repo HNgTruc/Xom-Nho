@@ -34,7 +34,7 @@ export function TabHeader() {
         },
       ]}
     >
-      <GlassBar style={[styles.bar, { paddingTop: insets.top }]}>
+      <GlassBar overContent style={[styles.bar, { paddingTop: insets.top }]}>
         <View accessibilityRole="header" accessibilityLabel="Xóm Nhỏ" style={styles.logo}>
           <LogoMark color={colors.foreground} />
           <Text
