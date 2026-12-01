@@ -28,8 +28,8 @@ app/                            CHỈ định tuyến (mỗi file là một màn
 └── (auth)/dang-nhap.tsx, dang-ky.tsx
 src/
 ├── features/
-│   ├── posts/                  components/, api/ (query hooks), hooks/
-│   ├── comments/
+│   ├── posts/                  components/, api/ (query hooks), hooks/, lib/ (markdown.ts: tách Markdown an toàn)
+│   ├── comments/               khối bình luận, ô bình luận dính đáy (logic cây bình luận dùng chung ở @xom-nho/api)
 │   ├── editor/
 │   ├── auth/
 │   ├── search/

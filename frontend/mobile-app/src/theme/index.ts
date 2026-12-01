@@ -10,6 +10,7 @@ import {
   glass,
   glassBlur,
   layout,
+  prose,
   radius,
   space,
   stagger,
@@ -42,6 +43,26 @@ export const fonts = {
 export const font = Object.fromEntries(
   Object.entries(fonts).map(([name, family]) => [name, { fontFamily: family }]),
 ) as { [K in keyof typeof fonts]: { fontFamily: (typeof fonts)[K] } };
+
+/**
+ * Thân bài viết: Lora (MASTER mục 3), nạp bằng `@expo-google-fonts/lora` trong `app/_layout.tsx` (chốt 2026-12-01).
+ * Cỡ 17 / dòng 28 (`prose.mobile`, pages/mobile.md).
+ */
+export const readingFonts = {
+  regular: "Lora_400Regular",
+  italic: "Lora_400Regular_Italic",
+  semibold: "Lora_600SemiBold",
+} as const;
+
+export const reading = {
+  body: {
+    fontSize: prose.mobile.size,
+    lineHeight: prose.mobile.lineHeight,
+    fontFamily: readingFonts.regular,
+  },
+  italic: { fontFamily: readingFonts.italic },
+  semibold: { fontFamily: readingFonts.semibold },
+} as const;
 
 /** Cỡ chữ cho React Native: `fontSize` + `lineHeight` tính bằng dp, font thường (400). */
 export const text = Object.fromEntries(
@@ -110,6 +131,12 @@ export const backdropDim = "rgba(0, 0, 0, 0.25)";
  * tròn đen 60%. Chữ, biểu tượng trên đó dùng `colors.dark.foreground`.
  */
 export const mediaOverlay = { more: "rgba(0, 0, 0, 0.55)", play: "rgba(0, 0, 0, 0.6)" } as const;
+
+/** Lớp phủ sau bottom sheet, hộp thoại (pages/mobile.md, "Chế độ tối"): đen 50% khi sáng, 60% khi tối. */
+export const sheetOverlay: Record<ColorScheme, string> = {
+  light: "rgba(0, 0, 0, 0.5)",
+  dark: "rgba(0, 0, 0, 0.6)",
+};
 
 /**
  * Cặp màu badge danh mục (MASTER 2.2) theo chế độ. Khóa màu lạ (backend thêm màu mới mà app đã cài chưa biết):

@@ -113,7 +113,7 @@ Tiêu chí:
 
 Tiêu chí:
 
-- [x] Không chạy được script chèn trong Markdown (web: `frontend/web/src/lib/markdown.test.ts`)
+- [x] Không chạy được script chèn trong Markdown (web: `frontend/web/src/lib/markdown.test.ts`; app 2026-12-01: HTML thô bỏ, liên kết chỉ `http(s)`/`mailto`, `frontend/mobile-app/src/features/posts/lib/markdown.test.ts`)
 - [x] Web có thẻ meta, Open Graph (chỉ người đã đăng nhập thấy: link chia sẻ cho người ngoài chỉ hiện trang đăng nhập, ADR 0007)
 - [x] Bài chưa đăng trả 404 với người không phải tác giả/admin
 
@@ -180,10 +180,10 @@ Tiêu chí:
 
 Tiêu chí:
 
-- [x] Trả lời một trả lời vẫn nằm trong cùng nhánh, có "@tên" (web; app chưa)
-- [x] Bình luận bị ẩn không hiện với người thường, hiện mờ với admin (web; app chưa)
+- [x] Trả lời một trả lời vẫn nằm trong cùng nhánh, có "@tên" (web; app 2026-12-01, dùng chung `mentionPrefix`, `addComment` trong `api/src/utils/comment-threads.ts`)
+- [x] Bình luận bị ẩn không hiện với người thường, hiện mờ với admin (web; app 2026-12-01: mờ 60%, nhãn "Đã ẩn")
 - [x] Gửi liên tục bị giới hạn tần suất
-- [x] Nội dung bình luận hiển thị dạng chữ thường (không render Markdown, không HTML) (web; app chưa)
+- [x] Nội dung bình luận hiển thị dạng chữ thường (không render Markdown, không HTML) (web; app 2026-12-01)
 
 ## 5. Tin nhắn riêng 🌐📱
 

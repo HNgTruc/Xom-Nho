@@ -5,6 +5,8 @@ import {
   BeVietnamPro_700Bold,
   useFonts,
 } from "@expo-google-fonts/be-vietnam-pro";
+import { Lora_400Regular, Lora_400Regular_Italic, Lora_600SemiBold } from "@expo-google-fonts/lora";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -22,11 +24,14 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   return (
-    <AccessibilityPrefsProvider>
-      <QueryClientProvider client={queryClient}>
-        <RootNavigator />
-      </QueryClientProvider>
-    </AccessibilityPrefsProvider>
+    // Cử chỉ chụm để phóng to ảnh (màn xem ảnh to) cần gốc của react-native-gesture-handler
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AccessibilityPrefsProvider>
+        <QueryClientProvider client={queryClient}>
+          <RootNavigator />
+        </QueryClientProvider>
+      </AccessibilityPrefsProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -62,6 +67,10 @@ function RootNavigator() {
     BeVietnamPro_500Medium,
     BeVietnamPro_600SemiBold,
     BeVietnamPro_700Bold,
+    // Thân bài viết (chốt 2026-12-01)
+    Lora_400Regular,
+    Lora_400Regular_Italic,
+    Lora_600SemiBold,
   });
   // Chỉ chờ lần đọc phiên đầu tiên; về sau (đăng nhập, làm mới phiên) giữ nguyên Stack, không gỡ màn đang mở
   const [ready, setReady] = useState(false);
