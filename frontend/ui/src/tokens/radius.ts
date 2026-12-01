@@ -7,6 +7,10 @@ export const radius = {
   md: 10,
   /** Hộp thoại, bottom sheet */
   lg: 14,
+  /** Tấm kính: thẻ bài, đầu trang, hồ sơ, khung bài viết (MASTER mục 4, đã có trong theme.css) */
+  xl: 20,
+  /** Khung lớn, form đăng nhập */
+  "2xl": 28,
   full: 9999,
 } as const;
 
