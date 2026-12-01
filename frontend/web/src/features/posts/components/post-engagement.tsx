@@ -7,8 +7,12 @@ import {
   dislikeCountLabel,
   LIKE_MESSAGES,
   likeCountLabel,
+  likeErrorText,
   type PostLikeState,
+  sameLikeState,
   SHARE_MESSAGES,
+  toggledDislike,
+  toggledLike,
 } from "@xom-nho/api";
 import { Button } from "@xom-nho/ui/components/button";
 import { cn } from "@xom-nho/ui/lib/utils";
@@ -17,7 +21,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/lib/browser-api";
 import { numberFormat } from "@/lib/format";
-import { likeErrorText, sameLikeState, toggledDislike, toggledLike } from "../lib/like-state";
 
 type Notice = { tone: "info" | "error"; text: string };
 

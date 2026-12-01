@@ -5,6 +5,7 @@ import {
   ERROR_MESSAGES,
   POST_MESSAGES,
   type PostDetail,
+  postChanges,
   updatePostSchema,
 } from "@xom-nho/api";
 import { isApiError } from "@xom-nho/api/api-client";
@@ -30,7 +31,6 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { browserApi } from "@/lib/browser-api";
 import { usePostEditor } from "../hooks/use-post-editor";
-import { postChanges } from "../lib/post-changes";
 import { PostEditorDialog } from "./post-editor-dialog";
 
 const EMPTY = { title: "", content: "", category: "", mediaIds: [] };

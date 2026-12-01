@@ -1,5 +1,7 @@
-import { DISLIKE_MESSAGES, ERROR_CODES, LIKE_MESSAGES, type PostLikeState } from "@xom-nho/api";
-import { isApiError } from "@xom-nho/api/api-client";
+import { isApiError } from "../api-client/api-error.js";
+import { ERROR_CODES } from "../constants/error-codes.js";
+import { DISLIKE_MESSAGES, LIKE_MESSAGES } from "../constants/messages.js";
+import type { PostLikeState } from "../types/post.js";
 
 /** Số không xuống dưới 0 khi dữ liệu lệch. */
 const minusOne = (count: number) => Math.max(0, count - 1);
@@ -46,7 +48,7 @@ export function likeErrorText(error: unknown, kind: "like" | "dislike" = "like")
   return kind === "dislike" ? DISLIKE_MESSAGES.FAILED : LIKE_MESSAGES.FAILED;
 }
 
-/** Hai trạng thái có khác nhau không (để biết server vừa gửi số mới sau `router.refresh()`). */
+/** Hai trạng thái có giống nhau không (để biết server vừa gửi số mới, ví dụ sau `router.refresh()` ở web). */
 export function sameLikeState(a: PostLikeState, b: PostLikeState): boolean {
   return (
     a.liked === b.liked &&

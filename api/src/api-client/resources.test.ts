@@ -106,6 +106,24 @@ describe("api.posts.create và api.files", () => {
     expect(new Headers(calledInit().headers).has("Content-Type")).toBe(false);
   });
 
+  it("upload nhận file của app ({ uri, name, type }): gửi nguyên object trong trường file", async () => {
+    const { api, calledInit } = setup({ data: {} });
+    const appended: unknown[] = [];
+    const append = vi.spyOn(FormData.prototype, "append").mockImplementation(function (
+      this: FormData,
+      ...args: unknown[]
+    ) {
+      appended.push(args);
+    });
+
+    const file = { uri: "file:///anh.jpg", name: "anh.jpg", type: "image/jpeg" };
+    await api.files.upload(file);
+
+    expect(appended).toEqual([["file", file]]);
+    expect(calledInit().body).toBeInstanceOf(FormData);
+    append.mockRestore();
+  });
+
   it("fileUrl ghép đúng đường dẫn, mã hóa id", async () => {
     const { fileUrl } = await import("./index.js");
     expect(fileUrl("http://x/", "a b")).toBe("http://x/api/v1/files/a%20b");

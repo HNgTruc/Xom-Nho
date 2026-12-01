@@ -1,7 +1,8 @@
-import { DISLIKE_MESSAGES, LIKE_MESSAGES, type PostLikeState } from "@xom-nho/api";
-import { ApiError } from "@xom-nho/api/api-client";
 import { describe, expect, it } from "vitest";
-import { likeErrorText, sameLikeState, toggledDislike, toggledLike } from "./like-state";
+import { ApiError } from "../api-client/api-error.js";
+import { DISLIKE_MESSAGES, LIKE_MESSAGES } from "../constants/messages.js";
+import type { PostLikeState } from "../types/post.js";
+import { likeErrorText, sameLikeState, toggledDislike, toggledLike } from "./post-like-state.js";
 
 const state = (overrides: Partial<PostLikeState> = {}): PostLikeState => ({
   liked: false,

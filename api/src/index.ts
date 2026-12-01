@@ -42,6 +42,8 @@ export * from "./types/result.js";
 export * from "./utils/format-time.js";
 export * from "./utils/initials.js";
 export * from "./utils/notification-text.js";
+export * from "./utils/post-changes.js";
+export * from "./utils/post-like-state.js";
 export * from "./utils/remove-vietnamese-tones.js";
 export * from "./utils/slugify.js";
 export * from "./utils/safe-next.js";

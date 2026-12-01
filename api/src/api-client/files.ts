@@ -2,6 +2,7 @@ import { API_PREFIX } from "../constants/api.js";
 import type { ApiResponse } from "../types/api-response.js";
 import type { MediaItem } from "../types/media.js";
 import type { RequestFn } from "./client.js";
+import { fileFormData, type UploadFile } from "./upload-file.js";
 
 /**
  * Đường dẫn tải một ảnh, video (`GET /files/:id`). Chỉ thành viên xem được: trình duyệt tự gửi cookie phiên
@@ -27,20 +28,18 @@ export function filesApi(request: RequestFn) {
   return {
     /**
      * `POST /files`: tải một ảnh (JPG, PNG, WebP đến 5 MB) hoặc video (MP4, WebM đến 25 MB) lên, trường `file`.
-     * Trả `MediaItem` để gắn vào bài qua `mediaIds`. File sai loại, quá cỡ: ApiError 400.
+     * `file` là `Blob` (web) hoặc `NativeFile` (app). Trả `MediaItem` để gắn vào bài qua `mediaIds`. File sai loại, quá cỡ: ApiError 400.
      */
-    upload: (file: Blob, filename = "file", signal?: AbortSignal) => {
-      const formData = new FormData();
-      formData.append("file", file, filename);
+    upload: (file: UploadFile, filename = "file", signal?: AbortSignal) => {
+      const formData = fileFormData(file, filename);
       return request<ApiResponse<MediaItem>>("/files", { method: "POST", formData, signal });
     },
     /**
      * `POST /files?purpose=message`: như `upload` nhưng cho tin nhắn (gắn qua `mediaIds` khi gửi tin, lưu riêng,
      * chỉ hai người trong cuộc trò chuyện xem được). Giới hạn riêng 60 file / 10 phút.
      */
-    uploadForMessage: (file: Blob, filename = "file", signal?: AbortSignal) => {
-      const formData = new FormData();
-      formData.append("file", file, filename);
+    uploadForMessage: (file: UploadFile, filename = "file", signal?: AbortSignal) => {
+      const formData = fileFormData(file, filename);
       return request<ApiResponse<MediaItem>>("/files", {
         method: "POST",
         query: { purpose: "message" },

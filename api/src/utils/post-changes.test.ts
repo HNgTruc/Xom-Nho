@@ -1,7 +1,12 @@
-import type { PostDetail } from "@xom-nho/api";
-import { updatePostSchema } from "@xom-nho/api";
 import { describe, expect, it } from "vitest";
-import { hasChanges, postChanges, postEditorValues, type PostEditorValues } from "./post-changes";
+import { updatePostSchema } from "../schemas/post.js";
+import type { PostDetail } from "../types/post.js";
+import {
+  hasChanges,
+  postChanges,
+  postEditorValues,
+  type PostEditorValues,
+} from "./post-changes.js";
 
 const initial: PostEditorValues = {
   title: "Chợ phiên đầu tháng",

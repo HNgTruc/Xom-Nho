@@ -1,6 +1,7 @@
-import type { PostDetail, UpdatePostInput } from "@xom-nho/api";
+import type { UpdatePostInput } from "../schemas/post.js";
+import type { PostDetail } from "../types/post.js";
 
-/** Những gì đang có trong hộp soạn bài: dùng chung cho đăng bài và sửa bài. */
+/** Những gì đang có trong hộp soạn bài (web, app): dùng chung cho đăng bài và sửa bài. */
 export interface PostEditorValues {
   title: string;
   content: string;
