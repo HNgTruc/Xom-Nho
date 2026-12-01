@@ -38,7 +38,7 @@ Vai trò lưu ở cột `role` của bảng `user` (plugin admin của Better Au
 | Duyệt / từ chối bài (tạm không dùng)    |       |          |         |     ✅     |
 | Ẩn / hiện bài bất kỳ (ẩn kèm lý do)     |       |          |         |     ✅     |
 | Ẩn / hiện / xóa bình luận bất kỳ        |       |          |         |     ✅     |
-| Sửa / xóa bài bất kỳ                    |       |          |         |     ✅     |
+| Xóa bài bất kỳ (không sửa được)         |       |          |         |     ✅     |
 | Quản lý danh mục, tag                   |       |          |         |     ✅     |
 | Đổi vai trò, cấm người dùng             |       |          |         |     ✅     |
 | Đăng nhập app admin                     |       |          |         |     ✅     |
@@ -51,7 +51,7 @@ Khách không đọc được gì (ADR 0007): backend trả 401 cho mọi route 
 
 Từ ADR 0008 mọi thành viên đăng thẳng: bài soạn ở trang chủ vào thẳng `PUBLISHED`. Các trạng thái chờ duyệt bên dưới giữ cho bài cũ và trình soạn Markdown sau này (nếu bật lại duyệt bài).
 
-Bài viết, sửa và xóa (`posts.policy.ts`, `canModify`): qua route thường chỉ tác giả, ở mọi trạng thái (kể cả bài bị ẩn); bài đã đăng của người khác trả 403, bài ẩn của người khác trả 404. Trưởng xóm sửa, xóa bài bất kỳ bằng route admin (giai đoạn 5).
+Bài viết, sửa và xóa (`posts.policy.ts`, `canModify`): qua route thường chỉ tác giả, ở mọi trạng thái (kể cả bài bị ẩn); bài đã đăng của người khác trả 403, bài ẩn của người khác trả 404. Trưởng xóm ẩn, xóa bài bất kỳ bằng route admin, **không sửa** bài của hàng xóm (chốt 2026-12-01); xóa bài của người khác thì tác giả nhận thông báo, không kèm lý do.
 
 Bình luận (`comments.policy.ts`): bình luận đã ẩn chỉ trưởng xóm thấy (người viết cũng không); sửa, xóa chỉ người viết và khi bình luận còn hiện; bài chứa bình luận phải xem được (bài đã ẩn chỉ chủ bài, trưởng xóm mở, và không nhận bình luận mới).
 

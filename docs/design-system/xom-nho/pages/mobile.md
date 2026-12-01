@@ -81,13 +81,16 @@ Quyết định rút ra từ bản demo (2026-11-13), áp dụng khi làm giai �
 - **Ảnh bìa hồ sơ** giảm sáng 25% ở chế độ tối như ảnh nền.
 - Chữ nhỏ nhất 12 ở mọi chỗ, kể cả chữ cái trong avatar.
 
-Đề xuất chưa chốt (cần chủ dự án duyệt trước khi làm):
+Chốt thêm 2026-12-01:
 
-- Thẻ bài đưa tác giả lên đầu (avatar, tên, giờ, badge danh mục) rồi mới tới nội dung, vì từ ADR 0008 nhiều bài không có tiêu đề.
-- Bỏ viền quanh viên logo ở header mobile để bớt nhiễu.
+- **Thẻ bài đưa tác giả lên đầu** (avatar, tên, giờ, badge danh mục) rồi mới tới nội dung, vì từ ADR 0008 nhiều bài không có tiêu đề.
+- **Bỏ viền quanh viên logo** ở header mobile để bớt nhiễu.
+- **Trang chủ có hai tab "Mới" / "Nhiều người đọc"** như web, dùng viên trượt (mục "Điều hướng").
+- **Hồ sơ của mình**: tab Tất cả / Đang ẩn (kèm lý do) như web, thay cho "Bài viết / Bản nháp" (không còn bản nháp từ ADR 0008).
+- Hàng hành động của thẻ bài có cả nút Không thích ghép cặp với Thích (ADR 0009).
 
 ## Kính mờ (MASTER 2.4)
 
 - Màu nhấn đen + xanh nhạt và bảng màu trung tính lạnh áp dụng ngay vì app đọc chung `@xom-nho/ui/tokens`; nút, tab dạng viên thuốc theo MASTER 7. Ảnh nền biển chưa dùng trên app.
-- Chưa làm mờ phía sau: cần thư viện `expo-blur`, chưa thêm (CLAUDE.md: hỏi trước khi thêm thư viện). Trong lúc chờ, thẻ và thanh tab dùng `card` đặc; token `glass` trong `@xom-nho/ui/tokens` có sẵn khi bật.
+- Làm mờ phía sau bằng `expo-blur` (duyệt 2026-12-01), dùng token `glass` trong `@xom-nho/ui/tokens`. Thẻ bài trong danh sách vẫn dùng `card` đặc.
 - Khi thêm `expo-blur`: chỉ dùng cho thanh tab dưới và header, không cho từng thẻ trong danh sách cuộn (tốn pin, giật trên Android); tôn trọng "Reduce Transparency" của iOS qua `AccessibilityInfo.isReduceTransparencyEnabled()`.

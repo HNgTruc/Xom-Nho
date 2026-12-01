@@ -112,7 +112,8 @@ Thiết kế: [pages/admin.md](design-system/xom-nho/pages/admin.md), mục "Kí
 - [x] Backend: `GET /admin/users/:id` (số bài, bình luận đang ẩn), `GET /admin/users/stats`; tắt route `/api/auth/admin/*` của Better Auth (2026-11-14)
 - [x] Backend: `modules/dashboard` (`GET /admin/dashboard`: 30 ngày theo giờ Việt Nam, so 7 ngày, số đang ẩn; test service, e2e) (2026-11-15)
 - [x] Backend: danh mục (`GET`/`POST`/`PATCH`/`DELETE /admin/categories`, `PUT /admin/categories/order`), tag (`GET /admin/tags`, gộp, xóa, tính lại `searchText`); test service, e2e (2026-11-15)
-- [ ] Backend còn lại: `PATCH /admin/posts/:id` (sửa bài bất kỳ)
+- [ ] Báo cho tác giả khi trưởng xóm xóa bài của họ: thông báo `POST_DELETED`, không kèm lý do, giữ tên bài vì bài đã mất (cần migration cho `notification`); trưởng xóm tự xóa bài mình thì không báo (chốt 2026-12-01)
+- Không làm `PATCH /admin/posts/:id`: trưởng xóm không sửa bài của hàng xóm, bài không hợp với xóm thì ẩn (kèm lý do) hoặc xóa (chốt 2026-12-01)
 - [x] Admin: layout (sidebar 240/64px, ngăn kéo dưới 1024px, topbar, kính mờ trên ảnh nền), `DataTable` dùng chung (TanStack Table 9), hộp xác nhận, badge trạng thái/vai trò, toast; trang đăng nhập kính (Đợt 1, 2026-11-14)
 - [x] Tổng quan số liệu: 4 thẻ số liệu đếm lên kèm cột nhỏ 7 ngày, thẻ "Đang ẩn" có thanh chia bài/bình luận, biểu đồ cột 30 ngày (đổi số liệu, rê chuột hiện số, "Xem bảng số liệu", lựa chọn nằm trên URL), Bài mới chưa xem, Thành viên mới, nút Làm mới (Đợt 5, 2026-11-15)
 - [x] Bài mới (xem lần lượt, ẩn bài kèm lý do), thay hàng chờ duyệt: danh sách 360px + xem bài, phím J/K/H/O, "Đã xem", mốc lưu theo máy chỉ dời khi "Đánh dấu đã xem hết", số chưa xem trên sidebar, khung tác giả (Đợt 3, 2026-11-14)
@@ -125,11 +126,21 @@ Thiết kế: [pages/admin.md](design-system/xom-nho/pages/admin.md), mục "Kí
 
 Thiết kế: [pages/mobile.md](design-system/xom-nho/pages/mobile.md), mục "Điều hướng" (thanh tab nổi, co khi cuộn) và "Bản thiết kế tham khảo" (bản demo trên canvas, quyết định rút ra).
 
-- [ ] Tab: Trang chủ, Tìm kiếm, Viết, Cá nhân
-- [ ] Danh sách bài cuộn vô hạn, kéo để làm mới
-- [ ] Chi tiết bài, bình luận, trả lời
-- [ ] Viết bài, xem trước
-- [ ] Hồ sơ, bài của tôi
+Thư viện đã duyệt (2026-12-01): `expo-image-picker`, `expo-video`, `lucide-react-native` + `react-native-svg`, `expo-blur`. Phạm vi: phần cốt lõi ở đây, tin nhắn, thông báo, bạn bè, cài đặt ở giai đoạn 6b (chốt 2026-12-01).
+
+- [ ] Khung: khách chỉ thấy màn chào mừng (`Stack.Protected`), 4 tab Trang chủ, Tìm kiếm, Viết, Cá nhân với thanh tab nổi kính mờ; ảnh, video gửi kèm cookie phiên; `files.upload` trong `api` nhận được file của React Native
+- [ ] Trang chủ: tab Mới / Nhiều người đọc, cuộn vô hạn, kéo để làm mới, skeleton, trang trống; thẻ bài có tác giả ở đầu; Thích, Không thích cập nhật ngay; Chia sẻ bằng bảng của hệ điều hành
+- [ ] Chi tiết bài (deep link `xomnho://bai-viet/<slug>`), ảnh và video, bình luận, trả lời có "@tên", sửa, xóa, bình luận ẩn hiện mờ cho admin
+- [ ] Viết bài: chọn ảnh, video từ máy, tải lên ngay, xem trước từng file, chọn danh mục, thoát giữa chừng có hỏi lại; sửa bài của mình
+- [ ] Tab Tìm kiếm: có dấu hay không dấu, lọc danh mục, cuộn vô hạn
+- [ ] Hồ sơ: của mình (bài của tôi, tab Tất cả / Đang ẩn kèm lý do, đăng xuất) và của người khác
+
+## Giai đoạn 6b: Mobile app, phần còn lại
+
+- [ ] Tin nhắn riêng (Socket.IO, token `POST /realtime/token`), Tin nhắn chờ, gửi ảnh và video
+- [ ] Thông báo: danh sách, số chưa đọc cập nhật ngay
+- [ ] Bạn bè: Kết bạn, lời mời, chặn từ hồ sơ
+- [ ] Cài đặt: tên, giới thiệu, nơi ở, ảnh đại diện, ảnh bìa, đổi mật khẩu, mục Tin nhắn
 
 ## Giai đoạn 7: Hoàn thiện
 

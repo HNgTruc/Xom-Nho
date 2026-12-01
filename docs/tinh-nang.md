@@ -208,7 +208,7 @@ Tiêu chí:
 ## 6. Thông báo 🌐📱
 
 - Nút chuông ở header, cạnh nút Tin nhắn và ảnh đại diện; có số thông báo chưa đọc.
-- Có thông báo khi: ai đó bình luận bài của mình, trả lời bình luận của mình, thích bài của mình, gửi hoặc chấp nhận lời mời kết bạn; trưởng xóm ẩn hoặc hiện lại bài, bình luận của mình (chốt 2026-11-30, thay cho "bài được duyệt, bị từ chối" từ ADR 0008).
+- Có thông báo khi: ai đó bình luận bài của mình, trả lời bình luận của mình, thích bài của mình, gửi hoặc chấp nhận lời mời kết bạn; trưởng xóm ẩn hoặc hiện lại bài, bình luận của mình (chốt 2026-11-30, thay cho "bài được duyệt, bị từ chối" từ ADR 0008); trưởng xóm xóa bài của mình, không kèm lý do (chốt 2026-12-01).
 - Lượt thích gộp theo bài: "Lan Anh và 4 người khác đã thích bài của bạn" (chốt 2026-11-30).
 - Chỉ có bảng ở header (không có trang riêng): cuộn tới cuối tự tải thêm (chốt 2026-11-30). Thông báo giữ 90 ngày.
 - Bấm một thông báo thì đánh dấu đã đọc và mở chỗ liên quan; có "Đánh dấu tất cả đã đọc".
@@ -219,6 +219,7 @@ Tiêu chí:
 - [x] Số chưa đọc đúng, cập nhật ngay khi có thông báo mới (qua Socket.IO, ADR 0006) (2026-11-30)
 - [x] Không tạo thông báo cho chính hành động của mình (tự thích bài mình) (2026-11-30, `notifications.policy.spec.ts`, e2e)
 - [x] Thông báo của bài, bình luận đã bị xóa hay ẩn không còn hiện (2026-11-30, `notifications.e2e-spec.ts`)
+- [ ] Trưởng xóm xóa bài của mình thì có thông báo "Trưởng xóm đã xóa bài «tên bài» của bạn", vẫn hiện dù bài đã mất (chốt 2026-12-01)
 
 ## 4. Quản trị 🛠️ (app admin riêng, `frontend/admin`)
 
