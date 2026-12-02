@@ -1,21 +1,6 @@
-import {
-  archivedNote,
-  POST_STATUS_NOTES,
-  POST_STATUSES,
-  type PostDetail,
-  rejectedNote,
-} from "@xom-nho/api";
+import { isModeratedPost, type PostDetail, postStatusNote } from "@xom-nho/api";
 import { CircleAlert, Info } from "lucide-react";
 import { PostStatusBadge } from "./post-status-badge";
-
-/** Câu giải thích theo trạng thái; bị từ chối hay bị trưởng xóm ẩn thì kèm lý do. */
-function noteOf(post: Pick<PostDetail, "status" | "rejectReason">): string {
-  if (post.status === POST_STATUSES.REJECTED) return rejectedNote(post.rejectReason);
-  if (post.status === POST_STATUSES.ARCHIVED) return archivedNote(post.rejectReason);
-  return (
-    POST_STATUS_NOTES[post.status as keyof typeof POST_STATUS_NOTES] ?? POST_STATUS_NOTES.DRAFT
-  );
-}
 
 /**
  * Dấu hiệu kiểm duyệt trên bài chưa đăng hoặc đã ẩn (MASTER mục 6, 7, chống "no moderation cues"): badge trạng thái
@@ -23,11 +8,10 @@ function noteOf(post: Pick<PostDetail, "status" | "rejectReason">): string {
  * do trong hộp màu destructive nhạt. Chỉ tác giả và trưởng xóm mở được trang này. Bài đã đăng: không hiện gì.
  */
 export function PostStatusNote({ post }: { post: Pick<PostDetail, "status" | "rejectReason"> }) {
-  if (post.status === POST_STATUSES.PUBLISHED) return null;
+  const note = postStatusNote(post);
+  if (note === null) return null;
 
-  const moderated =
-    post.status === POST_STATUSES.REJECTED ||
-    (post.status === POST_STATUSES.ARCHIVED && post.rejectReason !== null);
+  const moderated = isModeratedPost(post);
   const Icon = moderated ? CircleAlert : Info;
 
   return (
@@ -43,7 +27,7 @@ export function PostStatusNote({ post }: { post: Pick<PostDetail, "status" | "re
       <PostStatusBadge status={post.status} />
       <p className="flex items-start gap-2 text-base">
         <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} />
-        <span>{noteOf(post)}</span>
+        <span>{note}</span>
       </p>
     </div>
   );

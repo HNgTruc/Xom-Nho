@@ -47,6 +47,7 @@ export * from "./utils/media-file.js";
 export * from "./utils/notification-text.js";
 export * from "./utils/post-changes.js";
 export * from "./utils/post-like-state.js";
+export * from "./utils/post-status-note.js";
 export * from "./utils/remove-vietnamese-tones.js";
 export * from "./utils/slugify.js";
 export * from "./utils/safe-next.js";

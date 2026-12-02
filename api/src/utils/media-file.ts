@@ -1,5 +1,10 @@
 import { LIMITS } from "../constants/limits.js";
-import { IMAGE_MIME_TYPES, MEDIA_KINDS, type MediaKind, VIDEO_MIME_TYPES } from "../constants/media.js";
+import {
+  IMAGE_MIME_TYPES,
+  MEDIA_KINDS,
+  type MediaKind,
+  VIDEO_MIME_TYPES,
+} from "../constants/media.js";
 import { FILE_MESSAGES } from "../constants/messages.js";
 
 /**
