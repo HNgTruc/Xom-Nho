@@ -171,7 +171,7 @@ Tiêu chí:
 - [x] Từ khóa rỗng không gọi truy vấn (api-client trả trang rỗng; web chỉ nhắc gõ từ khóa)
 - [x] Có phân trang (web: `?page=`, giữ từ khóa và danh mục)
 - [x] Không tìm ra thì hiện câu mẫu "Tìm không ra"
-- [ ] App: tab Tìm kiếm
+- [x] App: tab Tìm kiếm (2026-12-02): ô tìm trong header, gõ tới đâu tìm tới đó (ngừng gõ 0,4 giây), lọc danh mục, cuộn vô hạn thay cho phân trang, "Tìm không ra"; từ khóa chuẩn hóa ở `features/search/lib/search-term.ts` (có test)
 
 ## 3. Bình luận 🌐📱
 

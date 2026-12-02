@@ -21,7 +21,7 @@
 - Thanh chọn dạng viên trong màn hình (sắp xếp feed, Bài viết / Bản nháp ở hồ sơ) dùng cùng kiểu viên trượt; các ô bằng nhau (104, 112). Thanh lọc danh mục ở Tìm kiếm (chip dài ngắn khác nhau, cuộn ngang) giữ đổi màu tức thì, không trượt.
 - Làm bằng `Animated` có sẵn của React Native (`useNativeDriver: true`), không cần thêm thư viện.
 - Code (đợt 6.1, 2026-12-01): `src/components/floating-tab-bar.tsx` (thanh tab tự vẽ cho `Tabs` của `expo-router/js-tabs`, phát `tabPress` như thanh mặc định), `tab-chrome.tsx` (trạng thái co lại dùng chung cho header và thanh tab), `tab-header.tsx`, `tab-screen.tsx` (khung một màn trong tab, chừa chỗ header và thanh tab). Bật Reduce Motion thì header và thanh tab **không co** khi cuộn. Bàn phím mở thì ẩn thanh tab.
-- **Header của tab** (chốt 2026-12-01): thanh `glass-bar` dính trên cùng, chỉ có viên logo không viền ("xn" 28 + "Xóm Nhỏ"). Nút Tin nhắn, Thông báo thêm ở giai đoạn 6b.
+- **Header của tab** (chốt 2026-12-01): thanh `glass-bar` dính trên cùng, chỉ có viên logo không viền ("xn" 28 + "Xóm Nhỏ"). Nút Tin nhắn, Thông báo thêm ở giai đoạn 6b. Riêng tab Tìm kiếm, ô tìm thay cho viên logo (chốt 2026-12-02).
 - **Tab Viết là tab thường** (chốt 2026-12-01): viên chọn trượt sang "Viết", thanh tab vẫn hiện; không mở màn phủ toàn màn hình.
 - Màn đăng nhập, đăng ký, chào mừng không có header: nút quay lại tròn 44 (`glass-button`, `ChevronLeft`) ở góc trên khi có màn trước; vuốt quay lại (iOS), nút Back (Android) vẫn chạy.
 - Nút quay lại luôn đưa về đúng màn hình trước; hỗ trợ vuốt quay lại trên iOS, nút Back trên Android.
@@ -118,6 +118,17 @@ Theo bản demo "Viết bài", chốt 2026-12-02:
 - **Danh mục là hàng chip** cao 44, xuống dòng khi hết chỗ, mỗi chip có biểu tượng danh mục 16 (`src/components/category-icon.tsx`, cùng nét với web qua `categoryGlyphs` của `@xom-nho/ui/tokens`; không có biểu tượng thì chấm màu) và tên 14/600. Chip đang chọn: nền và chữ theo màu badge của danh mục, viền 2 cùng màu chữ; chip khác `glass-button` viền `glass-border-hover`. Trình đọc màn hình đọc như nhóm nút chọn một. Mặc định chọn danh mục đầu; đăng xong giữ danh mục vừa dùng.
 - **Màn Sửa bài** (`sua-bai/[slug]`): đẩy lên trên màn chi tiết, hàng trên có nút quay lại tròn 44 và tiêu đề "Sửa bài viết" ở giữa, cùng form (nút chính "Lưu thay đổi", không có "Bỏ bài"). Chỉ gửi trường đã đổi; chưa đổi gì mà bấm lưu thì báo "Bạn chưa thay đổi gì" như web. Quay lại (nút, vuốt, nút Back) khi có thay đổi chưa lưu: hỏi "Bỏ các thay đổi chưa lưu?" ("Sửa tiếp" / "Bỏ thay đổi"). Lưu xong về màn chi tiết đã cập nhật.
 - Code: `features/editor/` (`compose-screen.tsx`, `edit-post-screen.tsx`, `post-editor-form.tsx`, `media-tiles.tsx`, `category-picker.tsx`; `hooks/use-post-editor.ts` cùng logic với web, `hooks/use-media-picker.ts`; `lib/picked-file.ts` đổi file chọn từ máy sang `{ uri, name, type }` và kiểm tra bằng `checkMediaFile` của `@xom-nho/api`).
+
+### Màn Tìm kiếm (đợt Tìm kiếm, 2026-12-02)
+
+Theo bản demo "Tìm kiếm", chốt 2026-12-02:
+
+- **Ô tìm thay viên logo trong header** của tab: viên cao 44 bo `radius-full`, nền `card`, viền `input` (viền `ring` 2 khi đang gõ), kính lúp 18 `muted-foreground` bên trái, chữ gợi ý "Tìm trong xóm", nút xóa ✕ vùng chạm 44 bên phải khi có chữ. Header co lại theo cuộn như các tab khác.
+- **Mở tab khi ô trống thì bật bàn phím** ngay; đã có từ khóa thì giữ nguyên kết quả, không bật. **Gõ tới đâu tìm tới đó**: ngừng gõ 0,4 giây thì tìm; nút Tìm trên bàn phím tìm ngay và hạ bàn phím; kéo danh sách cũng hạ bàn phím. Xóa hết chữ thì về câu nhắc ngay.
+- Có từ khóa: tấm `glass` đệm 16 gồm "Tìm kiếm" 14/500 `muted-foreground`, “từ khóa” 24/700, "N bài" 14 (đang tìm: "Đang tìm…", trình đọc màn hình đọc khi đổi); dưới là thanh lọc danh mục (mục "Điều hướng"): "Tất cả" rồi từng danh mục, chip cao 44, chip đang chọn `glass-primary`. Đổi từ khóa vẫn giữ danh mục đang lọc.
+- **Kết quả dùng thẻ bài như Trang chủ** (`PostCard`), cách nhau 12, cuộn vô hạn 10 bài một lần với chân "Đang tải thêm…", kéo để làm mới. Đang tìm từ khóa mới: kết quả cũ mờ 50% tới khi có kết quả mới, không nháy trắng. Từ khóa hay danh mục mới thì về đầu danh sách.
+- Trạng thái: chưa gõ (khung trống kính lúp, "Tìm kiếm", câu nhắc như web), đang tải (2 khung chờ thẻ bài), lỗi (câu lỗi + Thử lại), không có kết quả (biểu tượng `SearchX`, câu mẫu "Không thấy bài nào khớp …"; đang lọc danh mục thì thêm "Bạn đang lọc theo danh mục …" và nút viền "Tìm trong tất cả" bỏ lọc). Chuyển tab vẫn giữ từ khóa và kết quả.
+- Code: `features/search/` (`search-screen.tsx`, `search-field.tsx`, `category-filter.tsx`; `api/use-search.ts`; `lib/search-term.ts` chuẩn hóa từ khóa). `TabHeader` nhận `children` thay cho viên logo.
 
 ## Kính mờ (MASTER 2.4)
 

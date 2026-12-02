@@ -10,16 +10,15 @@ import { CircleCheck, House } from "lucide-react-native";
 import { type ReactElement, useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
-  ActivityIndicator,
   FlatList,
   type ListRenderItem,
-  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { EmptyState } from "@/components/empty-state";
+import { LoadMoreFooter } from "@/components/load-more-footer";
 import { ErrorState } from "@/components/error-state";
 import { useTabChrome } from "@/components/tab-chrome";
 import { TabHeader } from "@/components/tab-header";
@@ -149,22 +148,13 @@ export function HomeScreen() {
     );
   }
 
-  const footer = feed.isFetchingNextPage ? (
-    <View style={[styles.footer, { backgroundColor: colors.card }]}>
-      <ActivityIndicator size="small" color={colors.primary} />
-      <Text style={[text.sm, { color: colors.mutedForeground }]}>Đang tải thêm…</Text>
-    </View>
-  ) : feed.isFetchNextPageError ? (
-    <Pressable
-      onPress={() => void feed.fetchNextPage()}
-      accessibilityRole="button"
-      style={[styles.footer, { backgroundColor: colors.card }]}
-    >
-      <Text style={[text.sm, font.medium, { color: colors.destructive }]}>
-        Chưa tải thêm được. Bấm để thử lại.
-      </Text>
-    </Pressable>
-  ) : null;
+  const footer = (
+    <LoadMoreFooter
+      loading={feed.isFetchingNextPage}
+      failed={feed.isFetchNextPageError}
+      onRetry={() => void feed.fetchNextPage()}
+    />
+  );
 
   return (
     // Tab đang ẩn phải tự ẩn hẳn (nền trong suốt), như `TabScreen`
@@ -176,7 +166,7 @@ export function HomeScreen() {
         renderItem={renderItem}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
-        ListFooterComponent={footer ?? undefined}
+        ListFooterComponent={footer}
         ItemSeparatorComponent={Separator}
         onEndReached={loadMore}
         onEndReachedThreshold={0.6}
@@ -224,14 +214,4 @@ const styles = StyleSheet.create({
   noticeText: { flex: 1 },
   list: { gap: space[3] },
   separator: { height: space[3] },
-  footer: {
-    alignSelf: "center",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space[2],
-    minHeight: 44,
-    marginTop: space[3],
-    paddingHorizontal: space[4],
-    borderRadius: radius.full,
-  },
 });

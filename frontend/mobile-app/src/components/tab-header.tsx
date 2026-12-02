@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { font, layout, radius, space, text } from "@/theme";
@@ -10,8 +11,9 @@ import { useTabChrome } from "./tab-chrome";
 /**
  * Header của các tab: thanh `glass-bar` dính trên cùng, viên logo không viền (chốt 2026-12-01). Tin nhắn, Thông báo
  * thêm ở giai đoạn 6b. Cuộn xuống thì trượt lên ẩn hẳn, cuộn lên thì hiện lại (cùng nhịp với thanh tab).
+ * `children` thay cho viên logo (tab Tìm kiếm đặt ô tìm ở đây, chốt 2026-12-02).
  */
-export function TabHeader() {
+export function TabHeader({ children }: { children?: ReactNode }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { collapse } = useTabChrome();
@@ -35,15 +37,17 @@ export function TabHeader() {
       ]}
     >
       <GlassBar overContent style={[styles.bar, { paddingTop: insets.top }]}>
-        <View accessibilityRole="header" accessibilityLabel="Xóm Nhỏ" style={styles.logo}>
-          <LogoMark color={colors.foreground} />
-          <Text
-            maxFontSizeMultiplier={1.4}
-            style={[text.lg, font.bold, { color: colors.foreground }]}
-          >
-            Xóm Nhỏ
-          </Text>
-        </View>
+        {children ?? (
+          <View accessibilityRole="header" accessibilityLabel="Xóm Nhỏ" style={styles.logo}>
+            <LogoMark color={colors.foreground} />
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={[text.lg, font.bold, { color: colors.foreground }]}
+            >
+              Xóm Nhỏ
+            </Text>
+          </View>
+        )}
       </GlassBar>
     </Animated.View>
   );
