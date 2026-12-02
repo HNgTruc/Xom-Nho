@@ -1,15 +1,11 @@
-import {
-  FILE_MESSAGES,
-  IMAGE_MIME_TYPES,
-  LIMITS,
-  MEDIA_KINDS,
-  type MediaKind,
-  VIDEO_MIME_TYPES,
-} from "@xom-nho/api";
+import { LIMITS } from "../constants/limits.js";
+import { IMAGE_MIME_TYPES, MEDIA_KINDS, type MediaKind, VIDEO_MIME_TYPES } from "../constants/media.js";
+import { FILE_MESSAGES } from "../constants/messages.js";
 
 /**
- * Kiểm tra file trước ở trình duyệt (backend kiểm tra lại bằng chữ ký nhị phân): loại và cỡ theo loại. Dùng cho
- * hộp soạn bài và ô soạn tin nhắn (ảnh JPG/PNG/WebP đến 5 MB, video MP4/WebM đến 25 MB).
+ * Kiểm tra file trước khi tải lên, ở trình duyệt hay trên app (backend kiểm tra lại bằng chữ ký nhị phân): loại
+ * theo MIME và cỡ theo loại (ảnh JPG/PNG/WebP đến 5 MB, video MP4/WebM đến 25 MB). Dùng cho hộp soạn bài và ô soạn
+ * tin nhắn của web, app.
  */
 export function checkMediaFile(file: {
   type: string;

@@ -43,6 +43,7 @@ export * from "./utils/comment-error-text.js";
 export * from "./utils/comment-threads.js";
 export * from "./utils/format-time.js";
 export * from "./utils/initials.js";
+export * from "./utils/media-file.js";
 export * from "./utils/notification-text.js";
 export * from "./utils/post-changes.js";
 export * from "./utils/post-like-state.js";

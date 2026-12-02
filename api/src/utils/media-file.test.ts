@@ -1,6 +1,7 @@
-import { FILE_MESSAGES, LIMITS } from "@xom-nho/api";
 import { describe, expect, it } from "vitest";
-import { checkMediaFile } from "./media-file";
+import { LIMITS } from "../constants/limits.js";
+import { FILE_MESSAGES } from "../constants/messages.js";
+import { checkMediaFile } from "./media-file.js";
 
 describe("checkMediaFile", () => {
   it("ảnh, video đúng loại và cỡ: trả loại", () => {

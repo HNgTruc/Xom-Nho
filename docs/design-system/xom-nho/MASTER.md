@@ -206,7 +206,7 @@ Bộ vẽ riêng (2026-11-12) cho Trang chủ, Chủ đề và danh mục, trong
 - Ô biểu tượng (`CategoryMark` của web): nền badge, biểu tượng màu chữ danh mục (cặp màu mục 2.2, đã đạt tương phản). Menu Chủ đề: ô 32px bo `radius-md`, biểu tượng 20px. Đầu trang danh mục: ô 56px bo `radius-lg`, biểu tượng 30px.
 - Viên Trang chủ, Chủ đề ở header: biểu tượng 18px màu chữ của viên, trước chữ.
 - Luôn là hình trang trí (`aria-hidden`): tên danh mục đi kèm bằng chữ.
-- Thêm biểu tượng: vẽ trong `category-icon.tsx` theo đúng lưới và nét, rồi thêm khóa vào `CATEGORY_ICONS` (`api`).
+- Thêm biểu tượng: vẽ nét trong `@xom-nho/ui/tokens` (`category-glyphs.ts`, chỉ chuỗi `d` của `<path>`, để web và app vẽ cùng hình) theo đúng lưới và nét, rồi thêm khóa vào `CATEGORY_ICONS` (`api`).
 
 ## 7. Thành phần chính
 

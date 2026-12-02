@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  checkMediaFile,
   COMPOSER_MESSAGES,
   ERROR_MESSAGES,
   FILE_MESSAGES,
@@ -17,7 +18,6 @@ import {
 import { isApiError } from "@xom-nho/api/api-client";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { browserApi } from "@/lib/browser-api";
-import { checkMediaFile } from "@/lib/media-file";
 import { mediaUrl } from "@/lib/media-url";
 
 type UploadStatus = "uploading" | "done" | "error";

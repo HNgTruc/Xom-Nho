@@ -2,6 +2,7 @@
 
 import {
   CHAT_MESSAGES,
+  checkMediaFile,
   FILE_MESSAGES,
   LIMITS,
   MEDIA_KINDS,
@@ -19,7 +20,6 @@ import { cn } from "@xom-nho/ui/lib/utils";
 import { CircleAlert, ImagePlus, LoaderCircle, SendHorizontal, Video, X } from "lucide-react";
 import { type ChangeEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { browserApi } from "@/lib/browser-api";
-import { checkMediaFile } from "@/lib/media-file";
 
 interface Attachment {
   key: string;
