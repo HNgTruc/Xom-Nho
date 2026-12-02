@@ -13,7 +13,7 @@ import {
 } from "@xom-nho/api";
 import { isApiError } from "@xom-nho/api/api-client";
 import { useRouter } from "expo-router";
-import { Ellipsis, FileQuestion, Trash2 } from "lucide-react-native";
+import { Ellipsis, FileQuestion, Pencil, Trash2 } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -55,7 +55,7 @@ export const postDetailQueryKey = (slug: string) => ["posts", "detail", slug] as
  * Màn chi tiết bài (`bai-viet/[slug]`, deep link `xomnho://bai-viet/<slug>`; MASTER mục 7 "Trang chi tiết bài",
  * pages/mobile.md). Một tấm `glass-strong`: badge danh mục, tiêu đề, tác giả (avatar 40, tên, giờ đăng · lượt đọc),
  * lý do ẩn cho tác giả, thân bài (Markdown hay chữ thường, Lora), ảnh, video, thẻ, hàng hành động, khối bình luận.
- * Ô bình luận dính đáy, đẩy lên theo bàn phím. Bài của mình có nút "…" (Xóa bài; Sửa bài ở đợt Viết bài).
+ * Ô bình luận dính đáy, đẩy lên theo bàn phím. Bài của mình có nút "…": Sửa bài (màn `sua-bai/[slug]`), Xóa bài.
  */
 export function PostDetailScreen({ slug }: { slug: string }) {
   const { colors } = useTheme();
@@ -308,6 +308,11 @@ function PostDetailBody({ post, viewer }: { post: PostDetail; viewer: { id: stri
         title={POST_MESSAGES.ACTIONS}
         onClose={() => setMenuOpen(false)}
         actions={[
+          {
+            label: POST_MESSAGES.EDIT,
+            icon: <Pencil size={20} color={colors.foreground} strokeWidth={2} />,
+            onPress: () => router.push({ pathname: "/sua-bai/[slug]", params: { slug: post.slug } }),
+          },
           {
             label: POST_MESSAGES.DELETE,
             destructive: true,

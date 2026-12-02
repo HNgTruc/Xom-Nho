@@ -134,7 +134,7 @@ Tiêu chí:
 - [x] Thoát giữa chừng có hỏi lại, không mất bài
 - [x] Thẻ bài hiện lưới ảnh/video (tối đa 4 ô, ô cuối "+N"); trang bài hiện đủ ảnh và video có điều khiển, tua được
 - [x] Sửa, xóa bài của mình (2026-11-12): backend `PATCH`, `DELETE /posts/:id`, xóa cả file trên đĩa; web có menu "…" trên thẻ bài và trang bài, hộp soạn ở chế độ sửa chỉ gửi trường đã đổi (`api/src/utils/post-changes.test.ts`), xóa có hỏi lại
-- [ ] App: màn tạo bài, chọn ảnh/video từ máy
+- [x] App: tab Viết và màn Sửa bài (2026-12-02): chọn nhiều ảnh, video từ thư viện hay chụp ảnh, tải lên ngay, ô xem trước có trạng thái và nút gỡ, chọn danh mục bằng chip; chuyển tab vẫn giữ bài đang viết, "Bỏ bài" hỏi lại; sửa bài quay lại có thay đổi thì hỏi. Kiểm tra file dùng chung `checkMediaFile` (`api/src/utils/media-file.ts`)
 - [x] Dọn file đã tải lên mà không gắn bài (2026-11-12): mỗi giờ xóa file quá 1 ngày chưa gắn bài, giữ ảnh đại diện (`files-cleanup.e2e-spec.ts`)
 
 ### 2.4 Danh mục và tag 🌐📱

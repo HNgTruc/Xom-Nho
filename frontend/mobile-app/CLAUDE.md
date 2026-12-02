@@ -23,6 +23,7 @@ app/                            CHỈ định tuyến (mỗi file là một màn
 │   ├── viet-bai.tsx
 │   └── ca-nhan.tsx
 ├── bai-viet/[slug].tsx
+├── sua-bai/[slug].tsx          sửa bài của mình (mở từ nút "…" ở chi tiết bài)
 ├── danh-muc/[slug].tsx
 ├── u/[username].tsx
 └── (auth)/dang-nhap.tsx, dang-ky.tsx
@@ -30,7 +31,7 @@ src/
 ├── features/
 │   ├── posts/                  components/, api/ (query hooks), hooks/, lib/ (markdown.ts: tách Markdown an toàn)
 │   ├── comments/               khối bình luận, ô bình luận dính đáy (logic cây bình luận dùng chung ở @xom-nho/api)
-│   ├── editor/
+│   ├── editor/                 form soạn bài dùng chung tab Viết và Sửa bài; hooks/ (trạng thái form, chọn ảnh từ máy), lib/picked-file.ts
 │   ├── auth/
 │   ├── search/
 │   └── profile/
@@ -38,6 +39,7 @@ src/
 │   ├── app-backdrop.tsx        ảnh nền biển sau mọi màn
 │   ├── glass.tsx               GlassPanel (thẻ, form), GlassBar (thanh tab, header: làm mờ thật trên iOS)
 │   ├── floating-tab-bar.tsx    thanh tab nổi; tab-chrome.tsx: co lại khi cuộn; tab-header.tsx, tab-screen.tsx
+│   ├── action-sheet.tsx        bảng chọn trượt từ đáy; category-icon.tsx: biểu tượng danh mục (nét từ @xom-nho/ui/tokens)
 │   ├── app-button.tsx, text-field.tsx, avatar.tsx, back-button.tsx, empty-state.tsx, error-state.tsx, logo-mark.tsx, rise-in.tsx
 ├── hooks/
 │   └── use-media-source.ts     nguồn ảnh, video kèm cookie phiên (chỉ cho file trên backend)

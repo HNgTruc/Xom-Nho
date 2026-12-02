@@ -27,6 +27,8 @@ export function TabScreen({ children }: { children: ReactNode }) {
         onScroll={onScroll}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
+        // iOS: ô đang gõ (form Viết bài) không bị bàn phím che; Android tự co màn khi mở bàn phím
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={[
           styles.content,
           { paddingTop: insets.top, paddingBottom: insets.bottom },

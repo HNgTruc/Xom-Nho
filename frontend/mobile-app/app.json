@@ -34,7 +34,15 @@
         }
       ],
       "expo-secure-store",
-      "expo-video"
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Xóm Nhỏ cần mở thư viện ảnh để bạn đăng ảnh, video lên bài viết.",
+          "cameraPermission": "Xóm Nhỏ cần dùng máy ảnh để bạn chụp ảnh đăng lên bài viết.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
