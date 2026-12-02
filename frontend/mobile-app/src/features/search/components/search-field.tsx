@@ -1,13 +1,7 @@
 import { LIMITS, SEARCH_MESSAGES } from "@xom-nho/api";
 import { Search, X } from "lucide-react-native";
 import { type Ref, useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  TextInput,
-  type TextInputInstance,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, TextInput, type TextInputInstance, View } from "react-native";
 import { radius, space, text } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 

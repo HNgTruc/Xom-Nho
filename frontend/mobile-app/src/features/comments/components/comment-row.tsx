@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Avatar } from "@/components/avatar";
+import { UserLink } from "@/components/user-link";
 import { font, radius, space, text } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 
@@ -85,12 +86,17 @@ export function CommentRow({
 
   return (
     <View style={[styles.row, hidden ? styles.hidden : null]}>
-      <Avatar user={comment.author} size={32} self={own} />
+      {/* Avatar, tên mở hồ sơ người bình luận (chốt 2026-12-02); avatar 32 + hitSlop đủ vùng chạm 44 */}
+      <UserLink user={comment.author} hitSlop={6}>
+        <Avatar user={comment.author} size={32} self={own} />
+      </UserLink>
       <View style={styles.main}>
         <View style={styles.meta}>
-          <Text style={[text.sm, font.semibold, { color: colors.foreground }]}>
-            {comment.author.name}
-          </Text>
+          <UserLink user={comment.author} hitSlop={{ top: 12, bottom: 12 }} hiddenFromReader>
+            <Text style={[text.sm, font.semibold, { color: colors.foreground }]}>
+              {comment.author.name}
+            </Text>
+          </UserLink>
           <Text style={[text.sm, { color: colors.mutedForeground }]}>
             {formatRelativeTime(comment.createdAt, now)}
             {comment.editedAt ? ` · ${COMMENT_MESSAGES.EDITED}` : ""}

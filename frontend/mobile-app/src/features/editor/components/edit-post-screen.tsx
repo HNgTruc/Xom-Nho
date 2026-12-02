@@ -19,7 +19,7 @@ import { BackButton } from "@/components/back-button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { useMe } from "@/features/auth";
-import { FEED_QUERY_KEY } from "@/features/posts/api/use-feed";
+import { invalidatePostLists } from "@/features/posts/api/invalidate-post-lists";
 import { useCategories } from "@/features/posts/api/use-categories";
 import { postDetailQueryKey } from "@/features/posts/components/post-detail-screen";
 import { api } from "@/lib/api";
@@ -135,7 +135,7 @@ function EditPostBody({
     );
     if (!updated) return;
     queryClient.setQueryData(postDetailQueryKey(post.slug), updated.data);
-    void queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY });
+    void invalidatePostLists(queryClient);
     // Đã lưu: rời màn không hỏi lại
     disablePrevention();
     if (router.canGoBack()) router.back();

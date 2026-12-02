@@ -1,4 +1,4 @@
-import { colors, fontSize, glass } from "@xom-nho/ui/tokens";
+import { colors, fontSize, glass, statusColors } from "@xom-nho/ui/tokens";
 import { describe, expect, it } from "vitest";
 import {
   categoryBadgeColors,
@@ -7,6 +7,7 @@ import {
   getColors,
   glassColors,
   solidGlass,
+  statusBadgeColors,
   text,
   toRgba,
 } from "./index";
@@ -53,6 +54,12 @@ describe("theme của app", () => {
       fg: colors.dark.foreground,
       bg: colors.dark.muted,
     });
+  });
+
+  it("màu badge trạng thái theo chế độ; khóa lạ thì dùng màu bản nháp", () => {
+    expect(statusBadgeColors("hidden", "light")).toEqual(statusColors.hidden.light);
+    expect(statusBadgeColors("rejected", "dark")).toEqual(statusColors.rejected.dark);
+    expect(statusBadgeColors("scheduled", "dark")).toEqual(statusColors.draft.dark);
   });
 
   it("tắt kính: đủ mọi lớp kính, khung là background, tấm là card đặc", () => {

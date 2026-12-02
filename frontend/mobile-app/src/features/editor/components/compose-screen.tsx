@@ -8,7 +8,7 @@ import { AppButton } from "@/components/app-button";
 import { ErrorState } from "@/components/error-state";
 import { TabScreen } from "@/components/tab-screen";
 import { useMe } from "@/features/auth";
-import { FEED_QUERY_KEY } from "@/features/posts/api/use-feed";
+import { invalidatePostLists } from "@/features/posts/api/invalidate-post-lists";
 import { useCategories } from "@/features/posts/api/use-categories";
 import { api } from "@/lib/api";
 import { useTheme } from "@/theme/use-theme";
@@ -44,7 +44,7 @@ export function ComposeScreen() {
     );
     if (!created) return;
     editor.reset();
-    await queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY });
+    await invalidatePostLists(queryClient);
     router.navigate({ pathname: "/", params: { posted: created.data.id } });
   }
 

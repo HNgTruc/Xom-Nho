@@ -1,3 +1,3 @@
-import { MeScreen } from "@/features/profile/components/me-screen";
+import { MyProfileScreen } from "@/features/profile/components/my-profile-screen";
 
-export default MeScreen;
+export default MyProfileScreen;

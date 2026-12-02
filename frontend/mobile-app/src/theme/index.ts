@@ -14,6 +14,8 @@ import {
   radius,
   space,
   stagger,
+  statusColors,
+  type StatusColor,
 } from "@xom-nho/ui/tokens";
 
 /**
@@ -146,6 +148,17 @@ export function categoryBadgeColors(key: string, scheme: ColorScheme): { fg: str
   if (Object.hasOwn(categoryColors, key)) return categoryColors[key as CategoryColor][scheme];
   const c = getColors(scheme);
   return { fg: c.foreground, bg: c.muted };
+}
+
+/**
+ * Cặp màu badge trạng thái bài (MASTER 2.3) theo chế độ: `draft`, `pending`, `published`, `rejected`, `hidden`.
+ * Khóa lạ: màu của bản nháp. Badge trạng thái luôn kèm chữ và biểu tượng.
+ */
+export function statusBadgeColors(key: string, scheme: ColorScheme): { fg: string; bg: string } {
+  const tone = Object.hasOwn(statusColors, key)
+    ? statusColors[key as StatusColor]
+    : statusColors.draft;
+  return tone[scheme];
 }
 
 /** Chuyển động (MASTER mục 5): thời gian (ms), đường cong cho `Easing.bezier`, bậc hiện ra lần lượt. */

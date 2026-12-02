@@ -1,4 +1,9 @@
-import { formatDateTime, type PostListItem } from "@xom-nho/api";
+import {
+  formatDateTime,
+  type MyPostListItem,
+  POST_STATUSES,
+  type PostListItem,
+} from "@xom-nho/api";
 import { useRouter } from "expo-router";
 import { memo } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
@@ -11,6 +16,7 @@ import { LatestComments } from "./latest-comments";
 import { PostEngagement } from "./post-engagement";
 import { mediaSummary } from "../lib/media-summary";
 import { PostMediaGrid } from "./post-media-grid";
+import { PostStatusNote } from "./post-status-note";
 
 /** Câu đọc cho trình đọc màn hình khi bấm mở bài: tiêu đề, hay đầu nội dung với bài không tiêu đề. */
 function openLabel(post: PostListItem): string {
@@ -25,19 +31,26 @@ function openLabel(post: PostListItem): string {
  * rồi tiêu đề + tóm tắt 2 dòng, hay đầu nội dung 4 dòng khi không có tiêu đề; lưới ảnh, video; thẻ; hàng hành động;
  * tối đa 2 bình luận xem trước. Phần trên (tác giả tới thẻ) là một vùng bấm mở bài; các nút bên dưới bấm riêng.
  * Bọc `memo`: `now` phải ổn định (feed chỉ đổi khi kéo để làm mới).
+ * `moderation` (bài của tôi, `GET /me/posts`, như web): bài chưa đăng hay đang ẩn có hộp trạng thái kèm lý do dưới
+ * hàng tác giả, giờ lấy theo lúc tạo, không có hàng Thích, Chia sẻ (không thích được bài chưa đăng).
  */
 export const PostCard = memo(function PostCard({
   post,
   now,
   viewerId,
+  moderation,
 }: {
   post: PostListItem;
   now: Date;
   viewerId?: string;
+  /** Trạng thái, lý do, lúc tạo: chỉ có ở danh sách bài của tôi */
+  moderation?: Pick<MyPostListItem, "status" | "rejectReason" | "createdAt">;
 }) {
   const { colors } = useTheme();
   const router = useRouter();
   const open = () => router.push({ pathname: "/bai-viet/[slug]", params: { slug: post.slug } });
+  const postedAt = post.publishedAt ?? moderation?.createdAt;
+  const closed = moderation !== undefined && moderation.status !== POST_STATUSES.PUBLISHED;
 
   return (
     <GlassPanel style={styles.card}>
@@ -56,14 +69,16 @@ export const PostCard = memo(function PostCard({
             <Text style={[text.base, font.semibold, { color: colors.foreground }]}>
               {post.author.name}
             </Text>
-            {post.publishedAt ? (
+            {postedAt ? (
               <Text style={[text.sm, { color: colors.mutedForeground }]}>
-                {formatDateTime(post.publishedAt, now)}
+                {formatDateTime(postedAt, now)}
               </Text>
             ) : null}
           </View>
           <CategoryBadge category={post.category} />
         </View>
+
+        {moderation ? <PostStatusNote post={moderation} /> : null}
 
         {post.title ? (
           <View style={styles.textBlock}>
@@ -96,19 +111,21 @@ export const PostCard = memo(function PostCard({
         ) : null}
       </Pressable>
 
-      <PostEngagement
-        postId={post.id}
-        slug={post.slug}
-        shareTitle={post.title || `Bài của ${post.author.name}`}
-        like={{
-          liked: post.likedByMe,
-          likeCount: post.likeCount,
-          disliked: post.dislikedByMe,
-          dislikeCount: post.dislikeCount,
-        }}
-        commentCount={post.commentCount}
-        onOpenComments={open}
-      />
+      {closed ? null : (
+        <PostEngagement
+          postId={post.id}
+          slug={post.slug}
+          shareTitle={post.title || `Bài của ${post.author.name}`}
+          like={{
+            liked: post.likedByMe,
+            likeCount: post.likeCount,
+            disliked: post.dislikedByMe,
+            dislikeCount: post.dislikeCount,
+          }}
+          commentCount={post.commentCount}
+          onOpenComments={open}
+        />
+      )}
       <LatestComments comments={post.latestComments} />
     </GlassPanel>
   );

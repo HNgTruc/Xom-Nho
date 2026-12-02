@@ -25,7 +25,7 @@ app/                            CHỈ định tuyến (mỗi file là một màn
 ├── bai-viet/[slug].tsx
 ├── sua-bai/[slug].tsx          sửa bài của mình (mở từ nút "…" ở chi tiết bài)
 ├── danh-muc/[slug].tsx
-├── u/[username].tsx
+├── u/[username].tsx            hồ sơ người khác (mở từ avatar, tên ở chi tiết bài và bình luận)
 └── (auth)/dang-nhap.tsx, dang-ky.tsx
 src/
 ├── features/
@@ -34,12 +34,13 @@ src/
 │   ├── editor/                 form soạn bài dùng chung tab Viết và Sửa bài; hooks/ (trạng thái form, chọn ảnh từ máy), lib/picked-file.ts
 │   ├── auth/
 │   ├── search/                 tab Tìm kiếm: ô tìm trong header, lọc danh mục, kết quả cuộn vô hạn
-│   └── profile/
+│   └── profile/                tab Cá nhân (hồ sơ của mình, bài của tôi, Đăng xuất), hồ sơ người khác
 ├── components/                 viết bằng React Native, style từ theme:
 │   ├── app-backdrop.tsx        ảnh nền biển sau mọi màn
 │   ├── glass.tsx               GlassPanel (thẻ, form), GlassBar (thanh tab, header: làm mờ thật trên iOS)
 │   ├── floating-tab-bar.tsx    thanh tab nổi; tab-chrome.tsx: co lại khi cuộn; tab-header.tsx, tab-screen.tsx
 │   ├── load-more-footer.tsx    chân danh sách cuộn vô hạn ("Đang tải thêm…", thử lại)
+│   ├── segmented-tabs.tsx      thanh chọn dạng viên trượt; user-link.tsx: vùng bấm mở hồ sơ
 │   ├── action-sheet.tsx        bảng chọn trượt từ đáy; category-icon.tsx: biểu tượng danh mục (nét từ @xom-nho/ui/tokens)
 │   ├── app-button.tsx, text-field.tsx, avatar.tsx, back-button.tsx, empty-state.tsx, error-state.tsx, logo-mark.tsx, rise-in.tsx
 ├── hooks/

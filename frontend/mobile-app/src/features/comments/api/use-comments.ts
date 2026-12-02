@@ -7,7 +7,7 @@ import {
   replaceComment,
 } from "@xom-nho/api";
 import { useCallback } from "react";
-import { FEED_QUERY_KEY } from "@/features/posts/api/use-feed";
+import { invalidatePostLists } from "@/features/posts/api/invalidate-post-lists";
 import { api } from "@/lib/api";
 
 export const commentsQueryKey = (postId: string) => ["comments", postId] as const;
@@ -31,7 +31,7 @@ export function useComments(postId: string | undefined) {
       queryClient.setQueryData<CommentThread[]>(commentsQueryKey(postId), (current) =>
         change(current ?? []),
       );
-      void queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY, refetchType: "none" });
+      void invalidatePostLists(queryClient, { lazy: true });
     },
     [postId, queryClient],
   );

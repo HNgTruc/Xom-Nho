@@ -36,6 +36,7 @@ Tiêu chí:
 
 - [x] Chưa có ảnh bìa thì hiện nền mặc định, chưa có ảnh đại diện thì hiện chữ cái đầu (web 2026-11-27)
 - [x] Số bạn bè chỉ đếm lời mời đã chấp nhận (backend 2026-11-15, web hiện số và đổi ngay khi bấm 2026-11-27)
+- [x] App (2026-12-02): tab Cá nhân là hồ sơ của mình (ảnh bìa, ảnh đại diện, thông tin, số bài, số bạn bè; nút "…" có Đăng xuất; ô tạo bài; bài của tôi tab Tất cả / Đang ẩn kèm lý do), màn `u/[username]` cho hồ sơ người khác (mở từ avatar, tên ở chi tiết bài và bình luận). Nút Kết bạn, Nhắn tin, Cài đặt ở giai đoạn 6b
 - [ ] Hồ sơ của người bị cấm vẫn xem được nhưng không kết bạn, không nhắn tin được (kết bạn: web ẩn nút khi `canRequest: false`, xong 2026-11-27; nhắn tin: giai đoạn 4c, nút Nhắn tin chưa hiện)
 
 ### 1.4 Cài đặt tài khoản 🌐📱

@@ -30,6 +30,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActionSheet } from "@/components/action-sheet";
 import { Avatar } from "@/components/avatar";
+import { UserLink } from "@/components/user-link";
 import { BackButton } from "@/components/back-button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -41,7 +42,7 @@ import { CommentSection } from "@/features/comments/components/comment-section";
 import { api } from "@/lib/api";
 import { font, layout, radius, space, text } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import { FEED_QUERY_KEY } from "../api/use-feed";
+import { invalidatePostLists } from "../api/invalidate-post-lists";
 import { firstViewThisSession } from "../lib/view-once";
 import { CategoryBadge } from "./category-badge";
 import { MarkdownView, PlainContent } from "./markdown-view";
@@ -152,7 +153,7 @@ function PostDetailBody({ post, viewer }: { post: PostDetail; viewer: { id: stri
           api.posts
             .remove(post.id)
             .then(() => {
-              void queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY });
+              void invalidatePostLists(queryClient);
               queryClient.removeQueries({ queryKey: postDetailQueryKey(post.slug) });
               router.replace("/");
             })
@@ -200,11 +201,21 @@ function PostDetailBody({ post, viewer }: { post: PostDetail; viewer: { id: stri
           ) : null}
 
           <View style={styles.author}>
-            <Avatar user={post.author} size={40} self={own} />
+            {/* Avatar, tên mở hồ sơ tác giả (chốt 2026-12-02) */}
+            <UserLink user={post.author} hitSlop={4}>
+              <Avatar user={post.author} size={40} self={own} />
+            </UserLink>
             <View style={styles.authorText}>
-              <Text style={[text.base, font.medium, { color: colors.foreground }]}>
-                {post.author.name}
-              </Text>
+              <UserLink
+                user={post.author}
+                hitSlop={{ top: 10, bottom: 10 }}
+                hiddenFromReader
+                style={styles.authorName}
+              >
+                <Text style={[text.base, font.medium, { color: colors.foreground }]}>
+                  {post.author.name}
+                </Text>
+              </UserLink>
               <Text style={[text.sm, { color: colors.mutedForeground }]}>
                 {post.publishedAt ? `${formatDateTime(post.publishedAt, now)} · ` : ""}
                 {numberFormat.format(post.viewCount)} lượt đọc
@@ -311,7 +322,8 @@ function PostDetailBody({ post, viewer }: { post: PostDetail; viewer: { id: stri
           {
             label: POST_MESSAGES.EDIT,
             icon: <Pencil size={20} color={colors.foreground} strokeWidth={2} />,
-            onPress: () => router.push({ pathname: "/sua-bai/[slug]", params: { slug: post.slug } }),
+            onPress: () =>
+              router.push({ pathname: "/sua-bai/[slug]", params: { slug: post.slug } }),
           },
           {
             label: POST_MESSAGES.DELETE,
@@ -342,6 +354,7 @@ const styles = StyleSheet.create({
   panel: { padding: space[4], gap: space[4] },
   author: { flexDirection: "row", alignItems: "center", gap: space[3] },
   authorText: { flex: 1 },
+  authorName: { alignSelf: "flex-start" },
   note: { borderWidth: 1, borderRadius: radius.md, padding: space[3] },
   tags: { flexDirection: "row", flexWrap: "wrap", columnGap: space[3], rowGap: space[1] },
   comments: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space[4], gap: space[3] },

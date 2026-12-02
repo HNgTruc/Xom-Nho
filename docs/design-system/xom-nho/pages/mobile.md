@@ -18,7 +18,7 @@
   - Chạm xuống một tab: viên trượt sang tab đó ngay (320ms, `cubic-bezier(0.2, 0, 0, 1)`), rồi mới chuyển màn hình.
   - Vào màn hình: viên nảy nhẹ (scale 0.72 → 1.04 → 1, 460ms).
   - Cuộn xuống quá 48 (mỗi lần lệch ≥ 6): thanh thu còn `scale(0.86)` neo đáy giữa, nhãn mờ hẳn, biểu tượng dời xuống giữa ô; header trượt lên ẩn (`translateY(-100%)`). Cuộn lên: hiện lại đủ. Nhãn chỉ tạm ẩn khi đang cuộn xuống, vẫn đọc được bằng trình đọc màn hình.
-- Thanh chọn dạng viên trong màn hình (sắp xếp feed, Bài viết / Bản nháp ở hồ sơ) dùng cùng kiểu viên trượt; các ô bằng nhau (104, 112). Thanh lọc danh mục ở Tìm kiếm (chip dài ngắn khác nhau, cuộn ngang) giữ đổi màu tức thì, không trượt.
+- Thanh chọn dạng viên trong màn hình (sắp xếp feed, Tất cả / Đang ẩn ở hồ sơ) dùng cùng kiểu viên trượt (`src/components/segmented-tabs.tsx`); các ô bằng nhau (140 cho "Nhiều người đọc", 112 ở hồ sơ). Thanh lọc danh mục ở Tìm kiếm (chip dài ngắn khác nhau, cuộn ngang) giữ đổi màu tức thì, không trượt.
 - Làm bằng `Animated` có sẵn của React Native (`useNativeDriver: true`), không cần thêm thư viện.
 - Code (đợt 6.1, 2026-12-01): `src/components/floating-tab-bar.tsx` (thanh tab tự vẽ cho `Tabs` của `expo-router/js-tabs`, phát `tabPress` như thanh mặc định), `tab-chrome.tsx` (trạng thái co lại dùng chung cho header và thanh tab), `tab-header.tsx`, `tab-screen.tsx` (khung một màn trong tab, chừa chỗ header và thanh tab). Bật Reduce Motion thì header và thanh tab **không co** khi cuộn. Bàn phím mở thì ẩn thanh tab.
 - **Header của tab** (chốt 2026-12-01): thanh `glass-bar` dính trên cùng, chỉ có viên logo không viền ("xn" 28 + "Xóm Nhỏ"). Nút Tin nhắn, Thông báo thêm ở giai đoạn 6b. Riêng tab Tìm kiếm, ô tìm thay cho viên logo (chốt 2026-12-02).
@@ -129,6 +129,17 @@ Theo bản demo "Tìm kiếm", chốt 2026-12-02:
 - **Kết quả dùng thẻ bài như Trang chủ** (`PostCard`), cách nhau 12, cuộn vô hạn 10 bài một lần với chân "Đang tải thêm…", kéo để làm mới. Đang tìm từ khóa mới: kết quả cũ mờ 50% tới khi có kết quả mới, không nháy trắng. Từ khóa hay danh mục mới thì về đầu danh sách.
 - Trạng thái: chưa gõ (khung trống kính lúp, "Tìm kiếm", câu nhắc như web), đang tải (2 khung chờ thẻ bài), lỗi (câu lỗi + Thử lại), không có kết quả (biểu tượng `SearchX`, câu mẫu "Không thấy bài nào khớp …"; đang lọc danh mục thì thêm "Bạn đang lọc theo danh mục …" và nút viền "Tìm trong tất cả" bỏ lọc). Chuyển tab vẫn giữ từ khóa và kết quả.
 - Code: `features/search/` (`search-screen.tsx`, `search-field.tsx`, `category-filter.tsx`; `api/use-search.ts`; `lib/search-term.ts` chuẩn hóa từ khóa). `TabHeader` nhận `children` thay cho viên logo.
+
+### Màn Hồ sơ (đợt Hồ sơ, 2026-12-02)
+
+Theo bản demo "Cá nhân", chốt 2026-12-02:
+
+- **Đầu hồ sơ** (`features/profile/components/profile-header.tsx`): tấm `glass` bo `radius-xl`, ảnh bìa 3:1 (chưa có hay lỗi: nền `accent`, chế độ tối `accent` 25% cho khỏi chói; có ảnh thì chế độ tối phủ đen 25%), ảnh đại diện 96 viền `card` 4 đè nửa lên mép ảnh bìa, tên 24/700, @username 14 `muted-foreground` và badge vai trò `accent` 12/600, giới thiệu 16, rồi một hàng gói dòng: nơi ở (`MapPin`), "Tham gia {ngày}", "N bài viết", "N bạn bè" (chữ 14 `muted-foreground`, số đậm `foreground`).
+- **Tab Cá nhân là hồ sơ của mình**: header logo như các tab; nút **"…" tròn 44 đen 60% ở góc trên phải ảnh bìa** mở bảng chọn "Tài khoản" có **Đăng xuất** (hỏi lại "Đăng xuất khỏi Xóm Nhỏ?", "Ở lại" / "Đăng xuất"); giai đoạn 6b thêm Cài đặt, Bạn bè vào bảng này. Dưới đầu hồ sơ là **ô tạo bài một hàng** như Trang chủ (mở tab Viết), rồi tab **Tất cả / Đang ẩn** (viên trượt, ô 112), rồi bài của tôi (mọi trạng thái, mới tạo trước).
+- Thẻ bài như Trang chủ; **bài chưa đăng hay đang ẩn** có hộp trạng thái dưới hàng tác giả: badge trạng thái (màu MASTER 2.3, chữ + biểu tượng) và câu giải thích; bị trưởng xóm ẩn kèm lý do hay bị từ chối thì hộp viền và chữ `destructive` trên nền `destructive` 10%. Bài này không có hàng Thích, Chia sẻ; giờ lấy theo lúc tạo. Trang trống: "Bạn chưa đăng bài nào…" hay "Không có bài nào của bạn đang bị ẩn."
+- Hồ sơ chưa tải được: khung lỗi có Thử lại, kèm trạng thái kết nối backend và nút "Đăng xuất" (không có ảnh bìa để đặt nút "…").
+- **Hồ sơ người khác** (`u/[username]`): màn đẩy lên, nút quay lại tròn 44, đầu hồ sơ (không có nút "…"), rồi bài đã đăng của người đó, trống thì "Hàng xóm này chưa đăng bài nào." Mở từ **avatar, tên tác giả ở màn chi tiết bài và ở bình luận** (`src/components/user-link.tsx`); thẻ bài ở bảng tin giữ nguyên (bấm phần trên là mở bài). Mở hồ sơ của chính mình thì chuyển sang tab Cá nhân. Nút Kết bạn, Nhắn tin thêm ở 6b.
+- Cả hai màn cuộn vô hạn, kéo để làm mới. Đăng, sửa, xóa bài thì làm mới mọi danh sách và số bài (`features/posts/api/invalidate-post-lists.ts`).
 
 ## Kính mờ (MASTER 2.4)
 
