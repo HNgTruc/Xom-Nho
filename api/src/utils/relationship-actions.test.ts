@@ -1,6 +1,7 @@
-import type { Relationship } from "@xom-nho/api";
 import { describe, expect, it } from "vitest";
-import { canBlock, relationshipView } from "./relationship-actions";
+import { FRIEND_MESSAGES } from "../constants/messages.js";
+import type { Relationship } from "../types/friend.js";
+import { canBlock, FRIEND_ACTION_DONE, relationshipView } from "./relationship-actions.js";
 
 const rel = (patch: Partial<Relationship> = {}): Relationship => ({
   status: "none",
@@ -59,5 +60,21 @@ describe("relationshipView", () => {
     const status = "following" as Relationship["status"];
     expect(relationshipView(rel({ status }))).toEqual({ kind: "add" });
     expect(relationshipView(rel({ status, canRequest: false }))).toEqual({ kind: "hidden" });
+  });
+});
+
+describe("FRIEND_ACTION_DONE", () => {
+  it("kết bạn và chấp nhận cùng gọi PUT nhưng báo khác nhau", () => {
+    expect(FRIEND_ACTION_DONE.add).toBe(FRIEND_MESSAGES.REQUEST_SENT);
+    expect(FRIEND_ACTION_DONE.accept).toBe(FRIEND_MESSAGES.ACCEPTED);
+  });
+
+  it("ba thao tác DELETE có ba câu khác nhau", () => {
+    const texts = new Set([
+      FRIEND_ACTION_DONE.cancel,
+      FRIEND_ACTION_DONE.decline,
+      FRIEND_ACTION_DONE.unfriend,
+    ]);
+    expect(texts.size).toBe(3);
   });
 });

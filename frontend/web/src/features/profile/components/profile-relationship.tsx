@@ -1,6 +1,12 @@
 "use client";
 
-import { CHAT_MESSAGES, FRIEND_MESSAGES, type FriendshipState } from "@xom-nho/api";
+import {
+  CHAT_MESSAGES,
+  canBlock,
+  FRIEND_MESSAGES,
+  type FriendshipState,
+  relationshipView,
+} from "@xom-nho/api";
 import { isApiError } from "@xom-nho/api/api-client";
 import { Button } from "@xom-nho/ui/components/button";
 import {
@@ -29,7 +35,6 @@ import { FriendConfirmDialog } from "@/components/common/friend-confirm-dialog";
 import { browserApi } from "@/lib/browser-api";
 import { FRIEND_ACTIONS, type FriendAction, friendErrorText } from "@/lib/friend-actions";
 import { numberFormat } from "@/lib/format";
-import { canBlock, relationshipView } from "../lib/relationship-actions";
 
 type RelationshipContextValue = {
   state: FriendshipState;

@@ -1,8 +1,10 @@
-import { type Relationship, RELATIONSHIP_STATUSES, toRelationshipStatus } from "@xom-nho/api";
+import { RELATIONSHIP_STATUSES, toRelationshipStatus } from "../constants/friendship.js";
+import { FRIEND_MESSAGES } from "../constants/messages.js";
+import type { Relationship } from "../types/friend.js";
 
 /**
- * Nút quan hệ trên hồ sơ (docs/tinh-nang.md mục 1.3, 1.5), suy từ `PublicProfile.relationship`:
- * - `self`: hồ sơ của mình, nút Sửa hồ sơ
+ * Nút quan hệ trên hồ sơ (docs/tinh-nang.md mục 1.3, 1.5; web và app), suy từ `PublicProfile.relationship`:
+ * - `self`: hồ sơ của mình (web: nút Sửa hồ sơ; app: không có nút)
  * - `blocked`: mình đang chặn người này, nút Bỏ chặn (thay cho Kết bạn)
  * - `friends`: nút Bạn bè mở menu Hủy kết bạn
  * - `outgoing`: mình đã mời, nút Hủy lời mời
@@ -44,3 +46,21 @@ export function relationshipView(relationship: Relationship): RelationshipView {
 export function canBlock(view: RelationshipView): boolean {
   return view.kind !== "self" && view.kind !== "blocked";
 }
+
+/**
+ * Thao tác kết bạn, chặn (docs/api.md mục "Bạn bè, chặn"). Kết bạn và chấp nhận cùng là `PUT /friends/:userId`;
+ * hủy lời mời, từ chối, hủy kết bạn cùng là `DELETE`, chỉ khác câu báo.
+ */
+export type FriendAction =
+  "add" | "accept" | "cancel" | "decline" | "unfriend" | "block" | "unblock";
+
+/** Câu báo sau khi thao tác xong (trình đọc màn hình đọc lên; dòng trong danh sách bạn bè hiện thay cho nút). */
+export const FRIEND_ACTION_DONE: Record<FriendAction, string> = {
+  add: FRIEND_MESSAGES.REQUEST_SENT,
+  accept: FRIEND_MESSAGES.ACCEPTED,
+  cancel: FRIEND_MESSAGES.REQUEST_CANCELLED,
+  decline: FRIEND_MESSAGES.DECLINED,
+  unfriend: FRIEND_MESSAGES.UNFRIENDED,
+  block: FRIEND_MESSAGES.BLOCKED,
+  unblock: FRIEND_MESSAGES.UNBLOCKED,
+};
