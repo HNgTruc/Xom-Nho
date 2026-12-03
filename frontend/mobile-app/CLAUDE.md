@@ -25,7 +25,8 @@ app/                            CHỈ định tuyến (mỗi file là một màn
 ├── bai-viet/[slug].tsx
 ├── sua-bai/[slug].tsx          sửa bài của mình (mở từ nút "…" ở chi tiết bài)
 ├── danh-muc/[slug].tsx
-├── u/[username].tsx            hồ sơ người khác (mở từ avatar, tên ở chi tiết bài và bình luận)
+├── u/[username].tsx            hồ sơ người khác (mở từ avatar, tên ở chi tiết bài và bình luận), có nút kết bạn, Chặn
+├── ban-be.tsx                  bạn bè, lời mời (mở từ nút "…" ở tab Cá nhân)
 └── (auth)/dang-nhap.tsx, dang-ky.tsx
 src/
 ├── features/
@@ -34,7 +35,8 @@ src/
 │   ├── editor/                 form soạn bài dùng chung tab Viết và Sửa bài; hooks/ (trạng thái form, chọn ảnh từ máy), lib/picked-file.ts
 │   ├── auth/
 │   ├── search/                 tab Tìm kiếm: ô tìm trong header, lọc danh mục, kết quả cuộn vô hạn
-│   └── profile/                tab Cá nhân (hồ sơ của mình, bài của tôi, Đăng xuất), hồ sơ người khác
+│   ├── profile/                tab Cá nhân (hồ sơ của mình, bài của tôi, Đăng xuất), hồ sơ người khác
+│   └── friends/                nút kết bạn, chặn trên hồ sơ; màn Bạn bè; logic chọn nút dùng chung ở @xom-nho/api
 ├── components/                 viết bằng React Native, style từ theme:
 │   ├── app-backdrop.tsx        ảnh nền biển sau mọi màn
 │   ├── glass.tsx               GlassPanel (thẻ, form), GlassBar (thanh tab, header: làm mờ thật trên iOS)

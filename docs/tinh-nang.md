@@ -13,7 +13,7 @@ Tiêu chí:
 
 - [ ] Email trùng báo lỗi rõ bằng tiếng Việt
 - [ ] Sai mật khẩu nhiều lần bị chặn tạm thời
-- [ ] Đóng mở lại app vẫn còn đăng nhập
+- [ ] Đóng mở lại app vẫn còn đăng nhập (code có từ giai đoạn 2: phiên lưu bằng `expo-secure-store`; chưa thử trên điện thoại thật)
 - [ ] Tài khoản bị cấm không đăng nhập được, có thông báo lý do
 
 ### 1.2 Đăng nhập Google, GitHub 🌐📱
@@ -36,8 +36,9 @@ Tiêu chí:
 
 - [x] Chưa có ảnh bìa thì hiện nền mặc định, chưa có ảnh đại diện thì hiện chữ cái đầu (web 2026-11-27)
 - [x] Số bạn bè chỉ đếm lời mời đã chấp nhận (backend 2026-11-15, web hiện số và đổi ngay khi bấm 2026-11-27)
-- [x] App (2026-12-02): tab Cá nhân là hồ sơ của mình (ảnh bìa, ảnh đại diện, thông tin, số bài, số bạn bè; nút "…" có Đăng xuất; ô tạo bài; bài của tôi tab Tất cả / Đang ẩn kèm lý do), màn `u/[username]` cho hồ sơ người khác (mở từ avatar, tên ở chi tiết bài và bình luận). Nút Kết bạn, Nhắn tin, Cài đặt ở giai đoạn 6b
-- [ ] Hồ sơ của người bị cấm vẫn xem được nhưng không kết bạn, không nhắn tin được (kết bạn: web ẩn nút khi `canRequest: false`, xong 2026-11-27; nhắn tin: giai đoạn 4c, nút Nhắn tin chưa hiện)
+- [x] App (2026-12-02): tab Cá nhân là hồ sơ của mình (ảnh bìa, ảnh đại diện, thông tin, số bài, số bạn bè; nút "…" có Đăng xuất; ô tạo bài; bài của tôi tab Tất cả / Đang ẩn kèm lý do), màn `u/[username]` cho hồ sơ người khác (mở từ avatar, tên ở chi tiết bài và bình luận). Nút Nhắn tin, Cài đặt ở giai đoạn 6b
+- [x] App (2026-12-03): hồ sơ người khác có hàng nút Kết bạn, Hủy lời mời, Chấp nhận / Từ chối, Bạn bè (bảng chọn Hủy kết bạn, hỏi lại), Bỏ chặn; nút "…" trên ảnh bìa có Chặn (hỏi lại); số bạn bè đổi ngay khi bấm
+- [ ] Hồ sơ của người bị cấm vẫn xem được nhưng không kết bạn, không nhắn tin được (kết bạn: web ẩn nút khi `canRequest: false`, xong 2026-11-27, app 2026-12-03; nhắn tin: web có nút Nhắn tin từ 2026-11-30, backend trả 403 khi nhắn cho người bị cấm; app thêm ở đợt Tin nhắn)
 
 ### 1.4 Cài đặt tài khoản 🌐📱
 
@@ -64,6 +65,7 @@ Tiêu chí:
 - [x] A mời B trong lúc B cũng mời A thì thành bạn luôn (test service, 2026-11-15)
 - [x] Người bị cấm không gửi, không nhận lời mời được (test policy, service; web ẩn nút, 2026-11-27)
 - [x] Chặn thì mất bạn bè, lời mời; lỗi khi bị chặn không cho biết ai chặn ai (test policy, service; thử trên web 2026-11-27)
+- [x] App (2026-12-03): màn Bạn bè (`ban-be`, mở từ nút "…" ở tab Cá nhân) có ba tab Bạn bè / Lời mời / Đã gửi kèm số, cuộn vô hạn, kéo để làm mới; bấm nút trên một dòng thì dòng giữ chỗ và hiện kết quả như web. Logic nút quan hệ dùng chung với web (`relationshipView`, `canBlock`, `FRIEND_ACTION_DONE` trong `api/src/utils/relationship-actions.ts`). Danh sách Đã chặn trên app ở đợt Cài đặt
 
 ### 1.6 Hiển thị và trợ năng 🌐
 
@@ -92,7 +94,7 @@ Tiêu chí:
 - [x] Web: khách mở bài, danh mục, thẻ, hồ sơ, cài đặt (hay trang bất kỳ khác) thì sang đăng nhập, xong quay lại đúng trang
 - [x] Backend: mọi route đọc dữ liệu trả 401 cho khách, 403 cho người bị cấm (`test/e2e/guest-access.e2e-spec.ts`)
 - [x] Phiên hết hạn mà cookie còn: trang tự chuyển sang đăng nhập, không hiện lỗi
-- [ ] App: chưa đăng nhập thì vào màn chào mừng, không vào được màn đọc bài
+- [x] App: chưa đăng nhập thì vào màn chào mừng, không vào được màn đọc bài (2026-12-01, `Stack.Protected` trong `app/_layout.tsx`)
 
 ### 2.1 Danh sách bài 🌐📱
 

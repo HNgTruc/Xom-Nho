@@ -1,6 +1,6 @@
-import { FEED_MESSAGES, type MyPostListItem } from "@xom-nho/api";
-import { useFocusEffect, useIsFocused } from "expo-router";
-import { FileText, LogOut } from "lucide-react-native";
+import { FEED_MESSAGES, FRIEND_MESSAGES, type MyPostListItem } from "@xom-nho/api";
+import { useFocusEffect, useIsFocused, useRouter } from "expo-router";
+import { FileText, LogOut, Users } from "lucide-react-native";
 import { type ReactElement, useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -42,7 +42,7 @@ const keyExtractor = (post: MyPostListItem) => post.id;
 
 /**
  * Tab Cá nhân: hồ sơ của mình (docs/tinh-nang.md mục 1.3, bản demo "Cá nhân", chốt 2026-12-02). Đầu hồ sơ có nút
- * "…" trên ảnh bìa (Đăng xuất, hỏi lại; 6b thêm Cài đặt, Bạn bè), ô tạo bài một hàng như Trang chủ, tab Tất cả /
+ * "…" trên ảnh bìa (Bạn bè, Đăng xuất hỏi lại; đợt Cài đặt thêm Cài đặt), ô tạo bài một hàng như Trang chủ, tab Tất cả /
  * Đang ẩn (viên trượt), rồi bài của tôi (`GET /me/posts`, mọi trạng thái, mới tạo trước) bằng thẻ bài như Trang chủ;
  * bài chưa đăng hay đang ẩn có hộp trạng thái kèm lý do. Cuộn vô hạn, kéo để làm mới.
  */
@@ -57,6 +57,7 @@ export function MyProfileScreen() {
   const focused = useIsFocused();
   const { signingOut, confirmSignOut } = useSignOut();
   const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
   const [now, setNow] = useState(() => new Date());
   const [refreshing, setRefreshing] = useState(false);
 
@@ -202,6 +203,11 @@ export function MyProfileScreen() {
         title="Tài khoản"
         onClose={() => setMenuOpen(false)}
         actions={[
+          {
+            label: FRIEND_MESSAGES.PAGE_TITLE,
+            icon: <Users size={20} color={colors.foreground} strokeWidth={2} />,
+            onPress: () => router.push("/ban-be"),
+          },
           {
             label: signingOut ? "Đang đăng xuất…" : "Đăng xuất",
             icon: <LogOut size={20} color={colors.foreground} strokeWidth={2} />,

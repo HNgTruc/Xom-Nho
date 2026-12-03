@@ -70,7 +70,7 @@ Gõ `/tiep-theo` trong Claude Code để được gợi ý việc kế tiếp.
 - [x] Backend: `PostLike` (thích / bỏ thích, `PUT`/`DELETE /posts/:id/like`), feed trả số thích, `likedByMe` và 2 bình luận gốc đang hiện mới nhất
 - [x] Web: bình luận + trả lời ở trang bài (gửi, trả lời có "@tên", sửa, xóa có hỏi lại, "đã sửa", bình luận ẩn hiện mờ cho admin)
 - [x] Web: thẻ bài có người đăng, thời gian cụ thể, Thích, Chia sẻ, 2 bình luận mới nhất; trang bài có Thích, Chia sẻ
-- [x] Không thích ([ADR 0009](quyet-dinh/0009-nut-khong-thich-cong-khai.md)): bảng `PostDislike`, `PUT`/`DELETE /posts/:id/dislike`, loại trừ với Thích, số công khai; nút ghép cặp với Thích trên thẻ bài và trang bài (web, 2026-11-13). App chưa
+- [x] Không thích ([ADR 0009](quyet-dinh/0009-nut-khong-thich-cong-khai.md)): bảng `PostDislike`, `PUT`/`DELETE /posts/:id/dislike`, loại trừ với Thích, số công khai; nút ghép cặp với Thích trên thẻ bài và trang bài (web, 2026-11-13; app 2026-12-01 ở đợt Trang chủ)
 - [x] Test Playwright: đăng ký → viết bài → bình luận (`frontend/web/e2e/`, chạy riêng ở cổng 3100/4100 trên database test; chưa có trong CI)
 
 ## Giai đoạn 4b: Hồ sơ, cài đặt, kết bạn
@@ -140,7 +140,7 @@ Thư viện đã duyệt (2026-12-01): `expo-image-picker`, `expo-video`, `lucid
 
 - [ ] Tin nhắn riêng (Socket.IO, token `POST /realtime/token`), Tin nhắn chờ, gửi ảnh và video
 - [ ] Thông báo: danh sách, số chưa đọc cập nhật ngay
-- [ ] Bạn bè: Kết bạn, lời mời, chặn từ hồ sơ
+- [x] Bạn bè (2026-12-03): hồ sơ người khác có hàng nút Kết bạn, Hủy lời mời, Chấp nhận / Từ chối, Bạn bè (bảng chọn Hủy kết bạn, hỏi lại), Bỏ chặn; nút "…" trên ảnh bìa có Chặn (hỏi lại); màn `ban-be` mở từ nút "…" ở tab Cá nhân, ba tab Bạn bè / Lời mời / Đã gửi kèm số, cuộn vô hạn, dòng vừa bấm giữ chỗ và hiện kết quả. `relationshipView`, `canBlock` chuyển từ web sang `api` (kèm `FRIEND_ACTION_DONE`) cho web và app dùng chung. Nút Nhắn tin ở đợt Tin nhắn, danh sách Đã chặn ở đợt Cài đặt
 - [ ] Cài đặt: tên, giới thiệu, nơi ở, ảnh đại diện, ảnh bìa, đổi mật khẩu, mục Tin nhắn
 
 ## Giai đoạn 7: Hoàn thiện

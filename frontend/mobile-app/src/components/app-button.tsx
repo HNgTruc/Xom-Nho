@@ -11,6 +11,8 @@ type Props = {
   disabled?: boolean;
   /** Biểu tượng Lucide trước chữ (trang trí: nhãn của nút đã là chữ) */
   icon?: ReactNode;
+  /** Nhãn đọc cho trình đọc màn hình khi chữ trên nút là bản rút gọn ("Chấp nhận" → "Chấp nhận kết bạn") */
+  accessibilityLabel?: string;
 };
 
 /**
@@ -24,6 +26,7 @@ export function AppButton({
   loading = false,
   disabled = false,
   icon,
+  accessibilityLabel,
 }: Props) {
   const { colors, glass } = useTheme();
   const primary = variant === "primary";
@@ -35,7 +38,7 @@ export function AppButton({
       onPress={onPress}
       disabled={inactive}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: inactive, busy: loading }}
       android_ripple={{ color: primary ? colors.mutedForeground : colors.muted, borderless: false }}
       style={({ pressed }) => [

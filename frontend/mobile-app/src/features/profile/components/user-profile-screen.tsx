@@ -1,12 +1,15 @@
 import {
+  canBlock,
   ERROR_MESSAGES,
   FEED_MESSAGES,
+  FRIEND_MESSAGES,
   type PostListItem,
   RELATIONSHIP_STATUSES,
+  relationshipView,
 } from "@xom-nho/api";
 import { isApiError } from "@xom-nho/api/api-client";
 import { useRouter } from "expo-router";
-import { FileText, UserX } from "lucide-react-native";
+import { Ban, FileText, UserX } from "lucide-react-native";
 import { type ReactElement, useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -17,12 +20,16 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActionSheet } from "@/components/action-sheet";
 import { BackButton } from "@/components/back-button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { GlassPanel } from "@/components/glass";
 import { LoadMoreFooter } from "@/components/load-more-footer";
 import { useMe } from "@/features/auth";
+import { ProfileFriendActions } from "@/features/friends/components/profile-friend-actions";
+import { useFriendAction } from "@/features/friends/hooks/use-friend-action";
+import { confirmFriendAction } from "@/features/friends/lib/friend-actions";
 import { PostCard } from "@/features/posts/components/post-card";
 import { PostCardSkeleton } from "@/features/posts/components/post-card-skeleton";
 import { layout, space } from "@/theme";
@@ -37,7 +44,9 @@ const keyExtractor = (post: PostListItem) => post.id;
  * Hồ sơ một hàng xóm (`u/[username]`, docs/tinh-nang.md mục 1.3; mở từ avatar, tên tác giả ở màn chi tiết bài và ở
  * bình luận, chốt 2026-12-02): nút quay lại tròn 44, đầu hồ sơ, rồi bài đã đăng của người này (`GET
  * /posts?author=`) bằng thẻ bài như Trang chủ, cuộn vô hạn, kéo để làm mới. Hồ sơ của chính mình thì chuyển sang tab
- * Cá nhân. Không có người này: "Không tìm thấy". Nút Kết bạn, Nhắn tin thêm ở giai đoạn 6b.
+ * Cá nhân. Không có người này: "Không tìm thấy". Cuối đầu hồ sơ là hàng nút kết bạn (`ProfileFriendActions`); nút
+ * "…" trên ảnh bìa mở bảng chọn có Chặn (hỏi lại trước), trừ khi đang chặn người này (đã có nút Bỏ chặn). Nút Nhắn
+ * tin thêm ở đợt Tin nhắn.
  */
 export function UserProfileScreen({ username }: { username: string }) {
   const { colors } = useTheme();
@@ -49,6 +58,8 @@ export function UserProfileScreen({ username }: { username: string }) {
   const posts = useAuthorPosts(username, Boolean(profile.data) && !isSelf);
   const [now, setNow] = useState(() => new Date());
   const [refreshing, setRefreshing] = useState(false);
+  const friend = useFriendAction();
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     if (isSelf) router.replace("/ca-nhan");
@@ -109,6 +120,9 @@ export function UserProfileScreen({ username }: { username: string }) {
     );
   }
 
+  const shown = profile.data;
+  const showMore = canBlock(relationshipView(shown.relationship));
+
   let empty: ReactElement;
   if (posts.isPending) {
     empty = (
@@ -143,7 +157,19 @@ export function UserProfileScreen({ username }: { username: string }) {
         ListHeaderComponent={
           <View style={styles.header}>
             {topBar}
-            <ProfileHeader profile={profile.data} />
+            <ProfileHeader
+              profile={profile.data}
+              onMore={
+                showMore
+                  ? () => {
+                      // Đang gửi một thao tác khác: chờ xong mới mở, không chồng hai lời gọi
+                      if (friend.pending === null) setMoreOpen(true);
+                    }
+                  : undefined
+              }
+              moreLabel={FRIEND_MESSAGES.MORE_ACTIONS}
+              actions={<ProfileFriendActions profile={profile.data} friend={friend} />}
+            />
           </View>
         }
         ListEmptyComponent={empty}
@@ -171,6 +197,25 @@ export function UserProfileScreen({ username }: { username: string }) {
             progressViewOffset={insets.top}
           />
         }
+      />
+
+      <ActionSheet
+        visible={moreOpen}
+        title={shown.name}
+        onClose={() => setMoreOpen(false)}
+        actions={[
+          {
+            label: FRIEND_MESSAGES.BLOCK,
+            destructive: true,
+            icon: <Ban size={20} color={colors.destructive} strokeWidth={2} />,
+            onPress: () =>
+              confirmFriendAction(
+                "block",
+                shown.name,
+                () => void friend.run("block", { id: shown.id, username: shown.username }),
+              ),
+          },
+        ]}
       />
     </View>
   );

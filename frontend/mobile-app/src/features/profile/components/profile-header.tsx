@@ -1,7 +1,7 @@
 import { formatDate, type PublicProfile, ROLE_LABELS } from "@xom-nho/api";
 import { Image } from "expo-image";
 import { Ellipsis, MapPin } from "lucide-react-native";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { GlassPanel } from "@/components/glass";
@@ -16,18 +16,23 @@ const AVATAR_SIZE = 96;
  * Đầu hồ sơ (docs/tinh-nang.md mục 1.3, bản demo "Cá nhân", như `ProfileHeader` của web): tấm `glass` bo `radius-xl`,
  * ảnh bìa 3:1 (chưa có hay lỗi thì nền `accent`, tối thì `accent` 25%; chế độ tối giảm sáng 25%, pages/mobile.md), ảnh đại diện 96 viền
  * `card` 4 đè lên mép ảnh bìa, tên 24/700, vai trò, @username, giới thiệu (giữ xuống dòng), nơi ở, ngày tham gia, số
- * bài, số bạn bè. `onMore`: nút "…" tròn 44 ở góc trên phải ảnh bìa (hồ sơ của mình: Đăng xuất).
- * Kết bạn, Nhắn tin thêm ở giai đoạn 6b.
+ * bài, số bạn bè. `onMore`: nút "…" tròn 44 ở góc trên phải ảnh bìa (hồ sơ của mình: Bạn bè, Đăng xuất; người
+ * khác: Chặn). `actions`: hàng nút ở cuối tấm (hồ sơ người khác: nút kết bạn).
  */
 export function ProfileHeader({
   profile,
   self = false,
   onMore,
+  moreLabel = "Tùy chọn tài khoản",
+  actions,
 }: {
   profile: PublicProfile;
   /** Hồ sơ của người đang xem: ảnh đại diện chữ cái nền `accent` */
   self?: boolean;
   onMore?: () => void;
+  /** Nhãn đọc của nút "…" */
+  moreLabel?: string;
+  actions?: ReactNode;
 }) {
   const { colors, scheme } = useTheme();
   const source = useMediaSource();
@@ -63,7 +68,7 @@ export function ProfileHeader({
           <Pressable
             onPress={onMore}
             accessibilityRole="button"
-            accessibilityLabel="Tùy chọn tài khoản"
+            accessibilityLabel={moreLabel}
             style={({ pressed }) => [
               styles.more,
               { backgroundColor: mediaOverlay.play, opacity: pressed ? 0.7 : 1 },
@@ -119,6 +124,8 @@ export function ProfileHeader({
           <MetaText value={numberFormat.format(profile.postCount)} label="bài viết" after />
           <MetaText value={numberFormat.format(profile.friendCount)} label="bạn bè" after />
         </View>
+
+        {actions}
       </View>
     </GlassPanel>
   );
